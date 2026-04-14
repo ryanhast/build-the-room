@@ -150,34 +150,12 @@ export function DailyProofDetail({
   const historyDates = Object.keys(groupedHistory).sort().reverse();
 
   return (
-    <div>
+    <div className="pb-32">
       <div className="text-center mb-8">
         <AnimatedNumber value={streak} className="stat-hero" />
         <p className="text-[15px] opacity-50 mt-3">
           {streak === 0 ? "Start your streak" : "day streak"}
         </p>
-      </div>
-
-      <div className="mb-6">
-        <input
-          ref={inputRef}
-          type="text"
-          value={input}
-          onChange={(e) => setInput(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" && input.trim()) submit();
-          }}
-          placeholder="What did you do today?"
-          className="w-full px-4 py-3 text-[15px]"
-          autoFocus
-        />
-        <button
-          onClick={submit}
-          disabled={!input.trim()}
-          className="w-full mt-3 py-3 text-[15px] font-medium rounded-[14px] bg-black/10 disabled:opacity-30 transition-colors hover:bg-black/15"
-        >
-          Log proof
-        </button>
       </div>
 
       {/* Today's proofs */}
@@ -258,6 +236,31 @@ export function DailyProofDetail({
           )}
         </div>
       )}
+
+      {/* Fixed bottom input */}
+      <div className="fixed bottom-0 left-0 right-0 z-20 px-5 pb-[env(safe-area-inset-bottom)] pt-3"
+        style={{ backgroundColor: "#C5E8D5" }}>
+        <div className="max-w-[640px] mx-auto flex gap-2">
+          <input
+            ref={inputRef}
+            type="text"
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && input.trim()) submit();
+            }}
+            placeholder="What did you do today?"
+            className="flex-1 px-4 py-3 text-[15px]"
+          />
+          <button
+            onClick={submit}
+            disabled={!input.trim()}
+            className="px-5 py-3 text-[15px] font-medium rounded-[14px] bg-black/10 disabled:opacity-30 transition-colors hover:bg-black/15 flex-shrink-0"
+          >
+            Log
+          </button>
+        </div>
+      </div>
     </div>
   );
 }
