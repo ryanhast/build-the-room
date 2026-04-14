@@ -82,10 +82,11 @@ function parseFrom(raw: string): { name: string | null; email: string } {
 }
 
 async function fetchUnreadMessageIds(accessToken: string): Promise<{ id: string; threadId: string }[]> {
-  // q=is:unread category:primary → excludes promos/social (mirrors what most
-  // people think of as "unread inbox"). maxResults keeps cost down.
+  // is:important leans on Gmail's own algorithm to demote receipts, statements,
+  // and other bulk/automated mail that still ends up in Primary.
+  // Category exclusions catch what Gmail already bucketed as promo/social/etc.
   const params = new URLSearchParams({
-    q: "is:unread in:inbox -category:promotions -category:social -category:updates -category:forums",
+    q: "is:unread is:important in:inbox -category:promotions -category:social -category:updates -category:forums",
     maxResults: "10",
   });
   const res = await fetch(
