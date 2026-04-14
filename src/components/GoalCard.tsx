@@ -186,9 +186,9 @@ export function GoalCardDetail({
             Enabled cards
           </label>
           <div className="flex flex-wrap gap-2">
-            {["daily_proof", "fear_log", "follow_ups", "networking", "jobs", "events", "milestones"].map((card) => {
+            {["daily_proof", "tasks", "fear_log", "networking", "jobs", "events", "milestones"].map((card) => {
               const labels: Record<string, string> = {
-                daily_proof: "Daily Proof", fear_log: "Fear Log", follow_ups: "Follow Ups",
+                daily_proof: "Daily Proof", tasks: "Tasks", fear_log: "Fear Log",
                 networking: "Networking", jobs: "Jobs", events: "Events", milestones: "Milestones",
               };
               const isOn = form.enabled_cards.includes(card as any);

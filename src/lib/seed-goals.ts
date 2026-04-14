@@ -13,7 +13,7 @@ const SEED_GOALS = [
     enabled_cards: [
       "daily_proof",
       "fear_log",
-      "follow_ups",
+      "tasks",
       "networking",
       "jobs",
     ],
@@ -36,7 +36,7 @@ const SEED_GOALS = [
     deadline: "2026-09-01",
     color: "#C8C84B",
     sort_order: 2,
-    enabled_cards: ["daily_proof", "milestones", "follow_ups"],
+    enabled_cards: ["daily_proof", "milestones", "tasks"],
   },
 ];
 

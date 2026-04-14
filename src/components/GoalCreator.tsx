@@ -24,15 +24,15 @@ const CARD_OPTIONS: {
     defaultOn: true,
   },
   {
-    id: "follow_ups",
-    label: "Follow Ups",
-    description: "One-off action items with people.",
+    id: "tasks",
+    label: "Tasks",
+    description: "Backlog of to-dos. Completing auto-logs as daily proof.",
     defaultOn: true,
   },
   {
     id: "networking",
-    label: "Networking",
-    description: "Track relationships and reach-out reminders.",
+    label: "Network",
+    description: "Track contacts, follow-ups, and reach-out reminders.",
     defaultOn: true,
   },
   {

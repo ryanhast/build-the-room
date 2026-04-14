@@ -9,18 +9,18 @@ import {
   formatDateISO,
   isSunday,
 } from "@/lib/dates";
-import type { Goal, WeeklyReview, Job, Contact, Event, Milestone, CardModule } from "@/lib/types";
+import type { Goal, WeeklyReview, Job, Contact, Event, Milestone, Task, CardModule } from "@/lib/types";
 
 import BentoCard from "./BentoCard";
 import CardDetail from "./CardDetail";
 import Reports from "./Reports";
 import { GoalCardSummary, GoalCardDetail } from "./GoalCard";
 import { DailyProofCard, DailyProofDetail } from "./DailyProof";
+import { TasksCard, TasksDetail } from "./Tasks";
 import { FearLogCard, FearLogDetail } from "./FearLog";
 import { ReviewCard, ReviewDetail } from "./Review";
 import { JobTrackerCard, JobTrackerDetail } from "./JobTracker";
 import { ContactTrackerCard, ContactTrackerDetail } from "./ContactTracker";
-import { FollowUpsCard, FollowUpsDetail } from "./FollowUps";
 import { EventsCard, EventsDetail } from "./EventsTracker";
 import { MilestoneCard, MilestoneDetail } from "./MilestoneTracker";
 
@@ -34,6 +34,8 @@ interface DashboardProps {
 interface Metrics {
   streak: number;
   todayProofCount: number;
+  pendingTasks: number;
+  completedTasksToday: number;
   fearsLogged: number;
   fearsSurvived: number;
   review: WeeklyReview | null;
@@ -46,7 +48,8 @@ interface Metrics {
 
 export default function Dashboard({ userId, goal, onGoalUpdated, onGoalArchived }: DashboardProps) {
   const [metrics, setMetrics] = useState<Metrics>({
-    streak: 0, todayProofCount: 0, fearsLogged: 0, fearsSurvived: 0,
+    streak: 0, todayProofCount: 0, pendingTasks: 0, completedTasksToday: 0,
+    fearsLogged: 0, fearsSurvived: 0,
     review: null, jobs: [], contacts: [], pendingFollowUps: 0, events: [], milestones: [],
   });
   const [expandedCard, setExpandedCard] = useState<string | null>(null);
@@ -63,8 +66,8 @@ export default function Dashboard({ userId, goal, onGoalUpdated, onGoalArchived 
   // Determine which "special" card goes in row 2 right column
   const specialCard: CardModule | null = has("jobs") ? "jobs" : has("events") ? "events" : has("milestones") ? "milestones" : null;
 
-  // Row 3 cards (the smaller ones)
-  const row3Cards = (["fear_log", "networking", "follow_ups"] as CardModule[]).filter((c) => has(c));
+  // Row 3 cards (the smaller ones) - networking now includes follow_ups
+  const row3Cards = (["fear_log", "networking", "tasks"] as CardModule[]).filter((c) => has(c));
 
   const fetchData = useCallback(async () => {
     const queries: Promise<any>[] = [
@@ -74,12 +77,14 @@ export default function Dashboard({ userId, goal, onGoalUpdated, onGoalArchived 
       supabase.from("weekly_reviews").select("*").eq("user_id", userId).eq("goal_id", goal.id).eq("week_year", weekYear).eq("year", year).maybeSingle(),
       has("jobs") ? supabase.from("jobs").select("*").eq("user_id", userId).eq("goal_id", goal.id).order("created_at", { ascending: false }) : Promise.resolve({ data: [] }),
       has("networking") ? supabase.from("contacts").select("*").eq("user_id", userId).or(`goal_id.eq.${goal.id},goal_id.is.null`).order("next_reach_out", { ascending: true, nullsFirst: false }) : Promise.resolve({ data: [] }),
-      has("follow_ups") ? supabase.from("follow_ups").select("id").eq("user_id", userId).eq("goal_id", goal.id).eq("completed", false) : Promise.resolve({ data: [] }),
+      (has("networking") || has("follow_ups")) ? supabase.from("follow_ups").select("id").eq("user_id", userId).eq("goal_id", goal.id).eq("completed", false) : Promise.resolve({ data: [] }),
       has("events") ? supabase.from("events").select("*").eq("user_id", userId).eq("goal_id", goal.id).order("event_date", { ascending: false }) : Promise.resolve({ data: [] }),
       has("milestones") ? supabase.from("milestones").select("*").eq("user_id", userId).eq("goal_id", goal.id).order("sort_order") : Promise.resolve({ data: [] }),
+      has("tasks") ? supabase.from("tasks").select("*").eq("user_id", userId).eq("goal_id", goal.id).eq("completed", false) : Promise.resolve({ data: [] }),
+      has("tasks") ? supabase.from("tasks").select("id").eq("user_id", userId).eq("goal_id", goal.id).eq("completed", true).gte("completed_at", today + "T00:00:00") : Promise.resolve({ data: [] }),
     ];
 
-    const [proofsRes, allProofsRes, fearsRes, reviewRes, jobsRes, contactsRes, followUpsRes, eventsRes, milestonesRes] = await Promise.all(queries);
+    const [proofsRes, allProofsRes, fearsRes, reviewRes, jobsRes, contactsRes, followUpsRes, eventsRes, milestonesRes, pendingTasksRes, completedTasksTodayRes] = await Promise.all(queries);
 
     const allDates = allProofsRes.data?.map((p: any) => p.entry_date) || [];
     const fears: any[] = fearsRes.data || [];
@@ -87,6 +92,8 @@ export default function Dashboard({ userId, goal, onGoalUpdated, onGoalArchived 
     setMetrics({
       streak: computeStreak(allDates),
       todayProofCount: proofsRes.data?.length || 0,
+      pendingTasks: pendingTasksRes.data?.length || 0,
+      completedTasksToday: completedTasksTodayRes.data?.length || 0,
       fearsLogged: fears.length,
       fearsSurvived: fears.filter((f: any) => f.survived).length,
       review: reviewRes.data || null,
@@ -105,16 +112,16 @@ export default function Dashboard({ userId, goal, onGoalUpdated, onGoalArchived 
   const sunday = isSunday(now);
   const reviewMuted = !sunday && !metrics.review;
 
-  type DetailConfig = { title: string; variant: "bet" | "daily" | "fear" | "review" | "job" | "network" | "followup" };
+  type DetailConfig = { title: string; variant: "bet" | "daily" | "weekly" | "fear" | "review" | "job" | "network" | "followup" };
   const detailConfigs: Record<string, DetailConfig> = {
     goal: { title: "Goal", variant: "bet" },
     daily: { title: "Daily Proof", variant: "daily" },
     fear: { title: "Fear Log", variant: "fear" },
     review: { title: "Weekly Review", variant: "review" },
     jobs: { title: "Job Tracker", variant: "job" },
-    contacts: { title: "Contacts", variant: "network" },
+    contacts: { title: "Network", variant: "network" },
     reports: { title: "Reports", variant: "review" },
-    followup: { title: "Follow Ups", variant: "followup" },
+    tasks: { title: "Tasks", variant: "weekly" },
     events: { title: "Events", variant: "job" },
     milestones: { title: "Milestones", variant: "job" },
   };
@@ -171,12 +178,12 @@ export default function Dashboard({ userId, goal, onGoalUpdated, onGoalArchived 
             )}
             {has("networking") && (
               <BentoCard variant="network" index={4} onClick={() => setExpandedCard("contacts")}>
-                <ContactTrackerCard contacts={metrics.contacts} />
+                <ContactTrackerCard contacts={metrics.contacts} pendingFollowUps={metrics.pendingFollowUps} />
               </BentoCard>
             )}
-            {has("follow_ups") && (
-              <BentoCard variant="followup" index={5} onClick={() => setExpandedCard("followup")}>
-                <FollowUpsCard pendingCount={metrics.pendingFollowUps} />
+            {has("tasks") && (
+              <BentoCard variant="weekly" index={5} onClick={() => setExpandedCard("tasks")}>
+                <TasksCard pendingCount={metrics.pendingTasks} completedToday={metrics.completedTasksToday} />
               </BentoCard>
             )}
           </div>
@@ -205,7 +212,7 @@ export default function Dashboard({ userId, goal, onGoalUpdated, onGoalArchived 
           {expandedCard === "review" && <ReviewDetail userId={userId} goalId={goal.id} />}
           {expandedCard === "jobs" && <JobTrackerDetail userId={userId} goalId={goal.id} />}
           {expandedCard === "contacts" && <ContactTrackerDetail userId={userId} goalId={goal.id} />}
-          {expandedCard === "followup" && <FollowUpsDetail userId={userId} goalId={goal.id} />}
+          {expandedCard === "tasks" && <TasksDetail userId={userId} goalId={goal.id} />}
           {expandedCard === "events" && <EventsDetail userId={userId} goalId={goal.id} />}
           {expandedCard === "milestones" && <MilestoneDetail userId={userId} goalId={goal.id} />}
           {expandedCard === "reports" && <Reports userId={userId} />}

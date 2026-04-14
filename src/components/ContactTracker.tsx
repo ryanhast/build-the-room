@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import { createClient } from "@/lib/supabase";
 import { formatDateISO, formatDateHuman } from "@/lib/dates";
-import type { Contact, ContactInteraction, ReminderFrequency } from "@/lib/types";
+import type { Contact, ContactInteraction, ReminderFrequency, FollowUp } from "@/lib/types";
 import AnimatedNumber from "./AnimatedNumber";
 import { CardLabel } from "./BentoCard";
 
@@ -30,15 +30,26 @@ function getStatus(nextReachOut: string | null): "overdue" | "due_soon" | "good"
 const STATUS_COLORS = { overdue: "#E85D3A", due_soon: "#FFE500", good: "#4CAF50" };
 const FREQ_LABELS: Record<ReminderFrequency, string> = { "2_weeks": "Every 2 weeks", monthly: "Monthly", quarterly: "Quarterly" };
 
-export function ContactTrackerCard({ contacts }: { contacts: Contact[] }) {
+export function ContactTrackerCard({
+  contacts,
+  pendingFollowUps,
+}: {
+  contacts: Contact[];
+  pendingFollowUps: number;
+}) {
   const overdue = contacts.filter((c) => getStatus(c.next_reach_out) === "overdue").length;
+  const totalAction = overdue + pendingFollowUps;
   return (
     <div>
-      <CardLabel variant="network">Contacts</CardLabel>
-      {overdue > 0 ? (
+      <CardLabel variant="network">Network</CardLabel>
+      {totalAction > 0 ? (
         <>
-          <AnimatedNumber value={overdue} className="stat-number" />
-          <p className="card-subtitle">overdue</p>
+          <AnimatedNumber value={totalAction} className="stat-number" />
+          <p className="card-subtitle">
+            {overdue > 0 && `${overdue} overdue`}
+            {overdue > 0 && pendingFollowUps > 0 && " + "}
+            {pendingFollowUps > 0 && `${pendingFollowUps} follow-ups`}
+          </p>
         </>
       ) : (
         <>
@@ -64,20 +75,55 @@ export function ContactTrackerCard({ contacts }: { contacts: Contact[] }) {
 
 export function ContactTrackerDetail({ userId, goalId }: { userId: string; goalId: string }) {
   const [contacts, setContacts] = useState<Contact[]>([]);
+  const [followUps, setFollowUps] = useState<FollowUp[]>([]);
+  const [followUpInput, setFollowUpInput] = useState("");
   const [interactions, setInteractions] = useState<Record<string, ContactInteraction[]>>({});
   const [showAdd, setShowAdd] = useState(false);
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [logNote, setLogNote] = useState("");
+  const [activeTab, setActiveTab] = useState<"contacts" | "followups">("contacts");
   const [form, setForm] = useState({ name: "", context_note: "", reminder_frequency: "monthly" as ReminderFrequency, note: "" });
   const supabase = createClient();
 
   useEffect(() => {
+    supabase.from("follow_ups").select("*").eq("user_id", userId).eq("goal_id", goalId)
+      .order("created_at", { ascending: false })
+      .then(({ data }: any) => { if (data) setFollowUps(data); });
+
     // Fetch contacts for this goal + shared contacts (goal_id is null)
     supabase.from("contacts").select("*").eq("user_id", userId)
       .or(`goal_id.eq.${goalId},goal_id.is.null`)
       .order("next_reach_out", { ascending: true, nullsFirst: false })
       .then(({ data }: any) => { if (data) setContacts(data); });
   }, [supabase, userId, goalId]);
+
+  async function addFollowUp() {
+    const desc = followUpInput.trim();
+    if (!desc) return;
+    const optimistic: FollowUp = {
+      id: crypto.randomUUID(), user_id: userId, goal_id: goalId,
+      description: desc, person_name: null, due_date: null,
+      completed: false, completed_at: null, created_at: new Date().toISOString(),
+    };
+    setFollowUps((prev) => [optimistic, ...prev]);
+    setFollowUpInput("");
+    await supabase.from("follow_ups").insert({ user_id: userId, goal_id: goalId, description: desc });
+  }
+
+  async function toggleFollowUp(id: string) {
+    const item = followUps.find((f) => f.id === id);
+    if (!item) return;
+    const newCompleted = !item.completed;
+    setFollowUps((prev) => prev.map((f) =>
+      f.id === id ? { ...f, completed: newCompleted, completed_at: newCompleted ? new Date().toISOString() : null } : f
+    ));
+    await supabase.from("follow_ups").update({ completed: newCompleted, completed_at: newCompleted ? new Date().toISOString() : null }).eq("id", id);
+  }
+
+  async function deleteFollowUp(id: string) {
+    setFollowUps((prev) => prev.filter((f) => f.id !== id));
+    await supabase.from("follow_ups").delete().eq("id", id);
+  }
 
   async function deleteContact(id: string) {
     setContacts((prev) => prev.filter((c) => c.id !== id));
@@ -138,8 +184,62 @@ export function ContactTrackerDetail({ userId, goalId }: { userId: string; goalI
     return order[getStatus(a.next_reach_out)] - order[getStatus(b.next_reach_out)];
   });
 
+  const pendingFU = followUps.filter((f) => !f.completed);
+  const completedFU = followUps.filter((f) => f.completed);
+
   return (
     <div>
+      {/* Tab switcher */}
+      <div className="flex gap-2 mb-5">
+        <button onClick={() => setActiveTab("contacts")}
+          className={`label-pill cursor-pointer ${activeTab === "contacts" ? "bg-black/15" : "bg-black/5"}`}>
+          Contacts ({contacts.length})
+        </button>
+        <button onClick={() => setActiveTab("followups")}
+          className={`label-pill cursor-pointer ${activeTab === "followups" ? "bg-black/15" : "bg-black/5"}`}>
+          Follow Ups ({pendingFU.length})
+        </button>
+      </div>
+
+      {/* Follow Ups tab */}
+      {activeTab === "followups" && (
+        <div>
+          <div className="mb-4">
+            <input value={followUpInput} onChange={(e) => setFollowUpInput(e.target.value)}
+              onKeyDown={(e) => { if (e.key === "Enter") addFollowUp(); }}
+              placeholder="Follow up with..." className="w-full px-4 py-3 text-[15px] mb-3" autoFocus />
+            <button onClick={addFollowUp} disabled={!followUpInput.trim()}
+              className="w-full py-3 text-[15px] font-medium rounded-[14px] bg-black/10 disabled:opacity-30 transition-colors hover:bg-black/15">
+              Add follow-up
+            </button>
+          </div>
+          <div className="space-y-2">
+            {pendingFU.map((f) => (
+              <div key={f.id} className="flex items-start gap-3 p-4 rounded-[14px] bg-black/5">
+                <button onClick={() => toggleFollowUp(f.id)}
+                  className="mt-0.5 w-5 h-5 flex-shrink-0 rounded-[4px] border-2 border-black/20" />
+                <p className="flex-1 text-[15px]">{f.description}</p>
+                <button onClick={() => deleteFollowUp(f.id)}
+                  className="text-[11px] opacity-20 hover:opacity-50 transition-opacity flex-shrink-0 mt-1">x</button>
+              </div>
+            ))}
+          </div>
+          {completedFU.length > 0 && (
+            <div className="mt-4 space-y-2">
+              {completedFU.map((f) => (
+                <div key={f.id} className="flex items-start gap-3 p-4 rounded-[14px] bg-black/3 opacity-40">
+                  <button onClick={() => toggleFollowUp(f.id)}
+                    className="mt-0.5 w-5 h-5 flex-shrink-0 rounded-[4px] border-2 bg-[#1a1a1a] border-[#1a1a1a]" />
+                  <p className="flex-1 text-[14px] line-through">{f.description}</p>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Contacts tab */}
+      {activeTab === "contacts" && (<>
       {!showAdd && (
         <button onClick={() => setShowAdd(true)}
           className="w-full py-3 mb-4 text-[14px] font-medium rounded-[14px] bg-black/8 transition-colors hover:bg-black/12">
@@ -209,6 +309,7 @@ export function ContactTrackerDetail({ userId, goalId }: { userId: string; goalI
         })}
       </div>
       {contacts.length === 0 && !showAdd && <p className="text-[14px] opacity-35 text-center mt-8">No contacts yet. Add someone to track.</p>}
+      </>)}
     </div>
   );
 }

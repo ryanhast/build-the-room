@@ -1,6 +1,7 @@
 // Card module types that can be enabled per goal
 export type CardModule =
   | "daily_proof"
+  | "tasks"
   | "fear_log"
   | "follow_ups"
   | "networking"
@@ -126,6 +127,17 @@ export interface Milestone {
   completed: boolean;
   sort_order: number;
   notes: string | null;
+  created_at: string;
+}
+
+export interface Task {
+  id: string;
+  user_id: string;
+  goal_id: string | null;
+  text: string;
+  completed: boolean;
+  completed_at: string | null;
+  sort_order: number;
   created_at: string;
 }
 
