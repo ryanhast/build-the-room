@@ -61,14 +61,7 @@ export default function GoalSwiper({
                 className="w-2 h-2 rounded-full flex-shrink-0"
                 style={{ backgroundColor: goal.color }}
               />
-              {(() => {
-                const words = goal.title.split(" ");
-                let label = words[0];
-                for (let i = 1; i < words.length && label.length < 10; i++) {
-                  label += " " + words[i];
-                }
-                return label;
-              })()}
+              {goal.short_name || goal.title.split(" ").slice(0, 2).join(" ")}
             </button>
           );
         })}

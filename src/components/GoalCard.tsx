@@ -43,8 +43,10 @@ export function GoalCardDetail({
   const [editing, setEditing] = useState(false);
   const [form, setForm] = useState({
     title: goal.title,
+    short_name: goal.short_name || "",
     measurement: goal.measurement || "",
     deadline: goal.deadline || "",
+    enabled_cards: goal.enabled_cards || [],
   });
   const [stats, setStats] = useState({
     proofsCount: 0,
@@ -85,13 +87,24 @@ export function GoalCardDetail({
     });
   }, [supabase, userId, goal.id]);
 
+  function toggleCard(id: string) {
+    setForm((f) => ({
+      ...f,
+      enabled_cards: f.enabled_cards.includes(id as any)
+        ? f.enabled_cards.filter((c) => c !== id)
+        : [...f.enabled_cards, id as any],
+    }));
+  }
+
   async function save() {
     const { data, error } = await supabase
       .from("goals")
       .update({
         title: form.title,
+        short_name: form.short_name || null,
         measurement: form.measurement || null,
         deadline: form.deadline || null,
+        enabled_cards: form.enabled_cards,
       })
       .eq("id", goal.id)
       .select()
@@ -128,6 +141,18 @@ export function GoalCardDetail({
           />
         </div>
         <div className="mb-4">
+          <label className="text-[11px] font-semibold uppercase tracking-[0.08em] opacity-45 block mb-2">
+            Tab name
+          </label>
+          <input
+            value={form.short_name}
+            onChange={(e) => setForm((f) => ({ ...f, short_name: e.target.value }))}
+            placeholder="Short name for tab (e.g. Career)"
+            className="w-full px-4 py-3 text-[15px]"
+            maxLength={20}
+          />
+        </div>
+        <div className="mb-4">
           <label
             className="text-[11px] font-semibold uppercase tracking-[0.08em] opacity-45 block mb-2"
           >
@@ -156,6 +181,26 @@ export function GoalCardDetail({
             className="w-full px-4 py-3 text-[15px]"
           />
         </div>
+        <div className="mb-6">
+          <label className="text-[11px] font-semibold uppercase tracking-[0.08em] opacity-45 block mb-3">
+            Enabled cards
+          </label>
+          <div className="flex flex-wrap gap-2">
+            {["daily_proof", "fear_log", "follow_ups", "networking", "jobs", "events", "milestones"].map((card) => {
+              const labels: Record<string, string> = {
+                daily_proof: "Daily Proof", fear_log: "Fear Log", follow_ups: "Follow Ups",
+                networking: "Networking", jobs: "Jobs", events: "Events", milestones: "Milestones",
+              };
+              const isOn = form.enabled_cards.includes(card as any);
+              return (
+                <button key={card} onClick={() => toggleCard(card)}
+                  className={`label-pill cursor-pointer transition-colors ${isOn ? "bg-black/15" : "bg-black/5 opacity-40"}`}>
+                  {labels[card]}
+                </button>
+              );
+            })}
+          </div>
+        </div>
         <div className="flex gap-2">
           <button
             onClick={save}
@@ -168,8 +213,10 @@ export function GoalCardDetail({
               setEditing(false);
               setForm({
                 title: goal.title,
+                short_name: goal.short_name || "",
                 measurement: goal.measurement || "",
                 deadline: goal.deadline || "",
+                enabled_cards: goal.enabled_cards || [],
               });
             }}
             className="px-4 py-2.5 text-[14px] opacity-45"

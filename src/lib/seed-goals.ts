@@ -4,6 +4,7 @@ import type { Goal } from "./types";
 const SEED_GOALS = [
   {
     title: "Find a job I love and I am excited to do.",
+    short_name: "Career",
     measurement:
       "By June 30, I have applied to 15 roles that genuinely excite me, had 5+ conversations with real decision-makers, and built one new portfolio piece that demonstrates the work I want to be doing.",
     deadline: "2026-06-30",
@@ -19,6 +20,7 @@ const SEED_GOALS = [
   },
   {
     title: "Donkey becomes a real neighborhood institution.",
+    short_name: "Donkey",
     measurement:
       "By August 1st, Donkey has hosted 6+ events with average attendance of 25+. At least 40% of attendees at each event are people I did not personally invite. I've received 5+ unsolicited inbound requests. The Donkey Instagram has a consistent posting cadence (3x/week minimum) and is gaining followers organically.",
     deadline: "2026-08-01",
@@ -28,6 +30,7 @@ const SEED_GOALS = [
   },
   {
     title: "Casa Brulosa is finished, listed, and branded.",
+    short_name: "Casa Brulosa",
     measurement:
       "By September 1, 2026, Casa Brulosa is listed on Airbnb with professional photography, a complete brand identity (name, visual language, tone), and has received its first booking. The space is fully furnished, designed, and guest-ready.",
     deadline: "2026-09-01",

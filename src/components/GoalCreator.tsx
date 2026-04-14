@@ -80,6 +80,7 @@ export default function GoalCreator({
   userId,
 }: GoalCreatorProps) {
   const [title, setTitle] = useState("");
+  const [shortName, setShortName] = useState("");
   const [measurement, setMeasurement] = useState("");
   const [deadline, setDeadline] = useState("");
   const [color, setColor] = useState("#FFE500");
@@ -104,6 +105,7 @@ export default function GoalCreator({
       .insert({
         user_id: userId,
         title: title.trim(),
+        short_name: shortName.trim() || null,
         measurement: measurement.trim() || null,
         deadline: deadline || null,
         color,
@@ -116,6 +118,7 @@ export default function GoalCreator({
 
     if (!error && data) {
       setTitle("");
+      setShortName("");
       setMeasurement("");
       setDeadline("");
       setColor("#FFE500");
@@ -174,6 +177,13 @@ export default function GoalCreator({
                 placeholder="What are you building toward?"
                 className="w-full px-4 py-3 text-[16px] mb-3"
                 autoFocus
+              />
+              <input
+                value={shortName}
+                onChange={(e) => setShortName(e.target.value)}
+                placeholder="Short name for tab (e.g. Career, Donkey)"
+                className="w-full px-4 py-3 text-[14px] mb-3"
+                maxLength={20}
               />
               <textarea
                 value={measurement}
