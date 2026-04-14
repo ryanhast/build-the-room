@@ -11,8 +11,15 @@ import {
 import type { WeeklyReview } from "@/lib/types";
 import { CardLabel } from "./BentoCard";
 
+function daysUntilSunday(now: Date): number {
+  const day = now.getDay(); // 0=Sun, 1=Mon...
+  return (7 - day) % 7;
+}
+
 export function ReviewCard({ review }: { review: WeeklyReview | null }) {
-  const sunday = isSunday(new Date());
+  const now = new Date();
+  const sunday = isSunday(now);
+  const daysLeft = daysUntilSunday(now);
 
   if (!review) {
     return (
@@ -21,7 +28,9 @@ export function ReviewCard({ review }: { review: WeeklyReview | null }) {
         <p className="text-[15px]" style={{ opacity: sunday ? 1 : 0.4 }}>
           {sunday
             ? "Time for your weekly review"
-            : "Review opens Sunday"}
+            : daysLeft === 1
+              ? "Review opens tomorrow"
+              : `Review opens Sunday · ${daysLeft} days`}
         </p>
       </div>
     );

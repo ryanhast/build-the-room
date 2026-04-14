@@ -172,7 +172,7 @@ export default function Dashboard({ userId, goal, onGoalUpdated, onGoalArchived 
   const sunday = isSunday(now);
   const reviewMuted = !sunday && !metrics.review;
 
-  type DetailConfig = { title: string; variant: "bet" | "daily" | "weekly" | "fear" | "review" | "job" | "network" | "followup" };
+  type DetailConfig = { title: string; variant: "bet" | "daily" | "weekly" | "fear" | "review" | "job" | "network" | "followup" | "metrics" };
   const detailConfigs: Record<string, DetailConfig> = {
     goal: { title: "Goal", variant: "bet" },
     daily: { title: "Daily Proof", variant: "daily" },
@@ -180,7 +180,7 @@ export default function Dashboard({ userId, goal, onGoalUpdated, onGoalArchived 
     review: { title: "Weekly Review", variant: "review" },
     jobs: { title: "Job Tracker", variant: "job" },
     network: { title: "Network", variant: "network" },
-    reports: { title: "Reports", variant: "review" },
+    reports: { title: "Reports", variant: "metrics" }, // will use override bg
     tasks: { title: "Tasks", variant: "weekly" },
     events: { title: "Events", variant: "job" },
     milestones: { title: "Milestones", variant: "job" },
@@ -299,15 +299,16 @@ export default function Dashboard({ userId, goal, onGoalUpdated, onGoalArchived 
           );
         })()}
 
-        {/* Create custom card button */}
+        {/* Create custom card: dashed-border card matching grid style */}
         <button
           onClick={() => {
             setEditingCustomCard(null);
             setCreatorOpen(true);
           }}
-          className="w-full py-3 mb-3 text-[13px] rounded-[14px] bg-white/5 text-dim opacity-60 hover:opacity-80 hover:bg-white/8 transition-colors"
+          className="w-full mb-3 p-6 rounded-[22px] border-2 border-dashed border-white/15 bg-transparent text-dim opacity-55 hover:opacity-85 hover:border-white/25 transition-all duration-150 flex items-center justify-center gap-2"
         >
-          + Create custom card
+          <span className="text-[20px] font-light">+</span>
+          <span className="text-[14px] font-medium">Create custom card</span>
         </button>
 
         {/* Row 4: Review - always full width */}
@@ -315,12 +316,22 @@ export default function Dashboard({ userId, goal, onGoalUpdated, onGoalArchived 
           <ReviewCard review={metrics.review} />
         </BentoCard>
 
-        {/* Reports link */}
+        {/* Reports: proper button as a grid card */}
         <button
           onClick={() => setExpandedCard("reports")}
-          className="w-full mt-3 py-3 text-[13px] text-dim opacity-40 hover:opacity-60 transition-opacity text-center"
+          className="w-full mt-3 p-5 rounded-[22px] bg-white/6 hover:bg-white/10 transition-colors text-text flex items-center justify-between"
         >
-          View Reports
+          <div className="text-left">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.08em] opacity-50">
+              Reports
+            </p>
+            <p className="text-[15px] font-medium mt-0.5">
+              View live metrics across goals
+            </p>
+          </div>
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="opacity-50">
+            <polyline points="6 3 13 9 6 15" />
+          </svg>
         </button>
       </div>
 
@@ -349,7 +360,13 @@ export default function Dashboard({ userId, goal, onGoalUpdated, onGoalArchived 
 
       {/* Expanded card detail overlay (predefined) */}
       {config && (
-        <CardDetail isOpen={!!expandedCard} onClose={handleClose} title={config.title} variant={config.variant}>
+        <CardDetail
+          isOpen={!!expandedCard}
+          onClose={handleClose}
+          title={config.title}
+          variant={config.variant}
+          overrideBg={expandedCard === "reports" ? "#000000" : undefined}
+        >
           {expandedCard === "goal" && <GoalCardDetail userId={userId} goal={goal} onGoalUpdated={onGoalUpdated} onArchive={onGoalArchived} />}
           {expandedCard === "daily" && <DailyProofDetail userId={userId} goalId={goal.id} />}
           {expandedCard === "fear" && <FearLogDetail userId={userId} goalId={goal.id} />}

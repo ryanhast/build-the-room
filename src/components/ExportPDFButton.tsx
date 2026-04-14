@@ -61,7 +61,7 @@ export default function ExportPDFButton({
     <button
       onClick={handleExport}
       disabled={generating || goals.length === 0}
-      className="py-2 px-4 text-[13px] rounded-[10px] bg-white text-[#1a1a1a] font-medium disabled:opacity-30 hover:opacity-85 transition-opacity"
+      className="px-4 py-1.5 text-[12px] font-medium rounded-full border border-white/20 text-text opacity-70 hover:opacity-100 disabled:opacity-20 transition-opacity"
     >
       {generating ? "Exporting..." : "Export PDF"}
     </button>

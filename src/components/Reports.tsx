@@ -35,7 +35,6 @@ export default function Reports({ userId }: { userId: string }) {
     const activeGoals = (goalsData as Goal[]) || [];
     setGoals(activeGoals);
 
-    // Compute metrics per goal in parallel
     const metricsResults = await Promise.all(
       activeGoals.map((g) => computeGoalMetrics(supabase, userId, g, period))
     );
@@ -46,7 +45,6 @@ export default function Reports({ userId }: { userId: string }) {
     });
     setMetricsByGoal(metricsMap);
 
-    // Load any cached AI syntheses for this period
     const periodLabel = getPeriodLabel(period);
     const { data: cachedReports } = await supabase
       .from("reports")
@@ -71,14 +69,18 @@ export default function Reports({ userId }: { userId: string }) {
 
   return (
     <div className="pb-8">
-      {/* Period selector + PDF */}
-      <div className="mb-6">
-        <div className="flex gap-2 flex-wrap mb-3">
+      {/* Period selector + PDF button in same row */}
+      <div className="flex items-center justify-between gap-3 flex-wrap mb-5">
+        <div className="flex gap-1.5 flex-wrap">
           {(Object.keys(PERIOD_LABELS) as ReportPeriod[]).map((p) => (
             <button
               key={p}
               onClick={() => setPeriod(p)}
-              className={`label-pill cursor-pointer ${period === p ? "bg-black/15" : "bg-black/5"}`}
+              className={`px-3 py-1.5 text-[12px] font-medium rounded-full transition-colors ${
+                period === p
+                  ? "bg-white text-[#1a1a1a]"
+                  : "bg-white/8 text-text opacity-65 hover:opacity-100"
+              }`}
             >
               {PERIOD_LABELS[p]}
             </button>
@@ -93,13 +95,19 @@ export default function Reports({ userId }: { userId: string }) {
         />
       </div>
 
-      {loading && <p className="text-[14px] opacity-45 text-center mt-8">Loading...</p>}
-
-      {!loading && goals.length === 0 && (
-        <p className="text-[14px] opacity-45 text-center mt-8">No active goals to report on.</p>
+      {loading && (
+        <p className="text-[14px] opacity-45 text-center mt-8 text-text">
+          Loading...
+        </p>
       )}
 
-      <div className="space-y-4">
+      {!loading && goals.length === 0 && (
+        <p className="text-[14px] opacity-45 text-center mt-8 text-text">
+          No active goals to report on.
+        </p>
+      )}
+
+      <div className="space-y-3">
         {goals.map((goal) => {
           const m = metricsByGoal[goal.id];
           if (!m) return null;
