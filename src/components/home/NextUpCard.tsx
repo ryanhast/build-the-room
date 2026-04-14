@@ -82,7 +82,7 @@ export default function NextUpCard() {
         >
           <p
             className="text-[24px] font-bold leading-none group-hover:opacity-80 transition-opacity"
-            style={{ fontFamily: "var(--font-display)", color: "#4285F4" }}
+            style={{ fontFamily: "var(--font-display)", color: "#6AA0F7" }}
           >
             {formatBigDate(ev.start, ev.allDay)}
           </p>

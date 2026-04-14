@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import type { CalendarEvent, UpcomingCalendarResponse } from "@/app/api/calendar/upcoming/route";
 
 // Account color assignment is deterministic by email, ordered as they appear.
-const ACCOUNT_COLORS = ["#4285F4", "#F59E0B", "#E85D3A", "#34A853", "#A78BFA"];
+const ACCOUNT_COLORS = ["#6AA0F7", "#F59E0B", "#E85D3A", "#34A853", "#A78BFA"];
 function colorFor(idx: number): string {
   return ACCOUNT_COLORS[idx % ACCOUNT_COLORS.length];
 }
@@ -54,7 +54,7 @@ function EventRow({
     >
       <span
         className="w-1.5 h-1.5 rounded-full mt-[7px] flex-shrink-0"
-        style={{ backgroundColor: colorByEmail.get(ev.calendarEmail) || "#4285F4" }}
+        style={{ backgroundColor: colorByEmail.get(ev.calendarEmail) || "#6AA0F7" }}
       />
       <div className="flex-1 min-w-0">
         <p className="text-[13px] text-text truncate group-hover:opacity-100 opacity-90">
@@ -123,7 +123,7 @@ export default function CalendarCard() {
       <div className="rounded-[20px] p-5 bg-[#1a1a1a]">
         <p
           className="text-[11px] font-semibold uppercase tracking-[0.1em] mb-3"
-          style={{ color: "#4285F4" }}
+          style={{ color: "#6AA0F7" }}
         >
           Calendar
         </p>
@@ -149,7 +149,7 @@ export default function CalendarCard() {
       <div className="flex items-center justify-between mb-3">
         <p
           className="text-[11px] font-semibold uppercase tracking-[0.1em]"
-          style={{ color: "#4285F4" }}
+          style={{ color: "#6AA0F7" }}
         >
           Calendar
         </p>

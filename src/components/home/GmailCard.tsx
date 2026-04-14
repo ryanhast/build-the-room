@@ -44,7 +44,7 @@ function MessageRow({
     >
       <span
         className="w-1.5 h-1.5 rounded-full mt-[7px] flex-shrink-0"
-        style={{ backgroundColor: colorByEmail.get(msg.accountEmail) || "#EA4335" }}
+        style={{ backgroundColor: colorByEmail.get(msg.accountEmail) || "#F08060" }}
       />
       <div className="flex-1 min-w-0">
         <p className="text-[13px] text-text truncate group-hover:opacity-100 opacity-90">
@@ -95,7 +95,7 @@ export default function GmailCard() {
       <div className="rounded-[20px] p-5 bg-[#1a1a1a]">
         <p
           className="text-[11px] font-semibold uppercase tracking-[0.1em] mb-3"
-          style={{ color: "#EA4335" }}
+          style={{ color: "#F08060" }}
         >
           Gmail
         </p>
@@ -124,7 +124,7 @@ export default function GmailCard() {
       <div className="flex items-center justify-between mb-3">
         <p
           className="text-[11px] font-semibold uppercase tracking-[0.1em]"
-          style={{ color: "#EA4335" }}
+          style={{ color: "#F08060" }}
         >
           Gmail{totalUnread > 0 ? ` · ${totalUnread} unread` : ""}
         </p>
