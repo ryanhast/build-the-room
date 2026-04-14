@@ -9,6 +9,7 @@ import WeatherCard from "@/components/home/WeatherCard";
 import NextUpCard from "@/components/home/NextUpCard";
 import PinnedGoalCard from "@/components/home/PinnedGoalCard";
 import ConnectAccountCard from "@/components/home/ConnectAccountCard";
+import CalendarCard from "@/components/home/CalendarCard";
 import { createClient } from "@/lib/supabase";
 import { seedGoalsIfNeeded } from "@/lib/seed-goals";
 import type { Goal } from "@/lib/types";
@@ -147,10 +148,10 @@ function HomeContent({ user }: { user: User }) {
           <NextUpCard />
         </div>
 
-        {/* Email/Calendar placeholders */}
+        {/* Email placeholder + real Calendar card */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
           <ConnectAccountCard service="gmail" />
-          <ConnectAccountCard service="calendar" />
+          <CalendarCard />
         </div>
 
         <GoalCreator
