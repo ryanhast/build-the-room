@@ -26,6 +26,7 @@ export interface Goal {
   active: boolean;
   enabled_cards: CardModule[];
   card_settings?: CardSettings;
+  pinned_to_home?: boolean;
   created_at: string;
   archived_at: string | null;
 }
