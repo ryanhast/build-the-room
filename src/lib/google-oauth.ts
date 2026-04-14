@@ -9,6 +9,7 @@ export const SCOPES = [
   "openid",
   "email",
   "https://www.googleapis.com/auth/calendar.readonly",
+  "https://www.googleapis.com/auth/gmail.readonly",
 ];
 
 export function getRedirectUri(): string {

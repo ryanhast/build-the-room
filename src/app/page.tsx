@@ -8,8 +8,8 @@ import DailyBriefCard from "@/components/home/DailyBriefCard";
 import WeatherCard from "@/components/home/WeatherCard";
 import NextUpCard from "@/components/home/NextUpCard";
 import PinnedGoalCard from "@/components/home/PinnedGoalCard";
-import ConnectAccountCard from "@/components/home/ConnectAccountCard";
 import CalendarCard from "@/components/home/CalendarCard";
+import GmailCard from "@/components/home/GmailCard";
 import { createClient } from "@/lib/supabase";
 import { seedGoalsIfNeeded } from "@/lib/seed-goals";
 import type { Goal } from "@/lib/types";
@@ -148,9 +148,9 @@ function HomeContent({ user }: { user: User }) {
           <NextUpCard />
         </div>
 
-        {/* Email placeholder + real Calendar card */}
+        {/* Gmail + Calendar */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
-          <ConnectAccountCard service="gmail" />
+          <GmailCard />
           <CalendarCard />
         </div>
 
