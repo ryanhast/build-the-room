@@ -70,6 +70,11 @@ export function FearLogDetail({ userId, goalId }: { userId: string; goalId: stri
     await supabase.from("fear_log").update({ survived: true, survived_at: now, survived_note: note || null }).eq("id", id);
   }
 
+  async function deleteFear(id: string) {
+    setFears((prev) => prev.filter((f) => f.id !== id));
+    await supabase.from("fear_log").delete().eq("id", id);
+  }
+
   return (
     <div>
       <div className="mb-6">
@@ -85,8 +90,13 @@ export function FearLogDetail({ userId, goalId }: { userId: string; goalId: stri
       <div className="space-y-3">
         {fears.map((fear) => (
           <div key={fear.id} className="p-4 rounded-[14px] bg-white/10">
-            <p className="text-[15px]">{fear.text}</p>
-            <p className="text-[11px] opacity-55 mt-1">{formatDateHuman(fear.entry_date)}</p>
+            <div className="flex items-start gap-2">
+              <div className="flex-1 min-w-0">
+                <p className="text-[15px]">{fear.text}</p>
+                <p className="text-[11px] opacity-55 mt-1">{formatDateHuman(fear.entry_date)}</p>
+              </div>
+              <button onClick={() => deleteFear(fear.id)} className="text-[11px] opacity-20 hover:opacity-50 transition-opacity flex-shrink-0 mt-1">x</button>
+            </div>
             {fear.survived ? (
               <div className="mt-2">
                 <span className="label-pill bg-white/20 text-[10px]">Survived</span>

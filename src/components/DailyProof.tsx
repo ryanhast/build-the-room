@@ -114,6 +114,11 @@ export function DailyProofDetail({
     inputRef.current?.focus();
   }
 
+  async function deleteProof(id: string) {
+    setProofs((prev) => prev.filter((p) => p.id !== id));
+    await supabase.from("daily_proofs").delete().eq("id", id);
+  }
+
   return (
     <div>
       <div className="text-center mb-8">
@@ -147,11 +152,17 @@ export function DailyProofDetail({
 
       <div className="space-y-3">
         {proofs.map((proof) => (
-          <div key={proof.id} className="p-4 rounded-[14px] bg-black/5">
-            <p className="text-[15px]">{proof.text}</p>
-            <p className="text-[11px] opacity-35 mt-1.5">
-              {formatTime(proof.created_at)}
-            </p>
+          <div key={proof.id} className="flex items-start gap-2 p-4 rounded-[14px] bg-black/5">
+            <div className="flex-1 min-w-0">
+              <p className="text-[15px]">{proof.text}</p>
+              <p className="text-[11px] opacity-35 mt-1.5">
+                {formatTime(proof.created_at)}
+              </p>
+            </div>
+            <button onClick={() => deleteProof(proof.id)}
+              className="text-[11px] opacity-20 hover:opacity-50 transition-opacity flex-shrink-0 mt-1">
+              x
+            </button>
           </div>
         ))}
       </div>

@@ -48,6 +48,11 @@ export function FollowUpsDetail({ userId, goalId }: { userId: string; goalId: st
     if (error) setFollowUps((prev) => prev.filter((f) => f.id !== optimistic.id));
   }
 
+  async function deleteFollowUp(id: string) {
+    setFollowUps((prev) => prev.filter((f) => f.id !== id));
+    await supabase.from("follow_ups").delete().eq("id", id);
+  }
+
   async function toggleComplete(id: string) {
     const item = followUps.find((f) => f.id === id);
     if (!item) return;
@@ -85,6 +90,7 @@ export function FollowUpsDetail({ userId, goalId }: { userId: string; goalId: st
               <p className="text-[15px]">{f.description}</p>
               {f.person_name && <p className="text-[12px] opacity-40 mt-0.5">{f.person_name}</p>}
             </div>
+            <button onClick={() => deleteFollowUp(f.id)} className="text-[11px] opacity-20 hover:opacity-50 transition-opacity flex-shrink-0 mt-1">x</button>
           </motion.div>
         ))}
       </div>

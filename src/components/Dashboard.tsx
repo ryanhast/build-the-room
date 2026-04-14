@@ -13,6 +13,7 @@ import type { Goal, WeeklyReview, Job, Contact, Event, Milestone, CardModule } f
 
 import BentoCard from "./BentoCard";
 import CardDetail from "./CardDetail";
+import Reports from "./Reports";
 import { GoalCardSummary, GoalCardDetail } from "./GoalCard";
 import { DailyProofCard, DailyProofDetail } from "./DailyProof";
 import { FearLogCard, FearLogDetail } from "./FearLog";
@@ -112,6 +113,7 @@ export default function Dashboard({ userId, goal, onGoalUpdated, onGoalArchived 
     review: { title: "Weekly Review", variant: "review" },
     jobs: { title: "Job Tracker", variant: "job" },
     contacts: { title: "Contacts", variant: "network" },
+    reports: { title: "Reports", variant: "review" },
     followup: { title: "Follow Ups", variant: "followup" },
     events: { title: "Events", variant: "job" },
     milestones: { title: "Milestones", variant: "job" },
@@ -119,8 +121,8 @@ export default function Dashboard({ userId, goal, onGoalUpdated, onGoalArchived 
 
   const config = expandedCard ? detailConfigs[expandedCard] : null;
 
-  // Dynamic grid column count for row 3
-  const row3Cols = row3Cards.length === 0 ? "" : row3Cards.length === 1 ? "grid-cols-1" : row3Cards.length === 2 ? "grid-cols-2" : "grid-cols-3";
+  // Dynamic grid column count for row 3 (responsive: stack on mobile)
+  const row3Cols = row3Cards.length === 0 ? "" : row3Cards.length === 1 ? "grid-cols-1" : row3Cards.length === 2 ? "grid-cols-1 sm:grid-cols-2" : "grid-cols-1 sm:grid-cols-3";
 
   return (
     <>
@@ -135,7 +137,7 @@ export default function Dashboard({ userId, goal, onGoalUpdated, onGoalArchived 
 
         {/* Row 2: Daily Proof + Special card */}
         {(has("daily_proof") || specialCard) && (
-          <div className={`grid ${has("daily_proof") && specialCard ? "grid-cols-2" : "grid-cols-1"} gap-3 mb-3`}>
+          <div className={`grid ${has("daily_proof") && specialCard ? "grid-cols-1 sm:grid-cols-2" : "grid-cols-1"} gap-3 mb-3`}>
             {has("daily_proof") && (
               <BentoCard variant="daily" index={1} onClick={() => setExpandedCard("daily")}>
                 <DailyProofCard streak={metrics.streak} todayCount={metrics.todayProofCount} />
@@ -184,6 +186,14 @@ export default function Dashboard({ userId, goal, onGoalUpdated, onGoalArchived 
         <BentoCard variant="review" index={6} onClick={() => setExpandedCard("review")} muted={reviewMuted}>
           <ReviewCard review={metrics.review} />
         </BentoCard>
+
+        {/* Reports link */}
+        <button
+          onClick={() => setExpandedCard("reports")}
+          className="w-full mt-3 py-3 text-[13px] text-dim opacity-40 hover:opacity-60 transition-opacity text-center"
+        >
+          View AI Reports
+        </button>
       </div>
 
       {/* Expanded card detail overlay */}
@@ -198,6 +208,7 @@ export default function Dashboard({ userId, goal, onGoalUpdated, onGoalArchived 
           {expandedCard === "followup" && <FollowUpsDetail userId={userId} goalId={goal.id} />}
           {expandedCard === "events" && <EventsDetail userId={userId} goalId={goal.id} />}
           {expandedCard === "milestones" && <MilestoneDetail userId={userId} goalId={goal.id} />}
+          {expandedCard === "reports" && <Reports userId={userId} />}
         </CardDetail>
       )}
     </>

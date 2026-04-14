@@ -75,6 +75,11 @@ export function JobTrackerDetail({ userId, goalId }: { userId: string; goalId: s
     if (error) setJobs((prev) => prev.filter((j) => j.id !== optimistic.id));
   }
 
+  async function deleteJob(id: string) {
+    setJobs((prev) => prev.filter((j) => j.id !== id));
+    await supabase.from("jobs").delete().eq("id", id);
+  }
+
   async function updateStatus(job: Job, newStatus: JobStatus) {
     setJobs((prev) => prev.map((j) => j.id === job.id ? { ...j, status: newStatus } : j));
     await supabase.from("jobs").update({ status: newStatus }).eq("id", job.id);
@@ -128,6 +133,8 @@ export function JobTrackerDetail({ userId, goalId }: { userId: string; goalId: s
                 <button key={s} onClick={() => updateStatus(job, s)}
                   className="label-pill bg-black/8 cursor-pointer hover:bg-black/12 transition-colors">{STATUS_LABELS[s]}</button>
               ))}
+              <button onClick={() => deleteJob(job.id)}
+                className="label-pill bg-black/5 cursor-pointer hover:bg-black/10 transition-colors opacity-40">Delete</button>
             </div>
           </div>
         ))}

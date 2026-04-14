@@ -79,6 +79,12 @@ export function ContactTrackerDetail({ userId, goalId }: { userId: string; goalI
       .then(({ data }: any) => { if (data) setContacts(data); });
   }, [supabase, userId, goalId]);
 
+  async function deleteContact(id: string) {
+    setContacts((prev) => prev.filter((c) => c.id !== id));
+    setExpandedId(null);
+    await supabase.from("contacts").delete().eq("id", id);
+  }
+
   async function loadInteractions(contactId: string) {
     const { data } = await supabase.from("contact_interactions").select("*")
       .eq("contact_id", contactId).order("interaction_date", { ascending: false });
@@ -192,6 +198,10 @@ export function ContactTrackerDetail({ userId, goalId }: { userId: string; goalI
                     ))}
                     {(interactions[contact.id] || []).length === 0 && <p className="text-[12px] opacity-30">No interactions yet</p>}
                   </div>
+                  <button onClick={() => deleteContact(contact.id)}
+                    className="mt-3 text-[11px] opacity-25 hover:opacity-50 transition-opacity">
+                    Remove contact
+                  </button>
                 </div>
               )}
             </div>
