@@ -11,7 +11,7 @@ import {
   isSunday,
 } from "@/lib/dates";
 import { mergeSettings, hasSettings } from "@/lib/card-settings";
-import type { Goal, WeeklyReview, Job, Contact, Event, Milestone, NetworkingMoment, CardModule } from "@/lib/types";
+import type { Goal, WeeklyReview, Job, Contact, Event, Milestone, NetworkingMoment, CardModule, CustomCard, CustomCardEntry } from "@/lib/types";
 
 import BentoCard from "./BentoCard";
 import CardDetail from "./CardDetail";
@@ -26,6 +26,8 @@ import { JobTrackerCard, JobTrackerDetail } from "./JobTracker";
 import { NetworkingCard, NetworkingDetail } from "./NetworkingTracker";
 import { EventsCard, EventsDetail } from "./EventsTracker";
 import { MilestoneCard, MilestoneDetail } from "./MilestoneTracker";
+import CustomCardCreator from "./CustomCardCreator";
+import { CustomCardSummary, CustomCardDetail } from "./CustomCardView";
 
 interface DashboardProps {
   userId: string;
@@ -61,6 +63,10 @@ export default function Dashboard({ userId, goal, onGoalUpdated, onGoalArchived 
   });
   const [expandedCard, setExpandedCard] = useState<string | null>(null);
   const [settingsCard, setSettingsCard] = useState<CardModule | null>(null);
+  const [customCards, setCustomCards] = useState<CustomCard[]>([]);
+  const [customEntries, setCustomEntries] = useState<Record<string, CustomCardEntry[]>>({});
+  const [creatorOpen, setCreatorOpen] = useState(false);
+  const [editingCustomCard, setEditingCustomCard] = useState<CustomCard | null>(null);
   const supabase = createClient();
 
   const now = new Date();
@@ -92,6 +98,35 @@ export default function Dashboard({ userId, goal, onGoalUpdated, onGoalArchived 
     ];
 
     const [proofsRes, allProofsRes, weekProofsRes, fearsRes, reviewRes, jobsRes, contactsRes, momentsRes, eventsRes, milestonesRes, pendingTasksRes, completedTasksTodayRes] = await Promise.all(queries);
+
+    // Fetch custom cards + their entries in parallel
+    const { data: customCardsData } = await supabase
+      .from("custom_cards")
+      .select("*")
+      .eq("user_id", userId)
+      .eq("goal_id", goal.id)
+      .order("sort_order")
+      .order("created_at");
+
+    const cards = (customCardsData as CustomCard[]) || [];
+    setCustomCards(cards);
+
+    if (cards.length > 0) {
+      const { data: entriesData } = await supabase
+        .from("custom_card_entries")
+        .select("*")
+        .eq("user_id", userId)
+        .in("custom_card_id", cards.map((c) => c.id))
+        .order("created_at", { ascending: false });
+      const entriesByCard: Record<string, CustomCardEntry[]> = {};
+      for (const e of (entriesData as CustomCardEntry[]) || []) {
+        entriesByCard[e.custom_card_id] = entriesByCard[e.custom_card_id] || [];
+        entriesByCard[e.custom_card_id].push(e);
+      }
+      setCustomEntries(entriesByCard);
+    } else {
+      setCustomEntries({});
+    }
 
     const allDates = allProofsRes.data?.map((p: any) => p.entry_date) || [];
     const weekProofDates = weekProofsRes.data?.map((p: any) => p.entry_date) || [];
@@ -151,7 +186,10 @@ export default function Dashboard({ userId, goal, onGoalUpdated, onGoalArchived 
     milestones: { title: "Milestones", variant: "job" },
   };
 
-  const config = expandedCard ? detailConfigs[expandedCard] : null;
+  const config = expandedCard && !expandedCard.startsWith("custom:") ? detailConfigs[expandedCard] : null;
+  const expandedCustomCard = expandedCard?.startsWith("custom:")
+    ? customCards.find((c) => c.id === expandedCard.slice(7)) || null
+    : null;
   const row3Cols = row3Cards.length === 0 ? "" : row3Cards.length === 1 ? "grid-cols-1" : row3Cards.length === 2 ? "grid-cols-1 sm:grid-cols-2" : "grid-cols-1 sm:grid-cols-3";
 
   // Helper to wire gear icon click
@@ -239,6 +277,39 @@ export default function Dashboard({ userId, goal, onGoalUpdated, onGoalArchived 
           </div>
         )}
 
+        {/* Custom cards row */}
+        {customCards.length > 0 && (() => {
+          const count = customCards.length;
+          const lastFullWidth = count > 1 && count % 2 === 1;
+          return (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
+              {customCards.map((card, i) => (
+                <BentoCard
+                  key={card.id}
+                  variant="metrics"
+                  index={7 + i}
+                  onClick={() => setExpandedCard(`custom:${card.id}`)}
+                  overrideBg={card.color}
+                  className={lastFullWidth && i === count - 1 ? "sm:col-span-2" : ""}
+                >
+                  <CustomCardSummary card={card} entries={customEntries[card.id] || []} />
+                </BentoCard>
+              ))}
+            </div>
+          );
+        })()}
+
+        {/* Create custom card button */}
+        <button
+          onClick={() => {
+            setEditingCustomCard(null);
+            setCreatorOpen(true);
+          }}
+          className="w-full py-3 mb-3 text-[13px] rounded-[14px] bg-white/5 text-dim opacity-60 hover:opacity-80 hover:bg-white/8 transition-colors"
+        >
+          + Create custom card
+        </button>
+
         {/* Row 4: Review - always full width */}
         <BentoCard variant="review" index={6} onClick={() => setExpandedCard("review")} muted={reviewMuted}>
           <ReviewCard review={metrics.review} />
@@ -262,7 +333,21 @@ export default function Dashboard({ userId, goal, onGoalUpdated, onGoalArchived 
         onSave={(updated) => handleSaveSettings(settingsCard as CardModule, updated)}
       />
 
-      {/* Expanded card detail overlay */}
+      {/* Custom card creator */}
+      <CustomCardCreator
+        isOpen={creatorOpen}
+        onClose={() => setCreatorOpen(false)}
+        onSaved={(saved) => {
+          setCreatorOpen(false);
+          setEditingCustomCard(null);
+          fetchData();
+        }}
+        userId={userId}
+        goalId={goal.id}
+        existingCard={editingCustomCard}
+      />
+
+      {/* Expanded card detail overlay (predefined) */}
       {config && (
         <CardDetail isOpen={!!expandedCard} onClose={handleClose} title={config.title} variant={config.variant}>
           {expandedCard === "goal" && <GoalCardDetail userId={userId} goal={goal} onGoalUpdated={onGoalUpdated} onArchive={onGoalArchived} />}
@@ -275,6 +360,32 @@ export default function Dashboard({ userId, goal, onGoalUpdated, onGoalArchived 
           {expandedCard === "events" && <EventsDetail userId={userId} goalId={goal.id} />}
           {expandedCard === "milestones" && <MilestoneDetail userId={userId} goalId={goal.id} />}
           {expandedCard === "reports" && <Reports userId={userId} />}
+        </CardDetail>
+      )}
+
+      {/* Expanded custom card detail */}
+      {expandedCustomCard && (
+        <CardDetail
+          isOpen={!!expandedCard}
+          onClose={handleClose}
+          title={expandedCustomCard.name}
+          variant="metrics"
+          overrideBg={expandedCustomCard.color}
+        >
+          <CustomCardDetail
+            card={expandedCustomCard}
+            userId={userId}
+            goalId={goal.id}
+            onEdit={() => {
+              setEditingCustomCard(expandedCustomCard);
+              setExpandedCard(null);
+              setCreatorOpen(true);
+            }}
+            onDelete={() => {
+              setExpandedCard(null);
+              fetchData();
+            }}
+          />
         </CardDetail>
       )}
     </>

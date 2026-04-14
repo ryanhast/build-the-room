@@ -9,6 +9,18 @@ interface CardDetailProps {
   title: string;
   variant: CardVariant;
   children: React.ReactNode;
+  overrideBg?: string;
+}
+
+function getTextColorForBg(hex: string): { text: string; closeBg: string } {
+  const h = hex.replace("#", "");
+  const r = parseInt(h.substring(0, 2), 16);
+  const g = parseInt(h.substring(2, 4), 16);
+  const b = parseInt(h.substring(4, 6), 16);
+  const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+  return lum > 0.6
+    ? { text: "#1a1a1a", closeBg: "rgba(0,0,0,0.08)" }
+    : { text: "#FFFFFF", closeBg: "rgba(255,255,255,0.15)" };
 }
 
 export default function CardDetail({
@@ -17,9 +29,17 @@ export default function CardDetail({
   title,
   variant,
   children,
+  overrideBg,
 }: CardDetailProps) {
   const colors = getCardColors(variant);
-  const isFear = variant === "fear";
+  const bg = overrideBg || colors.bg;
+  const computed = overrideBg ? getTextColorForBg(overrideBg) : null;
+  const textColor = computed ? computed.text : colors.text;
+  const closeBg = computed
+    ? computed.closeBg
+    : variant === "fear"
+      ? "rgba(255,255,255,0.15)"
+      : "rgba(0,0,0,0.08)";
 
   return (
     <AnimatePresence>
@@ -31,22 +51,21 @@ export default function CardDetail({
           transition={{ type: "spring", damping: 28, stiffness: 300 }}
           className="fixed inset-0 z-50 overflow-y-auto"
           style={{
-            backgroundColor: colors.bg,
-            color: colors.text,
+            backgroundColor: bg,
+            color: textColor,
           }}
         >
           <div className="max-w-[640px] mx-auto px-5 pb-12">
             {/* Header */}
-            <div className="flex items-center justify-between pt-6 pb-6 sticky top-0 z-10" style={{ backgroundColor: colors.bg }}>
+            <div
+              className="flex items-center justify-between pt-6 pb-6 sticky top-0 z-10"
+              style={{ backgroundColor: bg }}
+            >
               <h2 className="font-display text-xl font-bold">{title}</h2>
               <button
                 onClick={onClose}
                 className="w-10 h-10 flex items-center justify-center rounded-full transition-colors duration-150"
-                style={{
-                  backgroundColor: isFear
-                    ? "rgba(255,255,255,0.15)"
-                    : "rgba(0,0,0,0.08)",
-                }}
+                style={{ backgroundColor: closeBg }}
               >
                 <svg
                   width="16"

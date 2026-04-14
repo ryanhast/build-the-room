@@ -30,6 +30,53 @@ export interface Goal {
   archived_at: string | null;
 }
 
+// Custom card field types
+export type CardFieldType =
+  | "text"
+  | "textarea"
+  | "number"
+  | "date"
+  | "datetime"
+  | "checkbox"
+  | "rating"
+  | "url"
+  | "select";
+
+export interface CardField {
+  key: string;
+  label: string;
+  type: CardFieldType;
+  required?: boolean;
+  options?: string[]; // for select
+  placeholder?: string;
+}
+
+export type SummaryMode = "count" | "count_this_week" | "sum" | "latest" | "streak";
+
+export interface CustomCard {
+  id: string;
+  user_id: string;
+  goal_id: string;
+  name: string;
+  color: string;
+  summary_mode: SummaryMode;
+  summary_field: string | null;
+  summary_label: string | null;
+  fields: CardField[];
+  sort_order: number;
+  created_at: string;
+}
+
+export interface CustomCardEntry {
+  id: string;
+  custom_card_id: string;
+  user_id: string;
+  goal_id: string | null;
+  values: Record<string, unknown>;
+  entry_date: string;
+  created_at: string;
+}
+
 export type MomentType = "in_person" | "call" | "email" | "text" | "dm" | "event" | "other";
 
 export interface NetworkingMoment {
