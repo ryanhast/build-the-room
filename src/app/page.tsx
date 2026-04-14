@@ -73,6 +73,29 @@ function HomeContent({ user }: { user: User }) {
   const pinnedGoals = goals.filter((g) => g.pinned_to_home !== false);
   const unpinnedGoals = goals.filter((g) => g.pinned_to_home === false);
 
+  // Grid columns match PinnedGoalCard's parent: 1-col for 1 goal,
+  // 1→2-col for 2, 2→3-col for 3+. We add a "+ New goal" button to the end
+  // of the grid; compute the col-span so it fills whatever slots remain on
+  // the last row at each breakpoint. Classes are literal so Tailwind's JIT
+  // picks them up.
+  function newGoalButtonClass(n: number): string {
+    // mobile cols
+    const mCols = n === 1 ? 1 : n === 2 ? 1 : 2;
+    // sm cols
+    const smCols = n === 1 ? 1 : n === 2 ? 2 : 3;
+    const mSpan = n % mCols === 0 ? mCols : mCols - (n % mCols);
+    const smSpan = n % smCols === 0 ? smCols : smCols - (n % smCols);
+    const mobile =
+      mSpan === 1 ? "col-span-1" : mSpan === 2 ? "col-span-2" : "col-span-3";
+    const sm =
+      smSpan === 1
+        ? "sm:col-span-1"
+        : smSpan === 2
+          ? "sm:col-span-2"
+          : "sm:col-span-3";
+    return `${mobile} ${sm}`;
+  }
+
   return (
     <>
       <HomeNav />
@@ -95,6 +118,13 @@ function HomeContent({ user }: { user: User }) {
               {pinnedGoals.map((goal) => (
                 <PinnedGoalCard key={goal.id} goal={goal} />
               ))}
+              <button
+                onClick={() => setShowCreator(true)}
+                className={`${newGoalButtonClass(pinnedGoals.length)} rounded-[20px] p-5 border-2 border-dashed border-white/15 bg-transparent text-dim opacity-55 hover:opacity-85 hover:border-white/25 transition-all duration-150 flex items-center justify-center gap-2`}
+              >
+                <span className="text-[20px] font-light">+</span>
+                <span className="text-[14px] font-medium">New goal</span>
+              </button>
             </div>
           </div>
         )}
@@ -128,14 +158,18 @@ function HomeContent({ user }: { user: User }) {
           </div>
         )}
 
-        {/* Create new goal button */}
-        <button
-          onClick={() => setShowCreator(true)}
-          className="w-full p-5 rounded-[20px] border-2 border-dashed border-white/15 bg-transparent text-dim opacity-55 hover:opacity-85 hover:border-white/25 transition-all duration-150 flex items-center justify-center gap-2 mb-3"
-        >
-          <span className="text-[20px] font-light">+</span>
-          <span className="text-[14px] font-medium">New goal</span>
-        </button>
+        {/* Standalone New goal button — only shown when there's no pinned
+            goals grid to join. When pinned goals exist, the button is the
+            last cell of that grid. */}
+        {pinnedGoals.length === 0 && (
+          <button
+            onClick={() => setShowCreator(true)}
+            className="w-full p-5 rounded-[20px] border-2 border-dashed border-white/15 bg-transparent text-dim opacity-55 hover:opacity-85 hover:border-white/25 transition-all duration-150 flex items-center justify-center gap-2 mb-3"
+          >
+            <span className="text-[20px] font-light">+</span>
+            <span className="text-[14px] font-medium">New goal</span>
+          </button>
+        )}
 
         {/* Daily Brief - full width */}
         <div className="mb-3">
