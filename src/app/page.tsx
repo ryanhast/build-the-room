@@ -95,6 +95,17 @@ function AppContent({ user }: { user: User }) {
         onCreated={handleGoalCreated}
         userId={user.id}
       />
+      <div className="px-5 pb-8 text-center">
+        <button
+          onClick={async () => {
+            await supabase.auth.signOut();
+            window.location.href = "/login";
+          }}
+          className="text-[12px] text-dim opacity-30 hover:opacity-60 transition-opacity"
+        >
+          Sign out
+        </button>
+      </div>
     </div>
   );
 }
