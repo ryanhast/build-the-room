@@ -27,7 +27,7 @@ export function MilestoneCard({ milestones }: { milestones: Milestone[] }) {
         <>
           <p className="text-[16px] font-medium mb-1">{next.name}</p>
           <p className="text-[13px] opacity-45">
-            {formatDateHuman(next.target_date)}
+            {next.target_date ? formatDateHuman(next.target_date) : "TBD"}
           </p>
           <p className="text-[11px] opacity-30 mt-2">
             {completedCount}/{milestones.length} complete
@@ -108,7 +108,7 @@ export function MilestoneDetail({
     <div>
       <div className="space-y-2">
         {milestones.map((m) => {
-          const isPast = new Date(m.target_date) < new Date() && !m.completed;
+          const isPast = m.target_date ? new Date(m.target_date) < new Date() && !m.completed : false;
           return (
             <motion.div
               key={m.id}
@@ -133,7 +133,7 @@ export function MilestoneDetail({
                   {m.name}
                 </p>
                 <p className="text-[12px] opacity-40">
-                  {formatDateHuman(m.target_date)}
+                  {m.target_date ? formatDateHuman(m.target_date) : "TBD"}
                   {isPast && " (overdue)"}
                 </p>
               </div>

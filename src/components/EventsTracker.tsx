@@ -3,15 +3,15 @@
 import { useState, useEffect } from "react";
 import { createClient } from "@/lib/supabase";
 import { formatDateISO, formatDateHuman } from "@/lib/dates";
-import type { DonkeyEvent } from "@/lib/types";
+import type { Event as DonkeyEvent } from "@/lib/types";
 import AnimatedNumber from "./AnimatedNumber";
 import { CardLabel } from "./BentoCard";
 
 export function EventsCard({ events }: { events: DonkeyEvent[] }) {
   const pastEvents = events.filter(
-    (e) => new Date(e.event_date) <= new Date()
+    (e) => e.event_date && new Date(e.event_date) <= new Date()
   );
-  const upcoming = events.find((e) => new Date(e.event_date) > new Date());
+  const upcoming = events.find((e) => e.event_date && new Date(e.event_date) > new Date());
   const avgAttendance =
     pastEvents.length > 0
       ? Math.round(
@@ -29,7 +29,7 @@ export function EventsCard({ events }: { events: DonkeyEvent[] }) {
       </p>
       {upcoming && (
         <p className="text-[11px] opacity-40 mt-2">
-          Next: {upcoming.name} ({formatDateHuman(upcoming.event_date)})
+          Next: {upcoming.name} ({upcoming.event_date ? formatDateHuman(upcoming.event_date) : "TBD"})
         </p>
       )}
     </div>
@@ -49,14 +49,14 @@ export function EventsDetail({
     name: "",
     event_date: formatDateISO(new Date()),
     attendance: "",
-    organic_pct: "",
+    organic_percentage: "",
     notes: "",
   });
   const supabase = createClient();
 
   useEffect(() => {
     supabase
-      .from("donkey_events")
+      .from("events")
       .select("*")
       .eq("user_id", userId)
       .eq("goal_id", goalId)
@@ -75,21 +75,21 @@ export function EventsDetail({
       name: form.name,
       event_date: form.event_date,
       attendance: form.attendance ? parseInt(form.attendance) : null,
-      organic_pct: form.organic_pct ? parseInt(form.organic_pct) : null,
+      organic_percentage: form.organic_percentage ? parseInt(form.organic_percentage) : null,
       notes: form.notes || null,
       created_at: new Date().toISOString(),
     };
     setEvents((prev) => [optimistic, ...prev]);
     setShowForm(false);
-    setForm({ name: "", event_date: formatDateISO(new Date()), attendance: "", organic_pct: "", notes: "" });
+    setForm({ name: "", event_date: formatDateISO(new Date()), attendance: "", organic_percentage: "", notes: "" });
 
-    await supabase.from("donkey_events").insert({
+    await supabase.from("events").insert({
       user_id: userId,
       goal_id: goalId,
       name: form.name,
       event_date: form.event_date,
       attendance: form.attendance ? parseInt(form.attendance) : null,
-      organic_pct: form.organic_pct ? parseInt(form.organic_pct) : null,
+      organic_percentage: form.organic_percentage ? parseInt(form.organic_percentage) : null,
       notes: form.notes || null,
     });
   }
@@ -111,7 +111,7 @@ export function EventsDetail({
           <input type="date" value={form.event_date} onChange={(e) => setForm((f) => ({ ...f, event_date: e.target.value }))} className="w-full px-3 py-2.5 text-[14px] mb-2" />
           <div className="flex gap-2 mb-2">
             <input value={form.attendance} onChange={(e) => setForm((f) => ({ ...f, attendance: e.target.value }))} placeholder="Attendance" type="number" className="flex-1 px-3 py-2.5 text-[14px]" />
-            <input value={form.organic_pct} onChange={(e) => setForm((f) => ({ ...f, organic_pct: e.target.value }))} placeholder="% organic" type="number" className="flex-1 px-3 py-2.5 text-[14px]" />
+            <input value={form.organic_percentage} onChange={(e) => setForm((f) => ({ ...f, organic_percentage: e.target.value }))} placeholder="% organic" type="number" className="flex-1 px-3 py-2.5 text-[14px]" />
           </div>
           <textarea value={form.notes} onChange={(e) => setForm((f) => ({ ...f, notes: e.target.value }))} placeholder="Notes" className="w-full px-3 py-2.5 text-[14px] min-h-[60px] resize-none mb-3" />
           <div className="flex gap-2">
@@ -127,7 +127,7 @@ export function EventsDetail({
             <div className="flex items-start justify-between">
               <div>
                 <p className="text-[15px] font-medium">{event.name}</p>
-                <p className="text-[12px] opacity-45 mt-0.5">{formatDateHuman(event.event_date)}</p>
+                <p className="text-[12px] opacity-45 mt-0.5">{event.event_date ? formatDateHuman(event.event_date) : ""}</p>
               </div>
               {event.attendance && (
                 <div className="text-right">
@@ -136,8 +136,8 @@ export function EventsDetail({
                 </div>
               )}
             </div>
-            {event.organic_pct != null && (
-              <p className="text-[11px] opacity-40 mt-1">{event.organic_pct}% organic attendees</p>
+            {event.organic_percentage != null && (
+              <p className="text-[11px] opacity-40 mt-1">{event.organic_percentage}% organic attendees</p>
             )}
             {event.notes && <p className="text-[13px] opacity-50 mt-1">{event.notes}</p>}
           </div>

@@ -78,9 +78,11 @@ function ScaleSelector({
 
 export function ReviewDetail({
   userId,
+  goalId,
   onSaved,
 }: {
   userId: string;
+  goalId: string;
   onSaved?: () => void;
 }) {
   const [review, setReview] = useState<WeeklyReview | null>(null);
@@ -104,6 +106,7 @@ export function ReviewDetail({
       .from("weekly_reviews")
       .select("*")
       .eq("user_id", userId)
+      .eq("goal_id", goalId)
       .eq("week_year", weekYear)
       .eq("year", year)
       .maybeSingle()
@@ -121,11 +124,12 @@ export function ReviewDetail({
           });
         }
       });
-  }, [supabase, userId, weekYear, year]);
+  }, [supabase, userId, goalId, weekYear, year]);
 
   async function save() {
     const payload = {
       user_id: userId,
+      goal_id: goalId,
       week_year: weekYear,
       week_start: getWeekStart(now),
       year,
@@ -267,10 +271,12 @@ export function ReviewDetail({
 
 export default function Review({
   userId,
+  goalId,
   onSaved,
 }: {
   userId: string;
+  goalId: string;
   onSaved?: () => void;
 }) {
-  return <ReviewDetail userId={userId} onSaved={onSaved} />;
+  return <ReviewDetail userId={userId} goalId={goalId} onSaved={onSaved} />;
 }

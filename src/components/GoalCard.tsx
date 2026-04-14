@@ -2,12 +2,12 @@
 
 import { useState, useEffect } from "react";
 import { createClient } from "@/lib/supabase";
-import { daysUntil, formatDateHuman, computeStreak } from "@/lib/dates";
-import type { GoalContext } from "@/lib/types";
+import { daysUntil, formatDateHuman } from "@/lib/dates";
+import type { Goal } from "@/lib/types";
 import { CardLabel } from "./BentoCard";
 
-export function GoalCardSummary({ context }: { context: GoalContext }) {
-  const days = Math.max(0, daysUntil(context.bet_end_date));
+export function GoalCardSummary({ goal }: { goal: Goal }) {
+  const days = goal.deadline ? Math.max(0, daysUntil(goal.deadline)) : null;
   return (
     <div>
       <CardLabel variant="bet">Goal</CardLabel>
@@ -15,28 +15,36 @@ export function GoalCardSummary({ context }: { context: GoalContext }) {
         className="text-[22px] font-bold leading-tight mb-3"
         style={{ fontFamily: "var(--font-display)" }}
       >
-        {context.north_star_text}
+        {goal.title}
       </h3>
-      <p className="text-[14px] leading-relaxed opacity-65 mb-4 line-clamp-3">
-        {context.bet_text}
-      </p>
-      <p className="text-[13px] opacity-40">{days} days left</p>
+      {goal.measurement && (
+        <p className="text-[14px] leading-relaxed opacity-65 mb-4 line-clamp-3">
+          {goal.measurement}
+        </p>
+      )}
+      {days !== null && (
+        <p className="text-[13px] opacity-40">{days} days left</p>
+      )}
     </div>
   );
 }
 
 export function GoalCardDetail({
   userId,
-  context,
+  goal,
+  onGoalUpdated,
+  onArchive,
 }: {
   userId: string;
-  context: GoalContext;
+  goal: Goal;
+  onGoalUpdated?: (goal: Goal) => void;
+  onArchive?: () => void;
 }) {
   const [editing, setEditing] = useState(false);
   const [form, setForm] = useState({
-    north_star_text: context.north_star_text,
-    bet_text: context.bet_text,
-    bet_end_date: context.bet_end_date,
+    title: goal.title,
+    measurement: goal.measurement || "",
+    deadline: goal.deadline || "",
   });
   const [stats, setStats] = useState({
     proofsCount: 0,
@@ -44,24 +52,28 @@ export function GoalCardDetail({
     fearsSurvived: 0,
     followUpsDone: 0,
   });
+  const [confirmArchive, setConfirmArchive] = useState(false);
   const supabase = createClient();
-  const days = Math.max(0, daysUntil(context.bet_end_date));
+  const days = goal.deadline ? Math.max(0, daysUntil(goal.deadline)) : null;
 
   useEffect(() => {
     Promise.all([
       supabase
         .from("daily_proofs")
         .select("id", { count: "exact", head: true })
-        .eq("user_id", userId),
+        .eq("user_id", userId)
+        .eq("goal_id", goal.id),
       supabase
         .from("fear_log")
         .select("survived")
-        .eq("user_id", userId),
+        .eq("user_id", userId)
+        .eq("goal_id", goal.id),
       supabase
         .from("follow_ups")
         .select("id", { count: "exact", head: true })
         .eq("user_id", userId)
-        .eq("contacted", true),
+        .eq("goal_id", goal.id)
+        .eq("completed", true),
     ]).then(([proofsRes, fearsRes, followUpsRes]: any[]) => {
       const fears: any[] = fearsRes.data || [];
       setStats({
@@ -71,56 +83,75 @@ export function GoalCardDetail({
         followUpsDone: followUpsRes.count || 0,
       });
     });
-  }, [supabase, userId]);
+  }, [supabase, userId, goal.id]);
 
   async function save() {
-    const { error } = await supabase
-      .from("goal_contexts")
+    const { data, error } = await supabase
+      .from("goals")
       .update({
-        north_star_text: form.north_star_text,
-        bet_text: form.bet_text,
-        bet_end_date: form.bet_end_date,
+        title: form.title,
+        measurement: form.measurement || null,
+        deadline: form.deadline || null,
       })
-      .eq("id", context.id);
-    if (!error) setEditing(false);
+      .eq("id", goal.id)
+      .select()
+      .single();
+    if (!error && data) {
+      setEditing(false);
+      onGoalUpdated?.(data);
+    }
+  }
+
+  async function archiveGoal() {
+    await supabase
+      .from("goals")
+      .update({ active: false, archived_at: new Date().toISOString() })
+      .eq("id", goal.id);
+    onArchive?.();
   }
 
   if (editing) {
     return (
       <div>
         <div className="mb-4">
-          <label className="card-label" style={{ color: "#8C7D00" }}>
+          <label
+            className="text-[11px] font-semibold uppercase tracking-[0.08em] opacity-45 block mb-2"
+          >
             Goal title
           </label>
           <textarea
-            value={form.north_star_text}
+            value={form.title}
             onChange={(e) =>
-              setForm((f) => ({ ...f, north_star_text: e.target.value }))
+              setForm((f) => ({ ...f, title: e.target.value }))
             }
             className="w-full px-4 py-3 text-[16px] min-h-[80px] resize-none"
           />
         </div>
         <div className="mb-4">
-          <label className="card-label" style={{ color: "#8C7D00" }}>
+          <label
+            className="text-[11px] font-semibold uppercase tracking-[0.08em] opacity-45 block mb-2"
+          >
             Measurement
           </label>
           <textarea
-            value={form.bet_text}
+            value={form.measurement}
             onChange={(e) =>
-              setForm((f) => ({ ...f, bet_text: e.target.value }))
+              setForm((f) => ({ ...f, measurement: e.target.value }))
             }
             className="w-full px-4 py-3 text-[15px] min-h-[120px] resize-none"
           />
         </div>
         <div className="mb-6">
-          <label className="card-label" style={{ color: "#8C7D00" }}>
+          <label
+            className="text-[11px] font-semibold uppercase tracking-[0.08em] opacity-45 block mb-2"
+          >
             Deadline
           </label>
           <input
             type="date"
-            value={form.bet_end_date}
+            value={form.deadline}
             onChange={(e) =>
-              setForm((f) => ({ ...f, bet_end_date: e.target.value }))
+              setForm((f) => ({ ...f, deadline: e.target.value }))
             }
             className="w-full px-4 py-3 text-[15px]"
           />
@@ -136,9 +167,9 @@ export function GoalCardDetail({
             onClick={() => {
               setEditing(false);
               setForm({
-                north_star_text: context.north_star_text,
-                bet_text: context.bet_text,
-                bet_end_date: context.bet_end_date,
+                title: goal.title,
+                measurement: goal.measurement || "",
+                deadline: goal.deadline || "",
               });
             }}
             className="px-4 py-2.5 text-[14px] opacity-45"
@@ -173,34 +204,34 @@ export function GoalCardDetail({
         </button>
       </div>
 
-      {/* Goal title */}
       <h3
         className="text-[26px] font-bold leading-tight mb-4"
         style={{ fontFamily: "var(--font-display)" }}
       >
-        {context.north_star_text}
+        {goal.title}
       </h3>
 
-      {/* Measurement */}
-      <p className="text-[16px] leading-relaxed opacity-70 mb-6">
-        {context.bet_text}
-      </p>
+      {goal.measurement && (
+        <p className="text-[16px] leading-relaxed opacity-70 mb-6">
+          {goal.measurement}
+        </p>
+      )}
 
-      {/* Deadline */}
-      <div className="flex items-baseline gap-2 mb-8 pb-6 border-b border-black/10">
-        <span
-          className="text-[36px] font-bold"
-          style={{ fontFamily: "var(--font-display)" }}
-        >
-          {days}
-        </span>
-        <span className="text-[15px] opacity-45">
-          days left (due {formatDateHuman(context.bet_end_date)})
-        </span>
-      </div>
+      {days !== null && (
+        <div className="flex items-baseline gap-2 mb-8 pb-6 border-b border-black/10">
+          <span
+            className="text-[36px] font-bold"
+            style={{ fontFamily: "var(--font-display)" }}
+          >
+            {days}
+          </span>
+          <span className="text-[15px] opacity-45">
+            days left{goal.deadline ? ` (due ${formatDateHuman(goal.deadline)})` : ""}
+          </span>
+        </div>
+      )}
 
-      {/* Stats */}
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-2 gap-4 mb-8">
         <div className="p-4 rounded-[14px] bg-black/5">
           <p
             className="text-[28px] font-bold"
@@ -218,7 +249,7 @@ export function GoalCardDetail({
             {stats.fearsLogged}
           </p>
           <p className="text-[12px] opacity-45 mt-1">
-            fears logged ({stats.fearsSurvived} survived)
+            fears ({stats.fearsSurvived} survived)
           </p>
         </div>
         <div className="p-4 rounded-[14px] bg-black/5">
@@ -228,8 +259,40 @@ export function GoalCardDetail({
           >
             {stats.followUpsDone}
           </p>
-          <p className="text-[12px] opacity-45 mt-1">follow-ups completed</p>
+          <p className="text-[12px] opacity-45 mt-1">follow-ups done</p>
         </div>
+      </div>
+
+      {/* Archive */}
+      <div className="pt-6 border-t border-black/10">
+        {confirmArchive ? (
+          <div>
+            <p className="text-[14px] opacity-60 mb-3">
+              Archive this goal? It will be hidden from the dashboard but all data is preserved.
+            </p>
+            <div className="flex gap-2">
+              <button
+                onClick={archiveGoal}
+                className="px-4 py-2 text-[13px] rounded-[10px] bg-black/15"
+              >
+                Yes, archive
+              </button>
+              <button
+                onClick={() => setConfirmArchive(false)}
+                className="px-4 py-2 text-[13px] opacity-45"
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+        ) : (
+          <button
+            onClick={() => setConfirmArchive(true)}
+            className="text-[12px] opacity-30 hover:opacity-50 transition-opacity"
+          >
+            Archive this goal
+          </button>
+        )}
       </div>
     </div>
   );

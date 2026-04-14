@@ -3,21 +3,22 @@
 import { useState, useEffect } from "react";
 import { createClient } from "@/lib/supabase";
 import { daysUntil, getQuarterDates, formatDateHuman } from "@/lib/dates";
-import type { Bet as BetType, GoalContext } from "@/lib/types";
+import type { Bet as BetType, Goal } from "@/lib/types";
+type GoalContext = Goal;
 import AnimatedNumber from "./AnimatedNumber";
 import { CardLabel } from "./BentoCard";
 
 export function BetCard({ context }: { context: GoalContext }) {
-  const days = Math.max(0, daysUntil(context.bet_end_date));
+  const days = context.deadline ? Math.max(0, daysUntil(context.deadline)) : 0;
   return (
     <div>
-      <CardLabel variant="bet">90-Day Bet</CardLabel>
+      <CardLabel variant="bet">Goal</CardLabel>
       <div className="flex items-baseline gap-2 mb-3">
         <AnimatedNumber value={days} className="stat-hero" />
         <span className="card-subtitle mt-0">days left</span>
       </div>
       <p className="text-[15px] leading-relaxed opacity-75">
-        {context.bet_text}
+        {context.measurement || context.title}
       </p>
     </div>
   );

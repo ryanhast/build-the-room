@@ -2,7 +2,8 @@
 
 import { useState, useEffect } from "react";
 import { createClient } from "@/lib/supabase";
-import type { NorthStar, GoalContext } from "@/lib/types";
+import type { NorthStar, Goal } from "@/lib/types";
+type GoalContext = Goal;
 import { CardLabel } from "./BentoCard";
 
 export function CompassCard({ context }: { context: GoalContext }) {
@@ -10,7 +11,7 @@ export function CompassCard({ context }: { context: GoalContext }) {
     <div>
       <CardLabel variant="compass">North Star</CardLabel>
       <p className="text-[16px] font-medium leading-snug line-clamp-3">
-        {context.north_star_text}
+        {context.title}
       </p>
     </div>
   );

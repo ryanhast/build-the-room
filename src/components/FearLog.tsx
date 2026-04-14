@@ -7,13 +7,7 @@ import type { FearEntry } from "@/lib/types";
 import AnimatedNumber from "./AnimatedNumber";
 import { CardLabel } from "./BentoCard";
 
-export function FearLogCard({
-  logged,
-  survived,
-}: {
-  logged: number;
-  survived: number;
-}) {
+export function FearLogCard({ logged, survived }: { logged: number; survived: number }) {
   return (
     <div>
       <CardLabel variant="fear">Fear Log</CardLabel>
@@ -31,7 +25,7 @@ export function FearLogCard({
   );
 }
 
-export function FearLogDetail({ userId }: { userId: string }) {
+export function FearLogDetail({ userId, goalId }: { userId: string; goalId: string }) {
   const [fears, setFears] = useState<FearEntry[]>([]);
   const [input, setInput] = useState("");
   const [survivingId, setSurvivingId] = useState<string | null>(null);
@@ -43,12 +37,11 @@ export function FearLogDetail({ userId }: { userId: string }) {
       .from("fear_log")
       .select("*")
       .eq("user_id", userId)
+      .eq("goal_id", goalId)
       .order("created_at", { ascending: false })
       .limit(50)
-      .then(({ data }: any) => {
-        if (data) setFears(data);
-      });
-  }, [supabase, userId]);
+      .then(({ data }: any) => { if (data) setFears(data); });
+  }, [supabase, userId, goalId]);
 
   async function submit() {
     const text = input.trim();
@@ -56,126 +49,62 @@ export function FearLogDetail({ userId }: { userId: string }) {
     const now = new Date();
     const { entry_date, week_year, month, quarter, year } = getDateFields(now);
     const optimistic: FearEntry = {
-      id: crypto.randomUUID(),
-      user_id: userId,
-      text,
-      entry_date,
-      week_year,
-      month,
-      quarter,
-      year,
-      survived: false,
-      survived_at: null,
-      survived_note: null,
+      id: crypto.randomUUID(), user_id: userId, goal_id: goalId, text,
+      entry_date, week_year, month, quarter, year,
+      survived: false, survived_at: null, survived_note: null,
       created_at: now.toISOString(),
     };
     setFears((prev) => [optimistic, ...prev]);
     setInput("");
-
-    const { error } = await supabase
-      .from("fear_log")
-      .insert({ user_id: userId, text, entry_date, week_year, month, quarter, year });
+    const { error } = await supabase.from("fear_log").insert({
+      user_id: userId, goal_id: goalId, text, entry_date, week_year, month, quarter, year,
+    });
     if (error) setFears((prev) => prev.filter((f) => f.id !== optimistic.id));
   }
 
   async function markSurvived(id: string) {
     const note = survivalNote.trim();
     const now = new Date().toISOString();
-    setFears((prev) =>
-      prev.map((f) =>
-        f.id === id
-          ? { ...f, survived: true, survived_at: now, survived_note: note || null }
-          : f
-      )
-    );
-    setSurvivingId(null);
-    setSurvivalNote("");
-
-    await supabase
-      .from("fear_log")
-      .update({ survived: true, survived_at: now, survived_note: note || null })
-      .eq("id", id);
+    setFears((prev) => prev.map((f) => f.id === id ? { ...f, survived: true, survived_at: now, survived_note: note || null } : f));
+    setSurvivingId(null); setSurvivalNote("");
+    await supabase.from("fear_log").update({ survived: true, survived_at: now, survived_note: note || null }).eq("id", id);
   }
 
   return (
     <div>
       <div className="mb-6">
-        <input
-          type="text"
-          value={input}
-          onChange={(e) => setInput(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" && input.trim()) submit();
-          }}
+        <input type="text" value={input} onChange={(e) => setInput(e.target.value)}
+          onKeyDown={(e) => { if (e.key === "Enter" && input.trim()) submit(); }}
           placeholder="What are you afraid of?"
-          className="w-full px-4 py-3 text-[15px] bg-white/10 border-white/10 text-white placeholder:text-white/30 rounded-[14px]"
-          autoFocus
-        />
-        <button
-          onClick={submit}
-          disabled={!input.trim()}
-          className="w-full mt-3 py-3 text-[15px] font-medium rounded-[14px] bg-white/15 text-white disabled:opacity-30 transition-colors hover:bg-white/20"
-        >
+          className="w-full px-4 py-3 text-[15px] bg-white/10 border-white/10 text-white placeholder:text-white/30 rounded-[14px]" autoFocus />
+        <button onClick={submit} disabled={!input.trim()}
+          className="w-full mt-3 py-3 text-[15px] font-medium rounded-[14px] bg-white/15 text-white disabled:opacity-30 transition-colors hover:bg-white/20">
           Log fear
         </button>
       </div>
-
       <div className="space-y-3">
         {fears.map((fear) => (
           <div key={fear.id} className="p-4 rounded-[14px] bg-white/10">
             <p className="text-[15px]">{fear.text}</p>
-            <p className="text-[11px] opacity-55 mt-1">
-              {formatDateHuman(fear.entry_date)}
-            </p>
+            <p className="text-[11px] opacity-55 mt-1">{formatDateHuman(fear.entry_date)}</p>
             {fear.survived ? (
               <div className="mt-2">
-                <span className="label-pill bg-white/20 text-[10px]">
-                  Survived
-                </span>
-                {fear.survived_note && (
-                  <p className="text-[12px] opacity-65 mt-1">
-                    {fear.survived_note}
-                  </p>
-                )}
+                <span className="label-pill bg-white/20 text-[10px]">Survived</span>
+                {fear.survived_note && <p className="text-[12px] opacity-65 mt-1">{fear.survived_note}</p>}
               </div>
             ) : survivingId === fear.id ? (
               <div className="mt-2">
-                <input
-                  type="text"
-                  value={survivalNote}
-                  onChange={(e) => setSurvivalNote(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter") markSurvived(fear.id);
-                  }}
+                <input type="text" value={survivalNote} onChange={(e) => setSurvivalNote(e.target.value)}
+                  onKeyDown={(e) => { if (e.key === "Enter") markSurvived(fear.id); }}
                   placeholder="What actually happened?"
-                  className="w-full px-3 py-2 text-[13px] bg-white/10 border-white/10 text-white placeholder:text-white/30 rounded-[10px]"
-                  autoFocus
-                />
+                  className="w-full px-3 py-2 text-[13px] bg-white/10 border-white/10 text-white placeholder:text-white/30 rounded-[10px]" autoFocus />
                 <div className="flex gap-2 mt-2">
-                  <button
-                    onClick={() => markSurvived(fear.id)}
-                    className="label-pill bg-white/20 cursor-pointer"
-                  >
-                    Confirm
-                  </button>
-                  <button
-                    onClick={() => {
-                      setSurvivingId(null);
-                      setSurvivalNote("");
-                    }}
-                    className="label-pill bg-white/10 cursor-pointer"
-                  >
-                    Cancel
-                  </button>
+                  <button onClick={() => markSurvived(fear.id)} className="label-pill bg-white/20 cursor-pointer">Confirm</button>
+                  <button onClick={() => { setSurvivingId(null); setSurvivalNote(""); }} className="label-pill bg-white/10 cursor-pointer">Cancel</button>
                 </div>
               </div>
             ) : (
-              <button
-                onClick={() => setSurvivingId(fear.id)}
-                className="mt-2 text-[12px] opacity-65 hover:opacity-90 transition-opacity"
-              >
-                I survived this
-              </button>
+              <button onClick={() => setSurvivingId(fear.id)} className="mt-2 text-[12px] opacity-65 hover:opacity-90 transition-opacity">I survived this</button>
             )}
           </div>
         ))}
@@ -184,6 +113,6 @@ export function FearLogDetail({ userId }: { userId: string }) {
   );
 }
 
-export default function FearLog({ userId }: { userId: string }) {
-  return <FearLogDetail userId={userId} />;
+export default function FearLog({ userId, goalId }: { userId: string; goalId: string }) {
+  return <FearLogDetail userId={userId} goalId={goalId} />;
 }

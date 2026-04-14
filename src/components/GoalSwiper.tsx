@@ -2,32 +2,28 @@
 
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import type { GoalContext } from "@/lib/types";
-
-const GOAL_DOTS: Record<string, string> = {
-  career: "#FFE500",
-  donkey: "#E85D3A",
-  "casa-brulosa": "#D4C5E2",
-};
+import type { Goal } from "@/lib/types";
 
 interface GoalSwiperProps {
-  contexts: GoalContext[];
+  goals: Goal[];
   activeIndex: number;
   onChangeIndex: (index: number) => void;
-  children: (context: GoalContext) => React.ReactNode;
+  onAddGoal?: () => void;
+  children: (goal: Goal) => React.ReactNode;
 }
 
 export default function GoalSwiper({
-  contexts,
+  goals,
   activeIndex,
   onChangeIndex,
+  onAddGoal,
   children,
 }: GoalSwiperProps) {
   const [dragStart, setDragStart] = useState(0);
 
-  if (contexts.length === 0) return null;
+  if (goals.length === 0) return null;
 
-  const activeContext = contexts[activeIndex];
+  const activeGoal = goals[activeIndex];
 
   function handleDragStart(_: unknown, info: { point: { x: number } }) {
     setDragStart(info.point.x);
@@ -39,34 +35,32 @@ export default function GoalSwiper({
   ) {
     const diff = info.point.x - dragStart;
     const velocity = info.velocity.x;
-
     if (diff > 60 || velocity > 300) {
       if (activeIndex > 0) onChangeIndex(activeIndex - 1);
     } else if (diff < -60 || velocity < -300) {
-      if (activeIndex < contexts.length - 1) onChangeIndex(activeIndex + 1);
+      if (activeIndex < goals.length - 1) onChangeIndex(activeIndex + 1);
     }
   }
 
   return (
     <div className="w-full">
-      {/* Header */}
       <div className="px-5 pt-8 pb-2">
         <h1
           className="text-[32px] font-bold text-text leading-tight"
           style={{ fontFamily: "var(--font-display)" }}
         >
-          {activeContext.name}
+          {activeGoal.title.length > 30
+            ? activeGoal.title.split(" ").slice(0, 4).join(" ")
+            : activeGoal.title}
         </h1>
       </div>
 
-      {/* Goal switcher pills */}
-      <div className="px-5 pb-5 flex gap-2 overflow-x-auto">
-        {contexts.map((ctx, i) => {
+      <div className="px-5 pb-5 flex gap-2 overflow-x-auto items-center">
+        {goals.map((goal, i) => {
           const isActive = i === activeIndex;
-          const dotColor = GOAL_DOTS[ctx.slug] || "#FFFFFF";
           return (
             <button
-              key={ctx.id}
+              key={goal.id}
               onClick={() => onChangeIndex(i)}
               className={`flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-all duration-200 ${
                 isActive
@@ -76,15 +70,22 @@ export default function GoalSwiper({
             >
               <span
                 className="w-2 h-2 rounded-full flex-shrink-0"
-                style={{ backgroundColor: dotColor }}
+                style={{ backgroundColor: goal.color }}
               />
-              {ctx.name}
+              {goal.title.split(" ").slice(0, 2).join(" ")}
             </button>
           );
         })}
+        {onAddGoal && (
+          <button
+            onClick={onAddGoal}
+            className="flex items-center justify-center w-8 h-8 rounded-full bg-[rgba(255,255,255,0.08)] text-[rgba(255,255,255,0.4)] hover:text-[rgba(255,255,255,0.7)] transition-colors flex-shrink-0"
+          >
+            +
+          </button>
+        )}
       </div>
 
-      {/* Swipeable content */}
       <motion.div
         drag="x"
         dragConstraints={{ left: 0, right: 0 }}
@@ -95,13 +96,13 @@ export default function GoalSwiper({
       >
         <AnimatePresence mode="wait">
           <motion.div
-            key={activeContext.slug}
+            key={activeGoal.id}
             initial={{ opacity: 0, x: 20 }}
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: -20 }}
             transition={{ duration: 0.15, ease: "easeOut" }}
           >
-            {children(activeContext)}
+            {children(activeGoal)}
           </motion.div>
         </AnimatePresence>
       </motion.div>

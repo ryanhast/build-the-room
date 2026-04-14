@@ -35,7 +35,13 @@ export function DailyProofCard({
   );
 }
 
-export function DailyProofDetail({ userId }: { userId: string }) {
+export function DailyProofDetail({
+  userId,
+  goalId,
+}: {
+  userId: string;
+  goalId: string;
+}) {
   const [proofs, setProofs] = useState<DailyProofType[]>([]);
   const [input, setInput] = useState("");
   const [streak, setStreak] = useState(0);
@@ -48,6 +54,7 @@ export function DailyProofDetail({ userId }: { userId: string }) {
       .from("daily_proofs")
       .select("*")
       .eq("user_id", userId)
+      .eq("goal_id", goalId)
       .eq("entry_date", today)
       .order("created_at", { ascending: false })
       .then(({ data }: any) => {
@@ -58,22 +65,23 @@ export function DailyProofDetail({ userId }: { userId: string }) {
       .from("daily_proofs")
       .select("entry_date")
       .eq("user_id", userId)
+      .eq("goal_id", goalId)
       .then(({ data }: any) => {
         if (data) {
           setStreak(computeStreak(data.map((d: any) => d.entry_date)));
         }
       });
-  }, [supabase, userId, today]);
+  }, [supabase, userId, goalId, today]);
 
   async function submit() {
     const text = input.trim();
     if (!text) return;
-
     const now = new Date();
     const { entry_date, week_year, month, quarter, year } = getDateFields(now);
     const optimistic: DailyProofType = {
       id: crypto.randomUUID(),
       user_id: userId,
+      goal_id: goalId,
       text,
       entry_date,
       week_year,
@@ -88,7 +96,16 @@ export function DailyProofDetail({ userId }: { userId: string }) {
 
     const { error } = await supabase
       .from("daily_proofs")
-      .insert({ user_id: userId, text, entry_date, week_year, month, quarter, year });
+      .insert({
+        user_id: userId,
+        goal_id: goalId,
+        text,
+        entry_date,
+        week_year,
+        month,
+        quarter,
+        year,
+      });
     if (error) {
       console.error("Failed to insert daily proof:", error);
       setProofs((prev) => prev.filter((p) => p.id !== optimistic.id));
@@ -142,6 +159,6 @@ export function DailyProofDetail({ userId }: { userId: string }) {
   );
 }
 
-export default function DailyProof({ userId }: { userId: string }) {
-  return <DailyProofDetail userId={userId} />;
+export default function DailyProof({ userId, goalId }: { userId: string; goalId: string }) {
+  return <DailyProofDetail userId={userId} goalId={goalId} />;
 }

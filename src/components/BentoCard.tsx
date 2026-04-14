@@ -93,6 +93,8 @@ interface BentoCardProps {
   className?: string;
   index?: number;
   muted?: boolean;
+  overrideBg?: string;
+  "style-override"?: string; // alias
 }
 
 export default function BentoCard({
@@ -104,8 +106,11 @@ export default function BentoCard({
   className = "",
   index = 0,
   muted = false,
+  overrideBg,
+  "style-override": styleOverride,
 }: BentoCardProps) {
   const colors = CARD_COLORS[variant];
+  const bgColor = overrideBg || styleOverride || colors.bg;
 
   const spanClass =
     span === 2
@@ -124,7 +129,7 @@ export default function BentoCard({
       onClick={onClick}
       className={`bento-card ${spanClass} ${rowSpanClass} ${onClick ? "cursor-pointer active:scale-[0.97]" : ""} transition-transform duration-150 ${muted ? "opacity-45" : ""} ${className}`}
       style={{
-        backgroundColor: colors.bg,
+        backgroundColor: bgColor,
         color: colors.text,
       }}
     >
