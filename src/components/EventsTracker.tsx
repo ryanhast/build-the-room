@@ -99,7 +99,7 @@ export function EventsDetail({
       {!showForm && (
         <button
           onClick={() => setShowForm(true)}
-          className="w-full py-3 mb-4 text-[14px] font-medium rounded-[14px] bg-black/8 hover:bg-black/12 transition-colors"
+          className="w-full py-3 mb-4 text-[14px] font-medium rounded-[14px] bg-black/15 hover:bg-black/22 transition-colors"
         >
           + Add event
         </button>
@@ -115,7 +115,7 @@ export function EventsDetail({
           </div>
           <textarea value={form.notes} onChange={(e) => setForm((f) => ({ ...f, notes: e.target.value }))} placeholder="Notes" className="w-full px-3 py-2.5 text-[14px] min-h-[60px] resize-none mb-3" />
           <div className="flex gap-2">
-            <button onClick={addEvent} disabled={!form.name.trim()} className="label-pill bg-black/12 cursor-pointer disabled:opacity-30">Save</button>
+            <button onClick={addEvent} disabled={!form.name.trim()} className="label-pill bg-black/22 cursor-pointer disabled:opacity-30 font-semibold">Save</button>
             <button onClick={() => setShowForm(false)} className="label-pill bg-black/5 cursor-pointer">Cancel</button>
           </div>
         </div>
@@ -123,7 +123,7 @@ export function EventsDetail({
 
       <div className="space-y-3">
         {events.map((event) => (
-          <div key={event.id} className="p-4 rounded-[14px] bg-black/5">
+          <div key={event.id} className="p-4 rounded-[14px] bg-black/10">
             <div className="flex items-start justify-between">
               <div>
                 <p className="text-[15px] font-medium">{event.name}</p>

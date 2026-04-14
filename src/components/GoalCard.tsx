@@ -279,7 +279,7 @@ export function GoalCardDetail({
       )}
 
       <div className="grid grid-cols-2 gap-4 mb-8">
-        <div className="p-4 rounded-[14px] bg-black/5">
+        <div className="p-4 rounded-[14px] bg-black/10">
           <p
             className="text-[28px] font-bold"
             style={{ fontFamily: "var(--font-display)" }}
@@ -288,7 +288,7 @@ export function GoalCardDetail({
           </p>
           <p className="text-[12px] opacity-45 mt-1">proofs logged</p>
         </div>
-        <div className="p-4 rounded-[14px] bg-black/5">
+        <div className="p-4 rounded-[14px] bg-black/10">
           <p
             className="text-[28px] font-bold"
             style={{ fontFamily: "var(--font-display)" }}
@@ -299,7 +299,7 @@ export function GoalCardDetail({
             fears ({stats.fearsSurvived} survived)
           </p>
         </div>
-        <div className="p-4 rounded-[14px] bg-black/5">
+        <div className="p-4 rounded-[14px] bg-black/10">
           <p
             className="text-[28px] font-bold"
             style={{ fontFamily: "var(--font-display)" }}

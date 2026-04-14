@@ -32,9 +32,9 @@ export default function CardDetail({
   overrideBg,
 }: CardDetailProps) {
   const colors = getCardColors(variant);
-  const headerBg = overrideBg || colors.bg;
+  const bg = overrideBg || colors.bg;
   const computed = overrideBg ? getTextColorForBg(overrideBg) : null;
-  const headerText = computed ? computed.text : colors.text;
+  const textColor = computed ? computed.text : colors.text;
   const closeBg = computed
     ? computed.closeBg
     : variant === "fear"
@@ -50,70 +50,46 @@ export default function CardDetail({
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: "100%" }}
           transition={{ type: "spring", damping: 28, stiffness: 300 }}
-          className="fixed inset-0 z-50 overflow-y-auto bg-canvas"
-          style={{ backgroundColor: "#000000" }}
+          className="fixed inset-0 z-50 overflow-y-auto"
+          style={{
+            backgroundColor: bg,
+            color: textColor,
+          }}
         >
-          {/* Colored header band */}
-          {!isDarkOverride && (
+          <div className="max-w-[640px] mx-auto px-5 pb-12">
+            {/* Header */}
             <div
-              className="sticky top-0 z-10"
-              style={{ backgroundColor: headerBg, color: headerText }}
+              className="flex items-center justify-between pt-6 pb-6 sticky top-0 z-10"
+              style={{ backgroundColor: bg }}
             >
-              <div className="max-w-[640px] mx-auto px-5 pt-6 pb-5 flex items-center justify-between">
-                <h2
-                  className="text-[22px] font-bold"
-                  style={{ fontFamily: "var(--font-display)" }}
+              <h2
+                className="text-[22px] font-bold"
+                style={{ fontFamily: "var(--font-display)" }}
+              >
+                {title}
+              </h2>
+              <button
+                onClick={onClose}
+                className="w-10 h-10 flex items-center justify-center rounded-full transition-colors duration-150"
+                style={{ backgroundColor: isDarkOverride ? "rgba(255,255,255,0.1)" : closeBg }}
+              >
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 16 16"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
                 >
-                  {title}
-                </h2>
-                <button
-                  onClick={onClose}
-                  className="w-10 h-10 flex items-center justify-center rounded-full transition-colors duration-150"
-                  style={{ backgroundColor: closeBg }}
-                >
-                  <svg
-                    width="16"
-                    height="16"
-                    viewBox="0 0 16 16"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                  >
-                    <line x1="3" y1="3" x2="13" y2="13" />
-                    <line x1="13" y1="3" x2="3" y2="13" />
-                  </svg>
-                </button>
-              </div>
+                  <line x1="3" y1="3" x2="13" y2="13" />
+                  <line x1="13" y1="3" x2="3" y2="13" />
+                </svg>
+              </button>
             </div>
-          )}
 
-          {/* Dark override (Reports): simpler header with text only */}
-          {isDarkOverride && (
-            <div className="sticky top-0 z-10 bg-black">
-              <div className="max-w-[640px] mx-auto px-5 pt-6 pb-5 flex items-center justify-between">
-                <h2
-                  className="text-[22px] font-bold text-text"
-                  style={{ fontFamily: "var(--font-display)" }}
-                >
-                  {title}
-                </h2>
-                <button
-                  onClick={onClose}
-                  className="w-10 h-10 flex items-center justify-center rounded-full bg-white/10 text-text"
-                >
-                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-                    <line x1="3" y1="3" x2="13" y2="13" />
-                    <line x1="13" y1="3" x2="3" y2="13" />
-                  </svg>
-                </button>
-              </div>
-            </div>
-          )}
-
-          {/* Dark content area */}
-          <div className="max-w-[640px] mx-auto px-5 pt-6 pb-12 text-text detail-content">
-            {children}
+            {/* Content - inherits bg color */}
+            <div>{children}</div>
           </div>
         </motion.div>
       )}

@@ -181,7 +181,7 @@ export function DailyProofDetail({
         <button
           onClick={submit}
           disabled={!input.trim()}
-          className="w-full mt-3 py-3 text-[15px] font-medium rounded-[14px] bg-black/10 disabled:opacity-30 transition-colors hover:bg-black/15"
+          className="detail-primary-btn w-full mt-3 py-3 text-[15px] rounded-[14px] disabled:opacity-30 transition-colors"
         >
           Log proof
         </button>

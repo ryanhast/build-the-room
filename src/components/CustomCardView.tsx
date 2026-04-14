@@ -323,7 +323,7 @@ export function CustomCardDetail({
             resetForm();
             setShowForm(true);
           }}
-          className="w-full py-3 mb-4 text-[14px] font-medium rounded-[14px] bg-black/8 hover:bg-black/12 transition-colors"
+          className="w-full py-3 mb-4 text-[14px] font-medium rounded-[14px] bg-black/15 hover:bg-black/22 transition-colors"
         >
           + Add entry
         </button>
@@ -381,7 +381,7 @@ export function CustomCardDetail({
       {/* Entry list */}
       <div className="space-y-2">
         {entries.map((entry) => (
-          <div key={entry.id} className="p-4 rounded-[14px] bg-black/5">
+          <div key={entry.id} className="p-4 rounded-[14px] bg-black/10">
             <div className="flex items-start justify-between gap-2 mb-2">
               <p className="text-[11px] opacity-45">
                 {formatDateHuman(entry.entry_date)} · {formatTime(entry.created_at)}

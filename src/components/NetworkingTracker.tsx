@@ -398,7 +398,7 @@ export function NetworkingDetail({
           {!showMomentForm && (
             <button
               onClick={() => setShowMomentForm(true)}
-              className="w-full py-3 mb-4 text-[14px] font-medium rounded-[14px] bg-black/8 hover:bg-black/12 transition-colors"
+              className="w-full py-3 mb-4 text-[14px] font-medium rounded-[14px] bg-black/15 hover:bg-black/22 transition-colors"
             >
               + Log or plan a moment
             </button>
@@ -490,7 +490,7 @@ export function NetworkingDetail({
                 <button
                   onClick={addMoment}
                   disabled={!momentForm.person_name.trim()}
-                  className="label-pill bg-black/12 cursor-pointer disabled:opacity-30"
+                  className="label-pill bg-black/22 cursor-pointer disabled:opacity-30 font-semibold"
                 >
                   Save
                 </button>
@@ -558,7 +558,7 @@ export function NetworkingDetail({
           {!showContactForm && (
             <button
               onClick={() => setShowContactForm(true)}
-              className="w-full py-3 mb-4 text-[14px] font-medium rounded-[14px] bg-black/8 hover:bg-black/12 transition-colors"
+              className="w-full py-3 mb-4 text-[14px] font-medium rounded-[14px] bg-black/15 hover:bg-black/22 transition-colors"
             >
               + Add contact
             </button>
@@ -594,7 +594,7 @@ export function NetworkingDetail({
                 <button
                   onClick={addContact}
                   disabled={!contactForm.name.trim()}
-                  className="label-pill bg-black/12 cursor-pointer disabled:opacity-30"
+                  className="label-pill bg-black/22 cursor-pointer disabled:opacity-30 font-semibold"
                 >
                   Save
                 </button>
@@ -697,7 +697,7 @@ export function NetworkingDetail({
                 </div>
                 <div className="space-y-1.5">
                   {weekMoments.map((m) => (
-                    <div key={m.id} className="p-3 rounded-[12px] bg-black/4">
+                    <div key={m.id} className="p-3 rounded-[12px] bg-black/8">
                       <div className="flex items-baseline gap-2">
                         <span className="text-[14px] font-medium">{m.person_name}</span>
                         <span className="text-[11px] opacity-45">

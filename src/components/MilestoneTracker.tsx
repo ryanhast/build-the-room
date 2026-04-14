@@ -200,7 +200,7 @@ export function MilestoneDetail({
       {!showForm && (
         <button
           onClick={() => setShowForm(true)}
-          className="w-full py-3 mb-4 text-[14px] font-medium rounded-[14px] bg-black/8 hover:bg-black/12 transition-colors"
+          className="w-full py-3 mb-4 text-[14px] font-medium rounded-[14px] bg-black/15 hover:bg-black/22 transition-colors"
         >
           + Add milestone
         </button>
@@ -236,7 +236,7 @@ export function MilestoneDetail({
             <button
               onClick={addMilestone}
               disabled={!form.name.trim()}
-              className="label-pill bg-black/12 cursor-pointer disabled:opacity-30"
+              className="label-pill bg-black/22 cursor-pointer disabled:opacity-30 font-semibold"
             >
               Save
             </button>
@@ -298,7 +298,7 @@ export function MilestoneDetail({
                       <div className="flex gap-2">
                         <button
                           onClick={() => saveEdit(m.id)}
-                          className="label-pill bg-black/15 cursor-pointer"
+                          className="label-pill bg-black/22 cursor-pointer"
                         >
                           Save
                         </button>
@@ -338,7 +338,7 @@ export function MilestoneDetail({
                           <div className="flex gap-2 mt-2">
                             <button
                               onClick={() => confirmBlockedNote(m)}
-                              className="label-pill bg-black/15 cursor-pointer"
+                              className="label-pill bg-black/22 cursor-pointer"
                             >
                               Save
                             </button>
@@ -385,7 +385,7 @@ export function MilestoneDetail({
                     <button
                       key={s}
                       onClick={() => handleStatusClick(m, s)}
-                      className="label-pill bg-black/8 cursor-pointer hover:bg-black/12 transition-colors text-[10px]"
+                      className="label-pill bg-black/15 cursor-pointer hover:bg-black/22 transition-colors text-[10px]"
                     >
                       → {STATUS_LABELS[s]}
                     </button>

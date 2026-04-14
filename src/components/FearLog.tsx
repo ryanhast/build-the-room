@@ -98,40 +98,40 @@ export function FearLogDetail({ userId, goalId }: { userId: string; goalId: stri
         <input type="text" value={input} onChange={(e) => setInput(e.target.value)}
           onKeyDown={(e) => { if (e.key === "Enter" && input.trim()) submit(); }}
           placeholder="What are you afraid of?"
-          className="w-full px-4 py-3 text-[15px]" autoFocus />
+          className="w-full px-4 py-3 text-[15px] bg-white/10 border-white/15 text-white placeholder:text-white/40 rounded-[14px]" autoFocus />
         <button onClick={submit} disabled={!input.trim()}
-          className="w-full mt-3 py-3 text-[15px] font-medium rounded-[14px] bg-black/10 disabled:opacity-30 transition-colors hover:bg-black/15">
+          className="w-full mt-3 py-3 text-[15px] font-medium rounded-[14px] bg-white/15 text-white disabled:opacity-30 transition-colors hover:bg-white/20">
           Log fear
         </button>
       </div>
       <div className="space-y-3">
         {fears.map((fear) => (
-          <div key={fear.id} className="p-4 rounded-[14px] bg-black/5">
+          <div key={fear.id} className="p-4 rounded-[14px] bg-white/12">
             <div className="flex items-start gap-2">
               <div className="flex-1 min-w-0">
                 <p className="text-[15px]">{fear.text}</p>
-                <p className="text-[11px] opacity-55 mt-1">{formatDateHuman(fear.entry_date)}</p>
+                <p className="text-[11px] opacity-65 mt-1">{formatDateHuman(fear.entry_date)}</p>
               </div>
-              <button onClick={() => deleteFear(fear.id)} className="text-[11px] opacity-20 hover:opacity-50 transition-opacity flex-shrink-0 mt-1">x</button>
+              <button onClick={() => deleteFear(fear.id)} className="w-8 h-8 flex items-center justify-center text-[16px] opacity-40 hover:opacity-80 transition-opacity flex-shrink-0 rounded-[8px] hover:bg-white/10">x</button>
             </div>
             {fear.survived ? (
               <div className="mt-2">
-                <span className="label-pill bg-black/10 text-[10px]">Survived</span>
-                {fear.survived_note && <p className="text-[12px] opacity-65 mt-1">{fear.survived_note}</p>}
+                <span className="label-pill bg-white/20 text-[10px]">Survived</span>
+                {fear.survived_note && <p className="text-[12px] opacity-80 mt-1">{fear.survived_note}</p>}
               </div>
             ) : survivingId === fear.id ? (
               <div className="mt-2">
                 <input type="text" value={survivalNote} onChange={(e) => setSurvivalNote(e.target.value)}
                   onKeyDown={(e) => { if (e.key === "Enter") markSurvived(fear.id); }}
                   placeholder="What actually happened?"
-                  className="w-full px-3 py-2 text-[13px] bg-black/5 border-white/10 text-white placeholder:text-white/30 rounded-[10px]" autoFocus />
+                  className="w-full px-3 py-2 text-[13px] bg-white/10 border-white/15 text-white placeholder:text-white/40 rounded-[10px]" autoFocus />
                 <div className="flex gap-2 mt-2">
-                  <button onClick={() => markSurvived(fear.id)} className="label-pill bg-black/10 cursor-pointer">Confirm</button>
-                  <button onClick={() => { setSurvivingId(null); setSurvivalNote(""); }} className="label-pill bg-black/5 cursor-pointer">Cancel</button>
+                  <button onClick={() => markSurvived(fear.id)} className="label-pill bg-white/20 cursor-pointer">Confirm</button>
+                  <button onClick={() => { setSurvivingId(null); setSurvivalNote(""); }} className="label-pill bg-white/10 cursor-pointer">Cancel</button>
                 </div>
               </div>
             ) : (
-              <button onClick={() => setSurvivingId(fear.id)} className="mt-2 text-[12px] opacity-65 hover:opacity-90 transition-opacity">I survived this</button>
+              <button onClick={() => setSurvivingId(fear.id)} className="mt-2 text-[12px] opacity-80 hover:opacity-100 transition-opacity">I survived this</button>
             )}
           </div>
         ))}

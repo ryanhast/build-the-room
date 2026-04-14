@@ -292,7 +292,7 @@ export function JobTrackerDetail({ userId, goalId }: { userId: string; goalId: s
       {!showForm && (
         <button
           onClick={() => setShowForm(true)}
-          className="w-full py-3 mb-4 text-[14px] font-medium rounded-[14px] bg-black/8 hover:bg-black/12 transition-colors"
+          className="w-full py-3 mb-4 text-[14px] font-medium rounded-[14px] bg-black/15 hover:bg-black/22 transition-colors"
         >
           + Add job
         </button>
@@ -357,7 +357,7 @@ export function JobTrackerDetail({ userId, goalId }: { userId: string; goalId: s
             <button
               onClick={addJob}
               disabled={!form.company.trim()}
-              className="label-pill bg-black/12 cursor-pointer disabled:opacity-30"
+              className="label-pill bg-black/22 cursor-pointer disabled:opacity-30 font-semibold"
             >
               Save
             </button>
@@ -378,7 +378,7 @@ export function JobTrackerDetail({ userId, goalId }: { userId: string; goalId: s
           const interviews = job.interview_dates || [];
 
           return (
-            <div key={job.id} className="p-4 rounded-[14px] bg-black/5">
+            <div key={job.id} className="p-4 rounded-[14px] bg-black/10">
               {isEditing ? (
                 <div>
                   <input
@@ -407,7 +407,7 @@ export function JobTrackerDetail({ userId, goalId }: { userId: string; goalId: s
                     className="w-full px-3 py-2 text-[14px] mb-3 min-h-[60px] resize-none"
                   />
                   <div className="flex gap-2">
-                    <button onClick={() => saveJobEdit(job)} className="label-pill bg-black/15 cursor-pointer">Save</button>
+                    <button onClick={() => saveJobEdit(job)} className="label-pill bg-black/22 cursor-pointer">Save</button>
                     <button onClick={() => setEditingJobId(null)} className="label-pill bg-black/5 cursor-pointer">Cancel</button>
                   </div>
                 </div>
@@ -515,7 +515,7 @@ export function JobTrackerDetail({ userId, goalId }: { userId: string; goalId: s
                       <button
                         key={s}
                         onClick={() => updateStatus(job, s)}
-                        className="label-pill bg-black/8 cursor-pointer hover:bg-black/12 transition-colors"
+                        className="label-pill bg-black/15 cursor-pointer hover:bg-black/22 transition-colors"
                       >
                         {STATUS_LABELS[s]}
                       </button>

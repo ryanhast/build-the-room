@@ -145,7 +145,7 @@ export function TasksDetail({
         <button
           onClick={addTask}
           disabled={!input.trim()}
-          className="w-full mt-3 py-3 text-[15px] font-medium rounded-[14px] bg-black/10 disabled:opacity-30 transition-colors hover:bg-black/15"
+          className="detail-primary-btn w-full mt-3 py-3 text-[15px] rounded-[14px] disabled:opacity-30 transition-colors"
         >
           Add task
         </button>
@@ -157,16 +157,16 @@ export function TasksDetail({
           <motion.div
             key={task.id}
             layout
-            className="flex items-start gap-3 p-4 rounded-[14px] bg-black/5"
+            className="flex items-start gap-3 p-4 rounded-[14px] bg-black/10"
           >
             <button
               onClick={() => toggleTask(task)}
-              className="mt-0.5 w-5 h-5 flex-shrink-0 rounded-[4px] border-2 border-black/20 transition-all duration-200"
+              className="mt-0.5 w-6 h-6 flex-shrink-0 rounded-[5px] border-2 border-black/35 transition-all duration-200 hover:border-black/55"
             />
             <p className="flex-1 text-[15px] min-w-0">{task.text}</p>
             <button
               onClick={() => deleteTask(task.id)}
-              className="text-[11px] opacity-20 hover:opacity-50 transition-opacity flex-shrink-0 mt-1"
+              className="w-8 h-8 flex items-center justify-center text-[16px] opacity-40 hover:opacity-80 transition-opacity flex-shrink-0 rounded-[8px] hover:bg-black/10"
             >
               x
             </button>
@@ -195,18 +195,18 @@ export function TasksDetail({
                 <motion.div
                   key={task.id}
                   layout
-                  className="flex items-start gap-3 p-4 rounded-[14px] bg-black/3 opacity-45"
+                  className="flex items-start gap-3 p-4 rounded-[14px] bg-black/5 opacity-55"
                 >
                   <button
                     onClick={() => toggleTask(task)}
-                    className="mt-0.5 w-5 h-5 flex-shrink-0 rounded-[4px] border-2 bg-[#1a1a1a] border-[#1a1a1a] transition-all duration-200"
+                    className="mt-0.5 w-6 h-6 flex-shrink-0 rounded-[5px] border-2 bg-[#1a1a1a] border-[#1a1a1a] transition-all duration-200"
                   />
                   <p className="flex-1 text-[14px] line-through min-w-0">
                     {task.text}
                   </p>
                   <button
                     onClick={() => deleteTask(task.id)}
-                    className="text-[11px] opacity-20 hover:opacity-50 transition-opacity flex-shrink-0 mt-1"
+                    className="w-8 h-8 flex items-center justify-center text-[16px] opacity-40 hover:opacity-80 transition-opacity flex-shrink-0 rounded-[8px] hover:bg-black/10"
                   >
                     x
                   </button>

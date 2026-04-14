@@ -136,74 +136,29 @@ textarea::placeholder {
   color: rgba(0, 0, 0, 0.3);
 }
 
-/* Detail content area: dark canvas with white cards for inputs/surfaces */
-.detail-content input,
-.detail-content textarea,
-.detail-content select {
-  background-color: #ffffff;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  color: #1a1a1a;
-  border-radius: 14px;
-}
-.detail-content input:focus,
-.detail-content textarea:focus,
-.detail-content select:focus {
-  border-color: rgba(255, 255, 255, 0.5);
-}
-.detail-content input::placeholder,
-.detail-content textarea::placeholder {
-  color: rgba(0, 0, 0, 0.4);
-}
-
-/* In the detail content, bg-black/5 etc was used for list items on a light card.
-   Translate those to white translucent so they show on the dark canvas. */
-.detail-content .bg-black\/3,
-.detail-content .bg-black\/4 {
-  background-color: rgba(255, 255, 255, 0.04) !important;
-}
-.detail-content .bg-black\/5 {
-  background-color: rgba(255, 255, 255, 0.06) !important;
-}
-.detail-content .bg-black\/8 {
-  background-color: rgba(255, 255, 255, 0.1) !important;
-}
-.detail-content .bg-black\/10,
-.detail-content .bg-black\/12,
-.detail-content .bg-black\/15 {
-  background-color: rgba(255, 255, 255, 0.14) !important;
-}
-.detail-content .bg-black\/20 {
-  background-color: rgba(255, 255, 255, 0.22) !important;
-}
-.detail-content .hover\:bg-black\/8:hover,
-.detail-content .hover\:bg-black\/10:hover,
-.detail-content .hover\:bg-black\/12:hover,
-.detail-content .hover\:bg-black\/15:hover {
-  background-color: rgba(255, 255, 255, 0.18) !important;
-}
-.detail-content .bg-white\/6 {
-  background-color: rgba(255, 255, 255, 0.06) !important;
-}
-
-/* Borders use white too */
-.detail-content .border-black\/8,
-.detail-content .border-black\/10 {
-  border-color: rgba(255, 255, 255, 0.1) !important;
-}
-
-/* The dark-square checkbox pattern from original light-bg styles */
-.detail-content .bg-\[\#1a1a1a\] {
-  background-color: #ffffff !important;
-}
-.detail-content .border-\[\#1a1a1a\] {
-  border-color: #ffffff !important;
-}
-.detail-content .border-black\/20,
-.detail-content .border-black\/25 {
-  border-color: rgba(255, 255, 255, 0.25) !important;
-}
-
 /* Dark-bg form variants (legacy name, still used in login and popovers) */
+
+/* Primary action button on colored card bg: solid dark for clear hierarchy */
+.detail-primary-btn {
+  background-color: rgba(0, 0, 0, 0.85) !important;
+  color: #ffffff !important;
+  font-weight: 600;
+}
+.detail-primary-btn:hover {
+  background-color: rgba(0, 0, 0, 1) !important;
+}
+.detail-primary-btn:disabled {
+  background-color: rgba(0, 0, 0, 0.35) !important;
+}
+
+/* Fear card (coral) variant: primary stays white-translucent for contrast on dark coral */
+.detail-primary-btn.on-fear {
+  background-color: rgba(255, 255, 255, 0.2) !important;
+  color: #ffffff !important;
+}
+.detail-primary-btn.on-fear:hover {
+  background-color: rgba(255, 255, 255, 0.3) !important;
+}
 .dark-form input,
 .dark-form textarea,
 .dark-form select {
