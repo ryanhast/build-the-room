@@ -170,40 +170,53 @@ export default function Dashboard({ userId, goal, onGoalUpdated, onGoalArchived 
         </div>
 
         {/* Row 2: Daily Proof + Special cards */}
-        {(has("daily_proof") || specialCards.length > 0) && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
-            {has("daily_proof") && (
-              <BentoCard variant="daily" index={1} onClick={() => setExpandedCard("daily")} onSettings={gearHandler("daily_proof")}>
-                <DailyProofCard streak={metrics.streak} todayCount={metrics.todayProofCount} weekCount={metrics.weekProofCount} goal={goal} />
-              </BentoCard>
-            )}
-            {specialCards.map((card, i) => {
-              const idx = 2 + i;
-              if (card === "jobs") {
+        {(has("daily_proof") || specialCards.length > 0) && (() => {
+          const row2Count = (has("daily_proof") ? 1 : 0) + specialCards.length;
+          // If odd number of cards, the last one spans both columns to avoid an orphan
+          const lastFullWidth = row2Count > 1 && row2Count % 2 === 1;
+          const lastIdx = row2Count - 1;
+          const spanClass = (i: number) => (lastFullWidth && i === lastIdx ? "sm:col-span-2" : "");
+
+          let i = 0;
+          return (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
+              {has("daily_proof") && (() => {
+                const myIdx = i++;
                 return (
-                  <BentoCard key="jobs" variant="job" index={idx} onClick={() => setExpandedCard("jobs")} onSettings={gearHandler("jobs")}>
-                    <JobTrackerCard jobs={metrics.jobs} goal={goal} />
+                  <BentoCard key="daily" variant="daily" index={1} onClick={() => setExpandedCard("daily")} onSettings={gearHandler("daily_proof")} className={spanClass(myIdx)}>
+                    <DailyProofCard streak={metrics.streak} todayCount={metrics.todayProofCount} weekCount={metrics.weekProofCount} goal={goal} />
                   </BentoCard>
                 );
-              }
-              if (card === "events") {
-                return (
-                  <BentoCard key="events" variant="job" index={idx} onClick={() => setExpandedCard("events")} onSettings={gearHandler("events")}>
-                    <EventsCard events={metrics.events} />
-                  </BentoCard>
-                );
-              }
-              if (card === "milestones") {
-                return (
-                  <BentoCard key="milestones" variant="job" index={idx} onClick={() => setExpandedCard("milestones")}>
-                    <MilestoneCard milestones={metrics.milestones} />
-                  </BentoCard>
-                );
-              }
-              return null;
-            })}
-          </div>
-        )}
+              })()}
+              {specialCards.map((card) => {
+                const myIdx = i++;
+                const sc = spanClass(myIdx);
+                if (card === "jobs") {
+                  return (
+                    <BentoCard key="jobs" variant="job" index={2 + myIdx} onClick={() => setExpandedCard("jobs")} onSettings={gearHandler("jobs")} className={sc}>
+                      <JobTrackerCard jobs={metrics.jobs} goal={goal} />
+                    </BentoCard>
+                  );
+                }
+                if (card === "events") {
+                  return (
+                    <BentoCard key="events" variant="job" index={2 + myIdx} onClick={() => setExpandedCard("events")} onSettings={gearHandler("events")} className={sc}>
+                      <EventsCard events={metrics.events} />
+                    </BentoCard>
+                  );
+                }
+                if (card === "milestones") {
+                  return (
+                    <BentoCard key="milestones" variant="job" index={2 + myIdx} onClick={() => setExpandedCard("milestones")} className={sc}>
+                      <MilestoneCard milestones={metrics.milestones} />
+                    </BentoCard>
+                  );
+                }
+                return null;
+              })}
+            </div>
+          );
+        })()}
 
         {/* Row 3: Fear Log, Networking, Tasks (dynamic) */}
         {row3Cards.length > 0 && (
