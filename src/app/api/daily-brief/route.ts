@@ -1,6 +1,14 @@
 import { NextResponse } from "next/server";
 import { createServerSupabaseClient } from "@/lib/supabase-server";
 import { formatDateISO } from "@/lib/dates";
+import { fetchEventsForUser, accountLabel } from "@/lib/google-calendar";
+
+export interface BriefEvent {
+  title: string;
+  start: string;
+  allDay: boolean;
+  accountLabel: string;
+}
 
 export interface DailyBrief {
   summary: string;
@@ -12,6 +20,7 @@ export interface DailyBrief {
     goalsNearDeadline: { title: string; daysLeft: number }[];
     nextUp: { title: string; subtitle: string; time: string | null } | null;
   };
+  todayEvents: BriefEvent[];
   generatedAt: string;
 }
 
@@ -97,6 +106,23 @@ export async function GET() {
   const nextMoment = (nextMomentData as any[])?.[0];
   const nextMilestone = (milestonesRes.data as any[])?.[0];
 
+  // Calendar events for the rest of today (local midnight as end boundary).
+  const now = new Date();
+  const endOfToday = new Date(now);
+  endOfToday.setHours(23, 59, 59, 999);
+  const perAccount = await fetchEventsForUser(supabase, user.id, now, endOfToday);
+  const todayEvents: BriefEvent[] = perAccount
+    .flatMap((a) =>
+      a.events.map((ev) => ({
+        title: ev.title,
+        start: ev.start,
+        allDay: ev.allDay,
+        accountLabel: accountLabel(a.email),
+      }))
+    )
+    .sort((a, b) => a.start.localeCompare(b.start))
+    .slice(0, 6);
+
   // Pick the single "next up" item by date
   let nextUp: DailyBrief["counts"]["nextUp"] = null;
   const momentDate = nextMoment?.planned_date;
@@ -166,6 +192,7 @@ export async function GET() {
       goalsNearDeadline,
       nextUp,
     },
+    todayEvents,
     generatedAt: new Date().toISOString(),
   };
 

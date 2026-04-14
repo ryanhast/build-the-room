@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import type { DailyBrief } from "@/app/api/daily-brief/route";
+import type { DailyBrief, BriefEvent } from "@/app/api/daily-brief/route";
 
 const PILL_COLORS: Record<DailyBrief["pills"][number]["tone"], { bg: string; text: string }> = {
   yellow: { bg: "rgba(255,229,0,0.15)", text: "#FFE500" },
@@ -25,6 +25,14 @@ function formatRelativeTime(iso: string): string {
   if (diff < 1) return "just now";
   if (diff < 60) return `${Math.floor(diff)}m ago`;
   return `${Math.floor(diff / 60)}h ago`;
+}
+
+function formatEventClock(ev: BriefEvent): string {
+  if (ev.allDay) return "All day";
+  return new Date(ev.start).toLocaleTimeString(undefined, {
+    hour: "numeric",
+    minute: "2-digit",
+  });
 }
 
 export default function DailyBriefCard() {
@@ -70,6 +78,24 @@ export default function DailyBriefCard() {
                   </span>
                 );
               })}
+            </div>
+          )}
+          {brief.todayEvents && brief.todayEvents.length > 0 && (
+            <div className="mt-4 pt-3 border-t border-white/8 space-y-1.5">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.12em] opacity-40 text-text mb-1">
+                On your calendar
+              </p>
+              {brief.todayEvents.map((ev, i) => (
+                <div key={i} className="flex items-baseline gap-2 text-[13px]">
+                  <span className="opacity-45 text-text tabular-nums whitespace-nowrap">
+                    {formatEventClock(ev)}
+                  </span>
+                  <span className="text-text flex-1 truncate">{ev.title}</span>
+                  <span className="text-[10px] opacity-30 text-text uppercase tracking-[0.08em]">
+                    {ev.accountLabel}
+                  </span>
+                </div>
+              ))}
             </div>
           )}
           <p className="text-[10px] opacity-25 text-text mt-3">
