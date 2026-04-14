@@ -200,7 +200,7 @@ export function DailyProofDetail({
                 </div>
                 <button
                   onClick={() => deleteProof(proof.id)}
-                  className="text-[11px] opacity-20 hover:opacity-50 transition-opacity flex-shrink-0 mt-1"
+                  className="w-8 h-8 flex items-center justify-center text-[16px] opacity-25 hover:opacity-60 transition-opacity flex-shrink-0 rounded-[8px] hover:bg-black/8"
                 >
                   x
                 </button>
@@ -242,7 +242,7 @@ export function DailyProofDetail({
                     </div>
                     <button
                       onClick={() => deleteProof(proof.id)}
-                      className="text-[11px] opacity-15 hover:opacity-40 transition-opacity flex-shrink-0 mt-1"
+                      className="w-8 h-8 flex items-center justify-center text-[16px] opacity-20 hover:opacity-50 transition-opacity flex-shrink-0 rounded-[8px] hover:bg-black/8"
                     >
                       x
                     </button>
