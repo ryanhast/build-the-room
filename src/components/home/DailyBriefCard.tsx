@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type {
   DailyBrief,
   BriefEvent,
@@ -141,10 +141,17 @@ function OverdueRow({
   return <div className="flex items-start gap-2.5">{content}</div>;
 }
 
+// After a task is marked done, keep it line-through for this long before
+// rotating it out and pulling in the next pending task. Long enough to
+// undo a mis-click; short enough that the list stays useful.
+const ROTATE_OUT_MS = 5000;
+
 export default function DailyBriefCard() {
   const [brief, setBrief] = useState<DailyBrief | null>(null);
   const [loading, setLoading] = useState(true);
   const [completedIds, setCompletedIds] = useState<Set<string>>(new Set());
+  const [hiddenIds, setHiddenIds] = useState<Set<string>>(new Set());
+  const rotateTimers = useRef<Map<string, ReturnType<typeof setTimeout>>>(new Map());
   const supabase = createClient();
 
   useEffect(() => {
@@ -157,16 +164,39 @@ export default function DailyBriefCard() {
       .catch(() => setLoading(false));
   }, []);
 
+  // Clear any pending rotate-out timers on unmount.
+  useEffect(() => {
+    const timers = rotateTimers.current;
+    return () => {
+      timers.forEach((t) => clearTimeout(t));
+      timers.clear();
+    };
+  }, []);
+
   async function toggleTask(id: string, next: boolean) {
     // Optimistic — flip in local set, write to DB. Revert on failure.
-    // Keeps the row visible with a line-through so the user can click
-    // again to undo before navigating away.
     setCompletedIds((prev) => {
       const out = new Set(prev);
       if (next) out.add(id);
       else out.delete(id);
       return out;
     });
+
+    // Cancel any pending rotate-out for this id — both when un-checking a
+    // done task and when re-checking one that was about to rotate out.
+    const existing = rotateTimers.current.get(id);
+    if (existing) {
+      clearTimeout(existing);
+      rotateTimers.current.delete(id);
+    }
+    if (next) {
+      const timer = setTimeout(() => {
+        setHiddenIds((prev) => new Set(prev).add(id));
+        rotateTimers.current.delete(id);
+      }, ROTATE_OUT_MS);
+      rotateTimers.current.set(id, timer);
+    }
+
     const { error } = await supabase
       .from("tasks")
       .update({
@@ -181,10 +211,18 @@ export default function DailyBriefCard() {
         else out.add(id);
         return out;
       });
+      // Also roll back the rotate-out schedule if the write failed.
+      const pending = rotateTimers.current.get(id);
+      if (pending) {
+        clearTimeout(pending);
+        rotateTimers.current.delete(id);
+      }
     }
   }
 
-  const tasks = brief?.tasks || [];
+  // Show the first 5 non-hidden open tasks. The server sends up to 15,
+  // so rotating out reveals queued ones below.
+  const tasks = (brief?.tasks || []).filter((t) => !hiddenIds.has(t.id)).slice(0, 5);
   const overdueMoments = brief?.overdueMomentsList || [];
   const overdueContacts = brief?.overdueContactsList || [];
   const deadlines = brief?.goalsNearDeadlineList || [];

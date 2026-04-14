@@ -262,7 +262,9 @@ export async function GET() {
   for (const g of goalsNearDeadline.slice(0, 2))
     pills.push({ label: `${g.title}: ${g.daysLeft}d`, tone: "red" });
 
-  const tasks: BriefTask[] = tasksAll.slice(0, 5).map((t) => ({
+  // Return more than we display (5) so the client has a queue to rotate
+  // from when tasks get marked complete. 15 covers most weeks.
+  const tasks: BriefTask[] = tasksAll.slice(0, 15).map((t) => ({
     id: t.id,
     text: t.text,
     goal: t.goal_id ? goalById.get(t.goal_id) || null : null,
