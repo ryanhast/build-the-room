@@ -46,8 +46,11 @@ function getStatusDateLabel(job: Job): { label: string; date: string | null } {
   }
 }
 
-// Sort key: most recent meaningful date (reject > withdraw > latest interview > applied)
+// Sort key: most recent meaningful date (reject > withdraw > latest interview > applied).
+// Respect current status — a job flipped back to not_started should sort as undated
+// even if applied_date is still on the row from a previous state.
 function getSortDate(job: Job): string | null {
+  if (job.status === "not_started") return null;
   if (job.rejected_date) return job.rejected_date;
   if (job.withdrawn_date) return job.withdrawn_date;
   const interviews = job.interview_dates || [];

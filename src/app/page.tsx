@@ -76,24 +76,7 @@ function HomeContent({ user }: { user: User }) {
     <>
       <HomeNav />
       <main className="max-w-[720px] mx-auto px-4 pt-4 pb-8">
-        {/* Daily Brief - full width */}
-        <div className="mb-3">
-          <DailyBriefCard />
-        </div>
-
-        {/* Weather + Next Up - always 2 column */}
-        <div className="grid grid-cols-2 gap-3 mb-3">
-          <WeatherCard />
-          <NextUpCard />
-        </div>
-
-        {/* Email/Calendar placeholders */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
-          <ConnectAccountCard service="gmail" />
-          <ConnectAccountCard service="calendar" />
-        </div>
-
-        {/* Pinned goals */}
+        {/* Pinned goals - top of home, easiest to reach */}
         {pinnedGoals.length > 0 && (
           <div className="mb-3">
             <p className="text-[11px] font-semibold uppercase tracking-[0.1em] opacity-40 text-text mb-2 px-1">
@@ -147,11 +130,28 @@ function HomeContent({ user }: { user: User }) {
         {/* Create new goal button */}
         <button
           onClick={() => setShowCreator(true)}
-          className="w-full p-5 rounded-[20px] border-2 border-dashed border-white/15 bg-transparent text-dim opacity-55 hover:opacity-85 hover:border-white/25 transition-all duration-150 flex items-center justify-center gap-2"
+          className="w-full p-5 rounded-[20px] border-2 border-dashed border-white/15 bg-transparent text-dim opacity-55 hover:opacity-85 hover:border-white/25 transition-all duration-150 flex items-center justify-center gap-2 mb-3"
         >
           <span className="text-[20px] font-light">+</span>
           <span className="text-[14px] font-medium">New goal</span>
         </button>
+
+        {/* Daily Brief - full width */}
+        <div className="mb-3">
+          <DailyBriefCard />
+        </div>
+
+        {/* Weather + Next Up - always 2 column */}
+        <div className="grid grid-cols-2 gap-3 mb-3">
+          <WeatherCard />
+          <NextUpCard />
+        </div>
+
+        {/* Email/Calendar placeholders */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
+          <ConnectAccountCard service="gmail" />
+          <ConnectAccountCard service="calendar" />
+        </div>
 
         <GoalCreator
           isOpen={showCreator}
