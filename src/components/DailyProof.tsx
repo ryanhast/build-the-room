@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase";
 import {
   formatDateISO,
   formatTime,
+  formatDateHuman,
   computeStreak,
   getDateFields,
 } from "@/lib/dates";
@@ -42,14 +43,17 @@ export function DailyProofDetail({
   userId: string;
   goalId: string;
 }) {
-  const [proofs, setProofs] = useState<DailyProofType[]>([]);
+  const [todayProofs, setTodayProofs] = useState<DailyProofType[]>([]);
+  const [allProofs, setAllProofs] = useState<DailyProofType[]>([]);
   const [input, setInput] = useState("");
   const [streak, setStreak] = useState(0);
+  const [showHistory, setShowHistory] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const supabase = createClient();
   const today = formatDateISO(new Date());
 
   useEffect(() => {
+    // Today's proofs
     supabase
       .from("daily_proofs")
       .select("*")
@@ -58,9 +62,10 @@ export function DailyProofDetail({
       .eq("entry_date", today)
       .order("created_at", { ascending: false })
       .then(({ data }: any) => {
-        if (data) setProofs(data);
+        if (data) setTodayProofs(data);
       });
 
+    // Streak calculation
     supabase
       .from("daily_proofs")
       .select("entry_date")
@@ -72,6 +77,22 @@ export function DailyProofDetail({
         }
       });
   }, [supabase, userId, goalId, today]);
+
+  function loadHistory() {
+    supabase
+      .from("daily_proofs")
+      .select("*")
+      .eq("user_id", userId)
+      .eq("goal_id", goalId)
+      .neq("entry_date", today)
+      .order("entry_date", { ascending: false })
+      .order("created_at", { ascending: false })
+      .limit(200)
+      .then(({ data }: any) => {
+        if (data) setAllProofs(data);
+      });
+    setShowHistory(true);
+  }
 
   async function submit() {
     const text = input.trim();
@@ -90,34 +111,43 @@ export function DailyProofDetail({
       year,
       created_at: now.toISOString(),
     };
-    setProofs((prev) => [optimistic, ...prev]);
+    setTodayProofs((prev) => [optimistic, ...prev]);
     setInput("");
-    if (proofs.length === 0) setStreak((s) => s + 1);
+    if (todayProofs.length === 0) setStreak((s) => s + 1);
 
-    const { error } = await supabase
-      .from("daily_proofs")
-      .insert({
-        user_id: userId,
-        goal_id: goalId,
-        text,
-        entry_date,
-        week_year,
-        month,
-        quarter,
-        year,
-      });
+    const { error } = await supabase.from("daily_proofs").insert({
+      user_id: userId,
+      goal_id: goalId,
+      text,
+      entry_date,
+      week_year,
+      month,
+      quarter,
+      year,
+    });
     if (error) {
       console.error("Failed to insert daily proof:", error);
-      setProofs((prev) => prev.filter((p) => p.id !== optimistic.id));
-      if (proofs.length === 0) setStreak((s) => s - 1);
+      setTodayProofs((prev) => prev.filter((p) => p.id !== optimistic.id));
+      if (todayProofs.length === 0) setStreak((s) => s - 1);
     }
     inputRef.current?.focus();
   }
 
   async function deleteProof(id: string) {
-    setProofs((prev) => prev.filter((p) => p.id !== id));
+    setTodayProofs((prev) => prev.filter((p) => p.id !== id));
+    setAllProofs((prev) => prev.filter((p) => p.id !== id));
     await supabase.from("daily_proofs").delete().eq("id", id);
   }
+
+  // Group history proofs by date
+  const groupedHistory: Record<string, DailyProofType[]> = {};
+  for (const proof of allProofs) {
+    if (!groupedHistory[proof.entry_date]) {
+      groupedHistory[proof.entry_date] = [];
+    }
+    groupedHistory[proof.entry_date].push(proof);
+  }
+  const historyDates = Object.keys(groupedHistory).sort().reverse();
 
   return (
     <div>
@@ -150,26 +180,94 @@ export function DailyProofDetail({
         </button>
       </div>
 
-      <div className="space-y-3">
-        {proofs.map((proof) => (
-          <div key={proof.id} className="flex items-start gap-2 p-4 rounded-[14px] bg-black/5">
-            <div className="flex-1 min-w-0">
-              <p className="text-[15px]">{proof.text}</p>
-              <p className="text-[11px] opacity-35 mt-1.5">
-                {formatTime(proof.created_at)}
-              </p>
-            </div>
-            <button onClick={() => deleteProof(proof.id)}
-              className="text-[11px] opacity-20 hover:opacity-50 transition-opacity flex-shrink-0 mt-1">
-              x
-            </button>
+      {/* Today's proofs */}
+      {todayProofs.length > 0 && (
+        <div className="mb-6">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.08em] opacity-40 mb-3">
+            Today
+          </p>
+          <div className="space-y-2">
+            {todayProofs.map((proof) => (
+              <div
+                key={proof.id}
+                className="flex items-start gap-2 p-4 rounded-[14px] bg-black/5"
+              >
+                <div className="flex-1 min-w-0">
+                  <p className="text-[15px]">{proof.text}</p>
+                  <p className="text-[11px] opacity-35 mt-1.5">
+                    {formatTime(proof.created_at)}
+                  </p>
+                </div>
+                <button
+                  onClick={() => deleteProof(proof.id)}
+                  className="text-[11px] opacity-20 hover:opacity-50 transition-opacity flex-shrink-0 mt-1"
+                >
+                  x
+                </button>
+              </div>
+            ))}
           </div>
-        ))}
-      </div>
+        </div>
+      )}
+
+      {/* History toggle */}
+      {!showHistory ? (
+        <button
+          onClick={loadHistory}
+          className="w-full py-3 text-[13px] opacity-40 hover:opacity-60 transition-opacity text-center"
+        >
+          View history
+        </button>
+      ) : (
+        <div>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.08em] opacity-40 mb-3">
+            History
+          </p>
+          {historyDates.map((date) => (
+            <div key={date} className="mb-5">
+              <p className="text-[13px] font-medium opacity-55 mb-2">
+                {formatDateHuman(date)}
+              </p>
+              <div className="space-y-2">
+                {groupedHistory[date].map((proof) => (
+                  <div
+                    key={proof.id}
+                    className="flex items-start gap-2 p-3 rounded-[14px] bg-black/4"
+                  >
+                    <div className="flex-1 min-w-0">
+                      <p className="text-[14px] opacity-70">{proof.text}</p>
+                      <p className="text-[10px] opacity-25 mt-1">
+                        {formatTime(proof.created_at)}
+                      </p>
+                    </div>
+                    <button
+                      onClick={() => deleteProof(proof.id)}
+                      className="text-[11px] opacity-15 hover:opacity-40 transition-opacity flex-shrink-0 mt-1"
+                    >
+                      x
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))}
+          {historyDates.length === 0 && (
+            <p className="text-[14px] opacity-30 text-center">
+              No past entries yet.
+            </p>
+          )}
+        </div>
+      )}
     </div>
   );
 }
 
-export default function DailyProof({ userId, goalId }: { userId: string; goalId: string }) {
+export default function DailyProof({
+  userId,
+  goalId,
+}: {
+  userId: string;
+  goalId: string;
+}) {
   return <DailyProofDetail userId={userId} goalId={goalId} />;
 }
