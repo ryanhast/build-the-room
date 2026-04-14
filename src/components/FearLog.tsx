@@ -45,7 +45,7 @@ export function FearLogDetail({ userId }: { userId: string }) {
       .eq("user_id", userId)
       .order("created_at", { ascending: false })
       .limit(50)
-      .then(({ data }) => {
+      .then(({ data }: any) => {
         if (data) setFears(data);
       });
   }, [supabase, userId]);

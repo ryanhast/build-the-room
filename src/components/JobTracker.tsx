@@ -88,7 +88,7 @@ export function JobTrackerDetail({
       .eq("user_id", userId)
       .eq("goal_id", goalId)
       .order("created_at", { ascending: false })
-      .then(({ data }) => {
+      .then(({ data }: any) => {
         if (data) setJobs(data);
       });
   }, [supabase, userId, goalId]);

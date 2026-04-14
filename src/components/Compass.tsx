@@ -33,7 +33,7 @@ export function CompassDetail({ userId }: { userId: string }) {
       .order("sort_order", { ascending: true })
       .limit(1)
       .maybeSingle()
-      .then(({ data }) => {
+      .then(({ data }: any) => {
         if (data) {
           setActive(data);
           setInput(data.text);
@@ -46,7 +46,7 @@ export function CompassDetail({ userId }: { userId: string }) {
       .eq("user_id", userId)
       .eq("active", false)
       .order("archived_at", { ascending: false })
-      .then(({ data }) => {
+      .then(({ data }: any) => {
         if (data) setArchived(data);
       });
   }, [supabase, userId]);

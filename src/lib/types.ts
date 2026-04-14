@@ -153,3 +153,51 @@ export interface JobContact {
   contacted: boolean;
   created_at: string;
 }
+
+// --- v3: Contacts CRM, Events, Milestones ---
+
+export type ReminderFrequency = "2_weeks" | "monthly" | "quarterly";
+
+export interface Contact {
+  id: string;
+  user_id: string;
+  name: string;
+  context_note: string | null;
+  goal_category: string | null;
+  reminder_frequency: ReminderFrequency;
+  next_reach_out: string | null;
+  created_at: string;
+}
+
+export interface ContactInteraction {
+  id: string;
+  contact_id: string;
+  user_id: string;
+  interaction_date: string;
+  note: string | null;
+  created_at: string;
+}
+
+export interface DonkeyEvent {
+  id: string;
+  user_id: string;
+  goal_id: string;
+  name: string;
+  event_date: string;
+  attendance: number | null;
+  organic_pct: number | null;
+  notes: string | null;
+  created_at: string;
+}
+
+export interface Milestone {
+  id: string;
+  user_id: string;
+  goal_id: string;
+  name: string;
+  target_date: string;
+  completed: boolean;
+  completed_at: string | null;
+  sort_order: number;
+  created_at: string;
+}

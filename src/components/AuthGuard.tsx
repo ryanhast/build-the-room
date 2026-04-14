@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase";
-import type { User } from "@supabase/supabase-js";
+import type { User, AuthChangeEvent, Session } from "@supabase/supabase-js";
 
 export default function AuthGuard({
   children,
@@ -16,18 +16,20 @@ export default function AuthGuard({
   const supabase = createClient();
 
   useEffect(() => {
-    supabase.auth.getUser().then(({ data: { user } }) => {
-      if (!user) {
+    async function checkAuth() {
+      const { data } = await supabase.auth.getUser();
+      if (!data.user) {
         router.push("/login");
       } else {
-        setUser(user);
+        setUser(data.user);
         setReady(true);
       }
-    });
+    }
+    checkAuth();
 
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, session) => {
+    } = supabase.auth.onAuthStateChange((_event: AuthChangeEvent, session: Session | null) => {
       if (!session?.user) {
         router.push("/login");
       } else {

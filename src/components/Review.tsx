@@ -107,7 +107,7 @@ export function ReviewDetail({
       .eq("week_year", weekYear)
       .eq("year", year)
       .maybeSingle()
-      .then(({ data }) => {
+      .then(({ data }: any) => {
         if (data) {
           setReview(data);
           setForm({

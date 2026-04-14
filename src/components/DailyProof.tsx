@@ -50,7 +50,7 @@ export function DailyProofDetail({ userId }: { userId: string }) {
       .eq("user_id", userId)
       .eq("entry_date", today)
       .order("created_at", { ascending: false })
-      .then(({ data }) => {
+      .then(({ data }: any) => {
         if (data) setProofs(data);
       });
 
@@ -58,9 +58,9 @@ export function DailyProofDetail({ userId }: { userId: string }) {
       .from("daily_proofs")
       .select("entry_date")
       .eq("user_id", userId)
-      .then(({ data }) => {
+      .then(({ data }: any) => {
         if (data) {
-          setStreak(computeStreak(data.map((d) => d.entry_date)));
+          setStreak(computeStreak(data.map((d: any) => d.entry_date)));
         }
       });
   }, [supabase, userId, today]);

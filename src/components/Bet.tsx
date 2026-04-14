@@ -39,7 +39,7 @@ export function BetDetail({ userId }: { userId: string }) {
       .select("*")
       .eq("user_id", userId)
       .order("created_at", { ascending: false })
-      .then(({ data }) => {
+      .then(({ data }: any) => {
         if (data) setBets(data);
       });
   }, [supabase, userId]);

@@ -43,7 +43,7 @@ export function NetworkingDetail({ userId }: { userId: string }) {
       .eq("user_id", userId)
       .order("date", { ascending: false })
       .limit(50)
-      .then(({ data }) => {
+      .then(({ data }: any) => {
         if (data) setEvents(data);
       });
   }, [supabase, userId]);

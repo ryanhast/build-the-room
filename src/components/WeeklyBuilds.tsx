@@ -45,7 +45,7 @@ export function WeeklyBuildsDetail({ userId }: { userId: string }) {
       .eq("week_year", weekYear)
       .eq("year", year)
       .order("created_at", { ascending: true })
-      .then(({ data }) => {
+      .then(({ data }: any) => {
         if (data) setBuilds(data);
       });
 
@@ -54,7 +54,7 @@ export function WeeklyBuildsDetail({ userId }: { userId: string }) {
       .select("*")
       .eq("user_id", userId)
       .eq("active", true)
-      .then(({ data }) => {
+      .then(({ data }: any) => {
         if (data) setActiveBets(data);
       });
   }, [supabase, userId, weekYear, year]);
