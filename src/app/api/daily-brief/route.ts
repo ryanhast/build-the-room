@@ -106,13 +106,12 @@ export async function GET() {
       .not("planned_date", "is", null)
       .lt("planned_date", today)
       .order("planned_date", { ascending: true }),
-    // Open tasks — no due_date on schema; sort by sort_order then recent first.
+    // Open tasks — no due_date on schema, just take recent open ones.
     supabase
       .from("tasks")
-      .select("id, text, goal_id, sort_order, created_at")
+      .select("id, text, goal_id")
       .eq("user_id", user.id)
       .eq("completed", false)
-      .order("sort_order", { ascending: true })
       .order("created_at", { ascending: false })
       .limit(20),
     // Contacts overdue for reach-out
@@ -141,6 +140,14 @@ export async function GET() {
       .order("target_date", { ascending: true })
       .limit(1),
   ]);
+
+  // Surface any silent Supabase errors — these would otherwise drop entire
+  // sections without explanation and look like "everything is empty".
+  if (momentsRes.error) console.error("daily-brief moments error:", momentsRes.error);
+  if (tasksRes.error) console.error("daily-brief tasks error:", tasksRes.error);
+  if (contactsRes.error) console.error("daily-brief contacts error:", contactsRes.error);
+  if (goalsRes.error) console.error("daily-brief goals error:", goalsRes.error);
+  if (milestonesRes.error) console.error("daily-brief milestones error:", milestonesRes.error);
 
   const momentsAll = (momentsRes.data as { id: string; person_name: string; planned_date: string; goal_id: string | null }[]) || [];
   const tasksAll = (tasksRes.data as { id: string; text: string; goal_id: string | null }[]) || [];
