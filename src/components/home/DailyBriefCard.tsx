@@ -51,52 +51,50 @@ function SectionHeader({ label }: { label: string }) {
 
 function TaskRow({
   task,
-  onComplete,
+  completed,
+  onToggle,
 }: {
   task: BriefTask;
-  onComplete: (id: string) => void;
+  completed: boolean;
+  onToggle: (id: string, next: boolean) => void;
 }) {
-  const [completing, setCompleting] = useState(false);
-
-  async function handleCheck(e: React.MouseEvent) {
+  function handleCheck(e: React.MouseEvent) {
     e.preventDefault();
     e.stopPropagation();
-    if (completing) return;
-    setCompleting(true);
-    onComplete(task.id);
+    onToggle(task.id, !completed);
   }
 
   const href = task.goal ? `/goal/${task.goal.id}` : "#";
   const disabled = !task.goal;
 
+  const textClass = `flex-1 text-[13px] text-text min-w-0 break-words transition-opacity ${
+    completed ? "line-through opacity-40" : ""
+  }`;
+
   return (
-    <div className={`flex items-start gap-2.5 ${completing ? "opacity-40" : ""}`}>
+    <div className="flex items-start gap-2.5">
       <button
         onClick={handleCheck}
-        aria-label="Complete task"
-        className="w-4 h-4 mt-0.5 rounded-[4px] border border-white/30 hover:border-white/70 transition-colors flex-shrink-0 flex items-center justify-center"
-        disabled={completing}
+        aria-label={completed ? "Mark task incomplete" : "Complete task"}
+        className={`w-4 h-4 mt-0.5 rounded-[4px] border flex-shrink-0 flex items-center justify-center transition-colors ${
+          completed
+            ? "bg-white/80 border-white/80 text-[#1a1a1a]"
+            : "border-white/30 hover:border-white/70"
+        }`}
       >
-        {completing && (
+        {completed && (
           <svg width="10" height="10" viewBox="0 0 10 10" fill="none">
             <polyline points="2 5 4 7 8 3" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
         )}
       </button>
       {disabled ? (
-        <p className="flex-1 text-[13px] text-text min-w-0 break-words">
-          {task.text}
-        </p>
+        <p className={textClass}>{task.text}</p>
       ) : (
-        <a
-          href={href}
-          className="flex-1 text-[13px] text-text min-w-0 break-words hover:opacity-80 transition-opacity"
-        >
+        <a href={href} className={`${textClass} hover:opacity-80`}>
           {task.text}
           {task.goal && (
-            <span
-              className="ml-2 inline-flex items-center gap-1 text-[10px] uppercase tracking-[0.08em] opacity-50"
-            >
+            <span className="ml-2 inline-flex items-center gap-1 text-[10px] uppercase tracking-[0.08em] opacity-50">
               <span
                 className="w-1 h-1 rounded-full"
                 style={{ backgroundColor: task.goal.color }}
@@ -159,23 +157,34 @@ export default function DailyBriefCard() {
       .catch(() => setLoading(false));
   }, []);
 
-  async function completeTask(id: string) {
-    // Optimistic — drop from list, mark in DB. Revert on failure.
-    setCompletedIds((prev) => new Set(prev).add(id));
+  async function toggleTask(id: string, next: boolean) {
+    // Optimistic — flip in local set, write to DB. Revert on failure.
+    // Keeps the row visible with a line-through so the user can click
+    // again to undo before navigating away.
+    setCompletedIds((prev) => {
+      const out = new Set(prev);
+      if (next) out.add(id);
+      else out.delete(id);
+      return out;
+    });
     const { error } = await supabase
       .from("tasks")
-      .update({ completed: true, completed_at: new Date().toISOString() })
+      .update({
+        completed: next,
+        completed_at: next ? new Date().toISOString() : null,
+      })
       .eq("id", id);
     if (error) {
       setCompletedIds((prev) => {
-        const next = new Set(prev);
-        next.delete(id);
-        return next;
+        const out = new Set(prev);
+        if (next) out.delete(id);
+        else out.add(id);
+        return out;
       });
     }
   }
 
-  const tasks = (brief?.tasks || []).filter((t) => !completedIds.has(t.id));
+  const tasks = brief?.tasks || [];
   const overdueMoments = brief?.overdueMomentsList || [];
   const overdueContacts = brief?.overdueContactsList || [];
   const deadlines = brief?.goalsNearDeadlineList || [];
@@ -217,7 +226,12 @@ export default function DailyBriefCard() {
               <SectionHeader label="Tasks" />
               <div className="space-y-1.5">
                 {tasks.map((t) => (
-                  <TaskRow key={t.id} task={t} onComplete={completeTask} />
+                  <TaskRow
+                    key={t.id}
+                    task={t}
+                    completed={completedIds.has(t.id)}
+                    onToggle={toggleTask}
+                  />
                 ))}
               </div>
             </div>
