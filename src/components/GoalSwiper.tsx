@@ -44,18 +44,7 @@ export default function GoalSwiper({
 
   return (
     <div className="w-full">
-      <div className="px-5 pt-8 pb-2">
-        <h1
-          className="text-[32px] font-bold text-text leading-tight"
-          style={{ fontFamily: "var(--font-display)" }}
-        >
-          {activeGoal.title.length > 30
-            ? activeGoal.title.split(" ").slice(0, 4).join(" ")
-            : activeGoal.title}
-        </h1>
-      </div>
-
-      <div className="px-5 pb-5 flex gap-2 overflow-x-auto items-center">
+      <div className="px-5 pt-6 pb-4 flex gap-2 overflow-x-auto items-center">
         {goals.map((goal, i) => {
           const isActive = i === activeIndex;
           return (
@@ -72,7 +61,14 @@ export default function GoalSwiper({
                 className="w-2 h-2 rounded-full flex-shrink-0"
                 style={{ backgroundColor: goal.color }}
               />
-              {goal.title.split(" ").slice(0, 2).join(" ")}
+              {(() => {
+                const words = goal.title.split(" ");
+                let label = words[0];
+                for (let i = 1; i < words.length && label.length < 10; i++) {
+                  label += " " + words[i];
+                }
+                return label;
+              })()}
             </button>
           );
         })}

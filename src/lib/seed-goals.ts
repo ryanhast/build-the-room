@@ -62,14 +62,16 @@ export async function seedGoalsIfNeeded(
   supabase: SupabaseClient,
   userId: string
 ): Promise<Goal[]> {
+  // Check for any goals (active or not) to avoid reseeding
   const { data: existing } = await supabase
     .from("goals")
     .select("*")
     .eq("user_id", userId)
-    .eq("active", true)
     .order("sort_order");
 
-  if (existing && existing.length > 0) return existing;
+  if (existing && existing.length > 0) {
+    return existing.filter((g: any) => g.active);
+  }
 
   const toInsert = SEED_GOALS.map((g) => ({ ...g, user_id: userId }));
   const { data, error } = await supabase
