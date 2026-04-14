@@ -40,7 +40,17 @@ export default function AuthGuard({
     return () => subscription.unsubscribe();
   }, [router, supabase.auth]);
 
-  if (!ready || !user) return null;
+  if (!ready || !user) {
+    // Minimal breathing indicator instead of blank flash
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div
+          className="w-2 h-2 rounded-full bg-dim"
+          style={{ animation: "pulse-breathe 1.4s ease-in-out infinite" }}
+        />
+      </div>
+    );
+  }
 
   return <>{children(user)}</>;
 }

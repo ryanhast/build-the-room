@@ -15,7 +15,8 @@ export default function AnimatedNumber({
   duration = 0.8,
 }: AnimatedNumberProps) {
   const ref = useRef<HTMLSpanElement>(null);
-  const motionValue = useMotionValue(value);
+  // Start motion value at 0 so there's a nice entrance animation from 0 → value
+  const motionValue = useMotionValue(0);
   const springValue = useSpring(motionValue, {
     stiffness: 100,
     damping: 20,
@@ -39,10 +40,11 @@ export default function AnimatedNumber({
     return unsubscribe;
   }, [springValue]);
 
-  // Render initial value as children for SSR/first-paint; effect then takes over
+  // Render "0" as initial fallback so first paint isn't blank if JS is slow.
+  // The spring will animate 0 → value once mounted.
   return (
     <motion.span ref={ref} className={className}>
-      {Math.round(value)}
+      0
     </motion.span>
   );
 }

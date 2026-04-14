@@ -70,6 +70,7 @@ function HomeContent({ user }: { user: User }) {
   }
 
   const pinnedGoals = goals.filter((g) => g.pinned_to_home !== false);
+  const unpinnedGoals = goals.filter((g) => g.pinned_to_home === false);
 
   return (
     <>
@@ -109,6 +110,35 @@ function HomeContent({ user }: { user: User }) {
             >
               {pinnedGoals.map((goal) => (
                 <PinnedGoalCard key={goal.id} goal={goal} />
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Unpinned goals (still accessible) */}
+        {unpinnedGoals.length > 0 && (
+          <div className="mb-3">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.1em] opacity-30 text-text mb-2 px-1">
+              More goals
+            </p>
+            <div className="space-y-2">
+              {unpinnedGoals.map((goal) => (
+                <a
+                  key={goal.id}
+                  href={`/goal/${goal.id}`}
+                  className="flex items-center gap-3 p-3 rounded-[12px] bg-white/4 hover:bg-white/8 transition-colors"
+                >
+                  <span
+                    className="w-2.5 h-2.5 rounded-full flex-shrink-0"
+                    style={{ backgroundColor: goal.color }}
+                  />
+                  <span className="text-[14px] text-text flex-1">
+                    {goal.short_name || goal.title}
+                  </span>
+                  <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="opacity-40">
+                    <polyline points="5 2 10 7 5 12" />
+                  </svg>
+                </a>
               ))}
             </div>
           </div>

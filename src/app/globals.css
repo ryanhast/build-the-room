@@ -181,3 +181,8 @@ textarea::placeholder {
 ::-webkit-scrollbar {
   display: none;
 }
+
+@keyframes pulse-breathe {
+  0%, 100% { opacity: 0.25; transform: scale(1); }
+  50% { opacity: 0.7; transform: scale(1.4); }
+}

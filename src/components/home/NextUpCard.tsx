@@ -13,12 +13,16 @@ function daysUntil(dateStr: string): number {
 
 export default function NextUpCard() {
   const [brief, setBrief] = useState<DailyBrief | null>(null);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     fetch("/api/daily-brief")
       .then((r) => r.json())
-      .then(setBrief)
-      .catch(() => {});
+      .then((data) => {
+        setBrief(data);
+        setLoading(false);
+      })
+      .catch(() => setLoading(false));
   }, []);
 
   const nextUp = brief?.counts.nextUp;
@@ -28,7 +32,9 @@ export default function NextUpCard() {
       <p className="text-[11px] font-semibold uppercase tracking-[0.1em] opacity-45 text-text mb-3">
         Next Up
       </p>
-      {nextUp && nextUp.time ? (
+      {loading ? (
+        <p className="text-[14px] opacity-45 text-text">Loading...</p>
+      ) : nextUp && nextUp.time ? (
         <>
           <p
             className="text-[24px] font-bold leading-none"
