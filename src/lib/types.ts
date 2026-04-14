@@ -86,3 +86,70 @@ export interface Report {
   ai_synthesis: string | null;
   created_at: string;
 }
+
+// --- v2: Goal Contexts & New Features ---
+
+export type GoalContextSlug = "career" | "donkey" | "casa-brulosa";
+
+export interface GoalContext {
+  id: string;
+  user_id: string;
+  slug: GoalContextSlug;
+  name: string;
+  north_star_text: string;
+  bet_text: string;
+  bet_end_date: string;
+  sort_order: number;
+  created_at: string;
+}
+
+export type JobStatus = "not_started" | "in_progress" | "pending" | "closed";
+
+export interface JobPosting {
+  id: string;
+  user_id: string;
+  goal_id: string;
+  company: string;
+  role: string;
+  url: string | null;
+  status: JobStatus;
+  notes: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export type NetworkingType = "call" | "coffee" | "meeting";
+
+export interface NetworkingEvent {
+  id: string;
+  user_id: string;
+  person_name: string;
+  type: NetworkingType;
+  date: string;
+  notes: string | null;
+  job_id: string | null;
+  created_at: string;
+}
+
+export interface FollowUp {
+  id: string;
+  user_id: string;
+  person_name: string;
+  context: string | null;
+  job_id: string | null;
+  contacted: boolean;
+  contacted_at: string | null;
+  created_at: string;
+}
+
+export interface JobContact {
+  id: string;
+  user_id: string;
+  job_id: string;
+  name: string;
+  relationship: string;
+  email: string | null;
+  notes: string | null;
+  contacted: boolean;
+  created_at: string;
+}

@@ -1,40 +1,86 @@
 @import "tailwindcss";
 
 @theme inline {
-  --color-bg: #0f0f0f;
-  --color-surface: #1a1a1a;
-  --color-border: #2a2a2a;
+  --color-canvas: #000000;
   --color-text: #e0e0e0;
   --color-dim: #777777;
-  --color-accent: #c4a46c;
-  --color-accent-bg: rgba(196, 164, 108, 0.15);
-  --font-sans: var(--font-dm-sans), system-ui, sans-serif;
-  --font-serif: var(--font-newsreader), Georgia, serif;
-}
 
-* {
-  border-radius: 0 !important;
+  --color-compass: #D4C5E2;
+  --color-bet: #FFE500;
+  --color-weekly: #C8C84B;
+  --color-daily: #C5E8D5;
+  --color-fear: #E85D3A;
+  --color-review: #E8E4DC;
+  --color-metrics: #FFFFFF;
+  --color-job: #A8D8EA;
+  --color-network: #FFD6A5;
+  --color-followup: #FDCFE8;
+
+  --color-card-text: #1a1a1a;
+  --color-card-text-light: #FFFFFF;
+
+  --font-display: var(--font-space-grotesk), system-ui, sans-serif;
+  --font-sans: var(--font-dm-sans), system-ui, sans-serif;
 }
 
 body {
-  background-color: var(--color-bg);
-  color: var(--color-text);
+  background-color: #000000;
+  color: #e0e0e0;
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
 ::selection {
-  background-color: var(--color-accent);
-  color: var(--color-bg);
+  background-color: #FFE500;
+  color: #000000;
+}
+
+.bento-card {
+  border-radius: 20px;
+  padding: 24px;
+  border: none;
+  box-shadow: none;
+}
+
+.label-pill {
+  display: inline-block;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 4px 12px;
+}
+
+.stat-number {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 48px;
+  line-height: 1;
+}
+
+.stat-number-lg {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 72px;
+  line-height: 1;
+}
+
+.stat-number-sm {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 32px;
+  line-height: 1;
 }
 
 input,
 textarea,
 select {
-  background-color: var(--color-surface);
-  border: 1px solid var(--color-border);
-  color: var(--color-text);
+  background-color: rgba(0, 0, 0, 0.08);
+  border: 1px solid rgba(0, 0, 0, 0.15);
+  border-radius: 12px;
+  color: #1a1a1a;
   font-family: var(--font-sans);
   outline: none;
   transition: border-color 150ms;
@@ -43,12 +89,32 @@ select {
 input:focus,
 textarea:focus,
 select:focus {
-  border-color: var(--color-accent);
+  border-color: rgba(0, 0, 0, 0.4);
 }
 
 input::placeholder,
 textarea::placeholder {
-  color: var(--color-dim);
+  color: rgba(0, 0, 0, 0.35);
+}
+
+/* Dark-bg form variants (for overlays on black) */
+.dark-form input,
+.dark-form textarea,
+.dark-form select {
+  background-color: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.15);
+  color: #e0e0e0;
+}
+
+.dark-form input:focus,
+.dark-form textarea:focus,
+.dark-form select:focus {
+  border-color: rgba(255, 255, 255, 0.4);
+}
+
+.dark-form input::placeholder,
+.dark-form textarea::placeholder {
+  color: rgba(255, 255, 255, 0.35);
 }
 
 ::-webkit-scrollbar {

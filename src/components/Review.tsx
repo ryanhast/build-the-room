@@ -10,6 +10,40 @@ import {
 } from "@/lib/dates";
 import type { WeeklyReview } from "@/lib/types";
 
+export function ReviewCard({ review }: { review: WeeklyReview | null }) {
+  if (!review) {
+    return (
+      <div>
+        <div className="label-pill bg-black/8 mb-3">Review</div>
+        <p className="text-sm opacity-50">
+          {isSunday(new Date())
+            ? "Time for your weekly review"
+            : "No review this week yet"}
+        </p>
+      </div>
+    );
+  }
+  return (
+    <div>
+      <div className="label-pill bg-black/8 mb-3">Review</div>
+      <div className="flex gap-4">
+        <div>
+          <p className="stat-number-sm">{review.energy_level}</p>
+          <p className="text-[10px] opacity-50 mt-0.5">Energy</p>
+        </div>
+        <div>
+          <p className="stat-number-sm">{review.confidence_level}</p>
+          <p className="text-[10px] opacity-50 mt-0.5">Confidence</p>
+        </div>
+        <div>
+          <p className="stat-number-sm">{review.connection_level}</p>
+          <p className="text-[10px] opacity-50 mt-0.5">Connection</p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function ScaleSelector({
   label,
   value,
@@ -21,16 +55,14 @@ function ScaleSelector({
 }) {
   return (
     <div className="mb-4">
-      <label className="text-xs text-dim block mb-2">{label}</label>
+      <label className="text-xs opacity-50 block mb-2">{label}</label>
       <div className="flex gap-1">
         {[1, 2, 3, 4, 5].map((n) => (
           <button
             key={n}
             onClick={() => onChange(n)}
-            className={`w-10 h-10 text-sm border transition-colors duration-150 ${
-              value === n
-                ? "bg-accent text-bg border-accent"
-                : "border-border text-dim hover:text-text"
+            className={`w-10 h-10 text-sm rounded-lg transition-colors duration-150 ${
+              value === n ? "bg-black/20 font-bold" : "bg-black/5"
             }`}
           >
             {n}
@@ -41,7 +73,7 @@ function ScaleSelector({
   );
 }
 
-export default function Review({
+export function ReviewDetail({
   userId,
   onSaved,
 }: {
@@ -60,7 +92,6 @@ export default function Review({
     connection_level: 3,
   });
   const supabase = createClient();
-
   const now = new Date();
   const weekYear = getISOWeekNumber(now);
   const year = getISOWeekYear(now);
@@ -97,7 +128,6 @@ export default function Review({
       year,
       ...form,
     };
-
     if (review) {
       const { error } = await supabase
         .from("weekly_reviews")
@@ -127,11 +157,9 @@ export default function Review({
 
   return (
     <div>
-      <h2 className="font-serif text-2xl mb-6">Weekly Review</h2>
-
       {showSundayBanner && (
-        <div className="bg-accent-bg border border-accent p-4 mb-6">
-          <p className="text-sm text-accent">Time for your weekly review.</p>
+        <div className="p-4 rounded-xl bg-black/8 mb-4">
+          <p className="text-sm font-medium">Time for your weekly review.</p>
         </div>
       )}
 
@@ -139,51 +167,47 @@ export default function Review({
         <div>
           <div className="flex gap-6 mb-6">
             <div>
-              <span className="text-xs text-dim block">Energy</span>
-              <span className="text-lg text-text">{review.energy_level}</span>
+              <p className="stat-number-sm">{review.energy_level}</p>
+              <p className="text-xs opacity-50 mt-1">Energy</p>
             </div>
             <div>
-              <span className="text-xs text-dim block">Confidence</span>
-              <span className="text-lg text-text">
-                {review.confidence_level}
-              </span>
+              <p className="stat-number-sm">{review.confidence_level}</p>
+              <p className="text-xs opacity-50 mt-1">Confidence</p>
             </div>
             <div>
-              <span className="text-xs text-dim block">Connection</span>
-              <span className="text-lg text-text">
-                {review.connection_level}
-              </span>
+              <p className="stat-number-sm">{review.connection_level}</p>
+              <p className="text-xs opacity-50 mt-1">Connection</p>
             </div>
           </div>
 
           {review.what_moved && (
-            <div className="mb-4">
-              <p className="text-xs text-dim mb-1">What moved</p>
-              <p className="text-sm text-text">{review.what_moved}</p>
+            <div className="mb-3">
+              <p className="text-xs opacity-50 mb-1">What moved</p>
+              <p className="text-sm">{review.what_moved}</p>
             </div>
           )}
           {review.what_avoided && (
-            <div className="mb-4">
-              <p className="text-xs text-dim mb-1">What I avoided</p>
-              <p className="text-sm text-text">{review.what_avoided}</p>
+            <div className="mb-3">
+              <p className="text-xs opacity-50 mb-1">What I avoided</p>
+              <p className="text-sm">{review.what_avoided}</p>
             </div>
           )}
           {review.honest_reason && (
-            <div className="mb-4">
-              <p className="text-xs text-dim mb-1">Honest reason</p>
-              <p className="text-sm text-text">{review.honest_reason}</p>
+            <div className="mb-3">
+              <p className="text-xs opacity-50 mb-1">Honest reason</p>
+              <p className="text-sm">{review.honest_reason}</p>
             </div>
           )}
           {review.whats_next && (
-            <div className="mb-4">
-              <p className="text-xs text-dim mb-1">What is next</p>
-              <p className="text-sm text-text">{review.whats_next}</p>
+            <div className="mb-3">
+              <p className="text-xs opacity-50 mb-1">What is next</p>
+              <p className="text-sm">{review.whats_next}</p>
             </div>
           )}
 
           <button
             onClick={() => setEditing(true)}
-            className="mt-4 text-xs text-dim transition-colors duration-150 hover:text-accent"
+            className="mt-4 text-xs opacity-50 hover:opacity-80 transition-opacity"
           >
             Edit
           </button>
@@ -208,70 +232,38 @@ export default function Review({
             />
           </div>
 
-          <div className="space-y-4 mt-6">
-            <div>
-              <label className="text-xs text-dim block mb-1">What moved</label>
+          <div className="space-y-4 mt-4">
+            {(
+              [
+                ["what_moved", "What moved forward?"],
+                ["what_avoided", "What did you avoid?"],
+                ["honest_reason", "Why did you avoid it?"],
+                ["whats_next", "What is next?"],
+              ] as const
+            ).map(([key, placeholder]) => (
               <textarea
-                value={form.what_moved}
+                key={key}
+                value={form[key]}
                 onChange={(e) =>
-                  setForm((f) => ({ ...f, what_moved: e.target.value }))
+                  setForm((f) => ({ ...f, [key]: e.target.value }))
                 }
+                placeholder={placeholder}
                 className="w-full px-4 py-3 text-sm min-h-[80px] resize-none"
-                placeholder="What actually moved forward this week?"
               />
-            </div>
-            <div>
-              <label className="text-xs text-dim block mb-1">
-                What I avoided
-              </label>
-              <textarea
-                value={form.what_avoided}
-                onChange={(e) =>
-                  setForm((f) => ({ ...f, what_avoided: e.target.value }))
-                }
-                className="w-full px-4 py-3 text-sm min-h-[80px] resize-none"
-                placeholder="What did you avoid or procrastinate on?"
-              />
-            </div>
-            <div>
-              <label className="text-xs text-dim block mb-1">
-                Honest reason
-              </label>
-              <textarea
-                value={form.honest_reason}
-                onChange={(e) =>
-                  setForm((f) => ({ ...f, honest_reason: e.target.value }))
-                }
-                className="w-full px-4 py-3 text-sm min-h-[80px] resize-none"
-                placeholder="Why did you avoid it? Be honest."
-              />
-            </div>
-            <div>
-              <label className="text-xs text-dim block mb-1">
-                What is next
-              </label>
-              <textarea
-                value={form.whats_next}
-                onChange={(e) =>
-                  setForm((f) => ({ ...f, whats_next: e.target.value }))
-                }
-                className="w-full px-4 py-3 text-sm min-h-[80px] resize-none"
-                placeholder="What will you do next week?"
-              />
-            </div>
+            ))}
           </div>
 
-          <div className="flex gap-2 mt-6">
+          <div className="flex gap-2 mt-4">
             <button
               onClick={save}
-              className="bg-accent text-bg px-4 py-3 text-sm font-medium transition-opacity duration-150 hover:opacity-80"
+              className="py-3 px-6 text-sm font-medium rounded-xl bg-black/10 transition-colors hover:bg-black/15"
             >
               Save review
             </button>
             {review && (
               <button
                 onClick={() => setEditing(false)}
-                className="text-dim px-4 py-3 text-sm transition-colors duration-150 hover:text-text"
+                className="py-3 px-4 text-sm opacity-50"
               >
                 Cancel
               </button>
@@ -281,4 +273,14 @@ export default function Review({
       )}
     </div>
   );
+}
+
+export default function Review({
+  userId,
+  onSaved,
+}: {
+  userId: string;
+  onSaved?: () => void;
+}) {
+  return <ReviewDetail userId={userId} onSaved={onSaved} />;
 }

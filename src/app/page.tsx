@@ -1,86 +1,39 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect } from "react";
 import AuthGuard from "@/components/AuthGuard";
-import TabNav, { type TabId } from "@/components/TabNav";
-import DailyProof from "@/components/DailyProof";
-import WeeklyBuilds from "@/components/WeeklyBuilds";
-import FearLog from "@/components/FearLog";
-import Compass from "@/components/Compass";
-import Bet from "@/components/Bet";
-import Review from "@/components/Review";
-import Reports from "@/components/Reports";
+import GoalSwiper from "@/components/GoalSwiper";
+import Dashboard from "@/components/Dashboard";
 import { createClient } from "@/lib/supabase";
-import { isSunday, getISOWeekNumber, getISOWeekYear } from "@/lib/dates";
+import { seedGoalsIfNeeded } from "@/lib/seed-goals";
+import type { GoalContext } from "@/lib/types";
 import type { User } from "@supabase/supabase-js";
 
-function getInitialTab(): TabId {
-  if (typeof window !== "undefined") {
-    const hash = window.location.hash.replace("#", "") as TabId;
-    const valid: TabId[] = [
-      "compass",
-      "bet",
-      "weekly",
-      "daily",
-      "fear",
-      "review",
-      "reports",
-    ];
-    if (valid.includes(hash)) return hash;
-  }
-  return "daily";
-}
-
 function AppContent({ user }: { user: User }) {
-  const [activeTab, setActiveTab] = useState<TabId>(getInitialTab);
-  const [showReviewDot, setShowReviewDot] = useState(false);
+  const [contexts, setContexts] = useState<GoalContext[]>([]);
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [ready, setReady] = useState(false);
   const supabase = createClient();
 
-  const changeTab = useCallback((tab: TabId) => {
-    setActiveTab(tab);
-    window.location.hash = tab;
-  }, []);
-
   useEffect(() => {
-    if (!isSunday(new Date())) return;
-    const now = new Date();
-    const weekYear = getISOWeekNumber(now);
-    const year = getISOWeekYear(now);
-
-    supabase
-      .from("weekly_reviews")
-      .select("id")
-      .eq("user_id", user.id)
-      .eq("week_year", weekYear)
-      .eq("year", year)
-      .maybeSingle()
-      .then(({ data }) => {
-        if (!data) setShowReviewDot(true);
-      });
+    seedGoalsIfNeeded(supabase, user.id).then((goals) => {
+      setContexts(goals);
+      setReady(true);
+    });
   }, [supabase, user.id]);
 
+  if (!ready) return null;
+
   return (
-    <>
-      <main className="max-w-[640px] mx-auto px-4 pt-6 pb-24">
-        {activeTab === "daily" && <DailyProof userId={user.id} />}
-        {activeTab === "weekly" && <WeeklyBuilds userId={user.id} />}
-        {activeTab === "fear" && <FearLog userId={user.id} />}
-        {activeTab === "compass" && <Compass userId={user.id} />}
-        {activeTab === "bet" && <Bet userId={user.id} />}
-        {activeTab === "review" && (
-          <Review
-            userId={user.id}
-            onSaved={() => setShowReviewDot(false)}
-          />
-        )}
-        {activeTab === "reports" && <Reports userId={user.id} />}
-      </main>
-      <TabNav
-        active={activeTab}
-        onChange={changeTab}
-        showReviewDot={showReviewDot}
-      />
-    </>
+    <div className="max-w-[720px] mx-auto pb-8">
+      <GoalSwiper
+        contexts={contexts}
+        activeIndex={activeIndex}
+        onChangeIndex={setActiveIndex}
+      >
+        {(context) => <Dashboard userId={user.id} context={context} />}
+      </GoalSwiper>
+    </div>
   );
 }
 

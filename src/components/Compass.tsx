@@ -2,10 +2,21 @@
 
 import { useState, useEffect } from "react";
 import { createClient } from "@/lib/supabase";
-import { formatDateHuman } from "@/lib/dates";
 import type { NorthStar } from "@/lib/types";
+import type { GoalContext } from "@/lib/types";
 
-export default function Compass({ userId }: { userId: string }) {
+export function CompassCard({ context }: { context: GoalContext }) {
+  return (
+    <div>
+      <div className="label-pill bg-black/8 mb-3">North Star</div>
+      <p className="text-base font-medium leading-snug line-clamp-3">
+        {context.north_star_text}
+      </p>
+    </div>
+  );
+}
+
+export function CompassDetail({ userId }: { userId: string }) {
   const [active, setActive] = useState<NorthStar | null>(null);
   const [archived, setArchived] = useState<NorthStar[]>([]);
   const [editing, setEditing] = useState(false);
@@ -43,25 +54,21 @@ export default function Compass({ userId }: { userId: string }) {
   async function save() {
     const text = input.trim();
     if (!text) return;
-
     if (active) {
       await supabase
         .from("north_stars")
         .update({ active: false, archived_at: new Date().toISOString() })
         .eq("id", active.id);
-
       setArchived((prev) => [
         { ...active, active: false, archived_at: new Date().toISOString() },
         ...prev,
       ]);
     }
-
     const { data } = await supabase
       .from("north_stars")
       .insert({ user_id: userId, text })
       .select()
       .single();
-
     if (data) {
       setActive(data);
       setEditing(false);
@@ -70,22 +77,18 @@ export default function Compass({ userId }: { userId: string }) {
 
   return (
     <div>
-      <h2 className="font-serif text-2xl mb-6">Compass</h2>
-
       {!editing && active ? (
-        <div className="mb-8">
-          <p className="font-serif text-xl italic text-text leading-relaxed">
-            {active.text}
-          </p>
+        <div className="mb-6">
+          <p className="text-lg font-medium leading-relaxed">{active.text}</p>
           <button
             onClick={() => setEditing(true)}
-            className="mt-4 text-xs text-dim transition-colors duration-150 hover:text-accent"
+            className="mt-4 text-xs opacity-50 hover:opacity-80 transition-opacity"
           >
             Edit
           </button>
         </div>
       ) : (
-        <div className="mb-8">
+        <div className="mb-6">
           <textarea
             value={input}
             onChange={(e) => setInput(e.target.value)}
@@ -96,7 +99,7 @@ export default function Compass({ userId }: { userId: string }) {
             <button
               onClick={save}
               disabled={!input.trim()}
-              className="bg-accent text-bg px-4 py-3 text-sm font-medium transition-opacity duration-150 hover:opacity-80 disabled:opacity-30"
+              className="py-2 px-4 text-sm font-medium rounded-xl bg-black/10 disabled:opacity-30"
             >
               Save
             </button>
@@ -106,7 +109,7 @@ export default function Compass({ userId }: { userId: string }) {
                   setEditing(false);
                   setInput(active.text);
                 }}
-                className="text-dim px-4 py-3 text-sm transition-colors duration-150 hover:text-text"
+                className="py-2 px-4 text-sm opacity-50"
               >
                 Cancel
               </button>
@@ -119,20 +122,15 @@ export default function Compass({ userId }: { userId: string }) {
         <div>
           <button
             onClick={() => setShowHistory(!showHistory)}
-            className="text-xs text-dim transition-colors duration-150 hover:text-accent"
+            className="text-xs opacity-50 hover:opacity-80 transition-opacity"
           >
             {showHistory ? "Hide history" : "Show history"}
           </button>
           {showHistory && (
-            <div className="mt-4 space-y-3">
+            <div className="mt-3 space-y-2">
               {archived.map((star) => (
-                <div key={star.id} className="border-b border-border pb-3">
-                  <p className="text-sm text-dim">{star.text}</p>
-                  {star.archived_at && (
-                    <p className="text-xs text-dim mt-1">
-                      {formatDateHuman(star.archived_at.split("T")[0])}
-                    </p>
-                  )}
+                <div key={star.id} className="p-3 rounded-xl bg-black/5">
+                  <p className="text-sm opacity-60">{star.text}</p>
                 </div>
               ))}
             </div>
@@ -141,4 +139,8 @@ export default function Compass({ userId }: { userId: string }) {
       )}
     </div>
   );
+}
+
+export default function Compass({ userId }: { userId: string }) {
+  return <CompassDetail userId={userId} />;
 }

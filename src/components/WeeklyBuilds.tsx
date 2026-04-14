@@ -1,17 +1,37 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { motion } from "framer-motion";
 import { createClient } from "@/lib/supabase";
 import { getISOWeekNumber, getISOWeekYear, getWeekStart } from "@/lib/dates";
 import type { WeeklyBuild, Bet } from "@/lib/types";
+import AnimatedNumber from "./AnimatedNumber";
 
-export default function WeeklyBuilds({ userId }: { userId: string }) {
+export function WeeklyBuildsCard({
+  completed,
+  total,
+}: {
+  completed: number;
+  total: number;
+}) {
+  return (
+    <div>
+      <div className="label-pill bg-black/8 mb-3">Builds</div>
+      <div className="flex items-baseline gap-1">
+        <AnimatedNumber value={completed} className="stat-number" />
+        <span className="text-lg opacity-50">/{total}</span>
+      </div>
+      <p className="text-xs opacity-50 mt-1">this week</p>
+    </div>
+  );
+}
+
+export function WeeklyBuildsDetail({ userId }: { userId: string }) {
   const [builds, setBuilds] = useState<(WeeklyBuild & { bets?: Bet })[]>([]);
   const [activeBets, setActiveBets] = useState<Bet[]>([]);
   const [input, setInput] = useState("");
-  const [selectedBet, setSelectedBet] = useState<string>("");
+  const [selectedBet, setSelectedBet] = useState("");
   const supabase = createClient();
-
   const now = new Date();
   const weekYear = getISOWeekNumber(now);
   const year = getISOWeekYear(now);
@@ -41,7 +61,6 @@ export default function WeeklyBuilds({ userId }: { userId: string }) {
   async function submit() {
     const text = input.trim();
     if (!text || builds.length >= 5) return;
-
     const optimistic: WeeklyBuild & { bets?: Bet } = {
       id: crypto.randomUUID(),
       user_id: userId,
@@ -55,7 +74,6 @@ export default function WeeklyBuilds({ userId }: { userId: string }) {
       created_at: new Date().toISOString(),
       bets: activeBets.find((b) => b.id === selectedBet),
     };
-
     setBuilds((prev) => [...prev, optimistic]);
     setInput("");
 
@@ -67,10 +85,7 @@ export default function WeeklyBuilds({ userId }: { userId: string }) {
       week_start: getWeekStart(now),
       year,
     });
-
-    if (error) {
-      setBuilds((prev) => prev.filter((b) => b.id !== optimistic.id));
-    }
+    if (error) setBuilds((prev) => prev.filter((b) => b.id !== optimistic.id));
   }
 
   async function toggleComplete(build: WeeklyBuild) {
@@ -78,66 +93,55 @@ export default function WeeklyBuilds({ userId }: { userId: string }) {
     setBuilds((prev) =>
       prev.map((b) =>
         b.id === build.id
-          ? {
-              ...b,
-              completed: newCompleted,
-              completed_at: newCompleted ? new Date().toISOString() : null,
-            }
+          ? { ...b, completed: newCompleted, completed_at: newCompleted ? new Date().toISOString() : null }
           : b
       )
     );
-
-    const { error } = await supabase
+    await supabase
       .from("weekly_builds")
       .update({
         completed: newCompleted,
         completed_at: newCompleted ? new Date().toISOString() : null,
       })
       .eq("id", build.id);
-
-    if (error) {
-      setBuilds((prev) =>
-        prev.map((b) => (b.id === build.id ? build : b))
-      );
-    }
   }
-
-  const completedCount = builds.filter((b) => b.completed).length;
 
   return (
     <div>
-      <div className="flex items-baseline justify-between mb-6">
-        <h2 className="font-serif text-2xl">Week {weekYear}</h2>
-        <span className="text-dim text-sm">
-          {completedCount}/{builds.length} builds
-        </span>
-      </div>
+      <p className="text-xs opacity-50 mb-4">
+        Week {weekYear} / {builds.filter((b) => b.completed).length} of{" "}
+        {builds.length} complete
+      </p>
 
-      <div className="space-y-3 mb-8">
+      <div className="space-y-2 mb-6">
         {builds.map((build) => (
-          <div
+          <motion.div
             key={build.id}
-            className="flex items-start gap-3 border-b border-border pb-3"
+            animate={build.completed ? { scale: [1, 1.02, 1] } : {}}
+            transition={{ duration: 0.2 }}
+            className={`flex items-start gap-3 p-3 rounded-xl transition-colors duration-150 ${
+              build.completed ? "bg-black/3 opacity-60" : "bg-black/5"
+            }`}
           >
             <button
               onClick={() => toggleComplete(build)}
-              className={`mt-0.5 w-5 h-5 flex-shrink-0 border border-border transition-colors duration-150 ${
-                build.completed ? "bg-accent border-accent" : ""
+              className={`mt-0.5 w-5 h-5 flex-shrink-0 rounded-sm border-2 transition-all duration-150 ${
+                build.completed
+                  ? "bg-[#1a1a1a] border-[#1a1a1a]"
+                  : "border-black/20"
               }`}
             />
             <div className="flex-1 min-w-0">
-              <p
-                className={`text-sm ${
-                  build.completed ? "text-dim line-through" : "text-text"
-                }`}
-              >
+              <p className={`text-sm ${build.completed ? "line-through" : ""}`}>
                 {build.text}
               </p>
               {build.bets && (
-                <p className="text-xs text-dim mt-0.5">{build.bets.text}</p>
+                <p className="text-xs opacity-40 mt-0.5">
+                  {build.bets.text}
+                </p>
               )}
             </div>
-          </div>
+          </motion.div>
         ))}
       </div>
 
@@ -157,7 +161,7 @@ export default function WeeklyBuilds({ userId }: { userId: string }) {
             <select
               value={selectedBet}
               onChange={(e) => setSelectedBet(e.target.value)}
-              className="w-full mt-2 px-4 py-2 text-sm text-dim"
+              className="w-full mt-2 px-4 py-2 text-sm"
             >
               <option value="">No linked bet</option>
               {activeBets.map((bet) => (
@@ -170,7 +174,7 @@ export default function WeeklyBuilds({ userId }: { userId: string }) {
           <button
             onClick={submit}
             disabled={!input.trim()}
-            className="w-full mt-3 bg-accent text-bg px-4 py-3 text-sm font-medium transition-opacity duration-150 hover:opacity-80 disabled:opacity-30"
+            className="w-full mt-3 py-3 text-sm font-medium rounded-xl bg-black/10 disabled:opacity-30 transition-colors hover:bg-black/15"
           >
             Add build
           </button>
@@ -178,4 +182,8 @@ export default function WeeklyBuilds({ userId }: { userId: string }) {
       )}
     </div>
   );
+}
+
+export default function WeeklyBuilds({ userId }: { userId: string }) {
+  return <WeeklyBuildsDetail userId={userId} />;
 }

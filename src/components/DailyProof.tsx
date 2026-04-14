@@ -9,8 +9,32 @@ import {
   getDateFields,
 } from "@/lib/dates";
 import type { DailyProof as DailyProofType } from "@/lib/types";
+import AnimatedNumber from "./AnimatedNumber";
 
-export default function DailyProof({ userId }: { userId: string }) {
+export function DailyProofCard({
+  streak,
+  todayCount,
+}: {
+  streak: number;
+  todayCount: number;
+}) {
+  return (
+    <div>
+      <div className="label-pill bg-black/8 mb-3">Daily Proof</div>
+      <AnimatedNumber value={streak} className="stat-number-lg" />
+      <p className="text-sm opacity-60 mt-2">
+        {streak === 0 ? "Start your streak" : "day streak"}
+      </p>
+      {todayCount > 0 && (
+        <p className="text-xs opacity-40 mt-1">
+          {todayCount} logged today
+        </p>
+      )}
+    </div>
+  );
+}
+
+export function DailyProofDetail({ userId }: { userId: string }) {
   const [proofs, setProofs] = useState<DailyProofType[]>([]);
   const [input, setInput] = useState("");
   const [streak, setStreak] = useState(0);
@@ -35,8 +59,7 @@ export default function DailyProof({ userId }: { userId: string }) {
       .eq("user_id", userId)
       .then(({ data }) => {
         if (data) {
-          const dates = data.map((d) => d.entry_date);
-          setStreak(computeStreak(dates));
+          setStreak(computeStreak(data.map((d) => d.entry_date)));
         }
       });
   }, [supabase, userId, today]);
@@ -44,7 +67,6 @@ export default function DailyProof({ userId }: { userId: string }) {
   async function submit() {
     const text = input.trim();
     if (!text) return;
-
     const now = new Date();
     const fields = getDateFields(now);
     const optimistic: DailyProofType = {
@@ -54,35 +76,30 @@ export default function DailyProof({ userId }: { userId: string }) {
       ...fields,
       created_at: now.toISOString(),
     };
-
     setProofs((prev) => [optimistic, ...prev]);
     setInput("");
     if (proofs.length === 0) setStreak((s) => s + 1);
 
-    const { error } = await supabase.from("daily_proofs").insert({
-      user_id: userId,
-      text,
-      ...fields,
-    });
-
+    const { error } = await supabase
+      .from("daily_proofs")
+      .insert({ user_id: userId, text, ...fields });
     if (error) {
       setProofs((prev) => prev.filter((p) => p.id !== optimistic.id));
       if (proofs.length === 0) setStreak((s) => s - 1);
     }
-
     inputRef.current?.focus();
   }
 
   return (
     <div>
       <div className="text-center mb-8">
-        <div className="font-serif text-6xl text-text">{streak}</div>
-        <div className="text-dim text-sm mt-1">
+        <AnimatedNumber value={streak} className="stat-number-lg" />
+        <p className="text-sm opacity-60 mt-2">
           {streak === 0 ? "Start your streak" : "day streak"}
-        </div>
+        </p>
       </div>
 
-      <div className="mb-8">
+      <div className="mb-6">
         <input
           ref={inputRef}
           type="text"
@@ -98,17 +115,17 @@ export default function DailyProof({ userId }: { userId: string }) {
         <button
           onClick={submit}
           disabled={!input.trim()}
-          className="w-full mt-3 bg-accent text-bg px-4 py-3 text-sm font-medium transition-opacity duration-150 hover:opacity-80 disabled:opacity-30"
+          className="w-full mt-3 py-3 text-sm font-medium rounded-xl bg-black/10 disabled:opacity-30 transition-colors hover:bg-black/15"
         >
           Log proof
         </button>
       </div>
 
-      <div className="space-y-4">
+      <div className="space-y-3">
         {proofs.map((proof) => (
-          <div key={proof.id} className="border-b border-border pb-3">
-            <p className="text-sm text-text">{proof.text}</p>
-            <p className="text-xs text-dim mt-1">
+          <div key={proof.id} className="p-3 rounded-xl bg-black/5">
+            <p className="text-sm">{proof.text}</p>
+            <p className="text-xs opacity-40 mt-1">
               {formatTime(proof.created_at)}
             </p>
           </div>
@@ -116,4 +133,9 @@ export default function DailyProof({ userId }: { userId: string }) {
       </div>
     </div>
   );
+}
+
+// Backwards compat default export
+export default function DailyProof({ userId }: { userId: string }) {
+  return <DailyProofDetail userId={userId} />;
 }
