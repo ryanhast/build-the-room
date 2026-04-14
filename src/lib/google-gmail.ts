@@ -86,7 +86,7 @@ async function fetchUnreadMessageIds(accessToken: string): Promise<{ id: string;
   // and other bulk/automated mail that still ends up in Primary.
   // Category exclusions catch what Gmail already bucketed as promo/social/etc.
   const params = new URLSearchParams({
-    q: "is:unread is:important in:inbox -category:promotions -category:social -category:updates -category:forums",
+    q: "is:unread is:important in:inbox newer_than:30d -category:promotions -category:social -category:updates -category:forums",
     maxResults: "10",
   });
   const res = await fetch(
