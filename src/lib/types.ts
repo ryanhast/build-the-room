@@ -172,6 +172,9 @@ export interface Job {
   role_title: string | null;
   status: JobStatus;
   applied_date: string | null;
+  rejected_date: string | null;
+  withdrawn_date: string | null;
+  interview_dates: string[] | null;
   notes: string | null;
   url: string | null;
   created_at: string;
@@ -189,6 +192,8 @@ export interface Event {
   created_at: string;
 }
 
+export type MilestoneStatus = "not_started" | "in_progress" | "blocked" | "completed";
+
 export interface Milestone {
   id: string;
   user_id: string;
@@ -196,6 +201,8 @@ export interface Milestone {
   name: string;
   target_date: string | null;
   actual_date: string | null;
+  status: MilestoneStatus;
+  blocked_note: string | null;
   completed: boolean;
   sort_order: number;
   notes: string | null;
