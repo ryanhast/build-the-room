@@ -180,7 +180,9 @@ export async function fetchUnreadForUser(
               snippet: m.snippet || "",
               date,
               accountEmail: a.google_email,
-              permalink: `https://mail.google.com/mail/u/${encodeURIComponent(a.google_email)}/#inbox/${m.threadId}`,
+              // authuser= picks the right account from the user's logged-in
+              // Google sessions; the mail/u/<email>/ form returns a 404.
+              permalink: `https://mail.google.com/mail/?authuser=${encodeURIComponent(a.google_email)}#inbox/${m.threadId}`,
             };
           })
           .sort((a, b) => b.date.localeCompare(a.date));
