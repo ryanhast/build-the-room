@@ -152,7 +152,7 @@ export default function CalendarCard() {
                 </button>
               </div>
               {a.error && (
-                <p className="text-[10px] text-[#E85D3A] opacity-70 ml-3.5 mt-0.5 truncate" title={a.error}>
+                <p className="text-[10px] text-[#E85D3A] opacity-70 ml-3.5 mt-0.5 break-all whitespace-pre-wrap">
                   {a.error}
                 </p>
               )}
