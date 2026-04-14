@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase";
 import { getISOWeekNumber, getISOWeekYear, getWeekStart } from "@/lib/dates";
 import type { WeeklyBuild, Bet } from "@/lib/types";
 import AnimatedNumber from "./AnimatedNumber";
+import { CardLabel } from "./BentoCard";
 
 export function WeeklyBuildsCard({
   completed,
@@ -16,12 +17,12 @@ export function WeeklyBuildsCard({
 }) {
   return (
     <div>
-      <div className="label-pill bg-black/8 mb-3">Builds</div>
-      <div className="flex items-baseline gap-1">
+      <CardLabel variant="weekly">Builds</CardLabel>
+      <div className="flex items-baseline">
         <AnimatedNumber value={completed} className="stat-number" />
-        <span className="text-lg opacity-50">/{total}</span>
+        <span className="stat-secondary ml-0.5">/{total || 5}</span>
       </div>
-      <p className="text-xs opacity-50 mt-1">this week</p>
+      <p className="card-subtitle">this week</p>
     </div>
   );
 }
@@ -108,7 +109,7 @@ export function WeeklyBuildsDetail({ userId }: { userId: string }) {
 
   return (
     <div>
-      <p className="text-xs opacity-50 mb-4">
+      <p className="card-label" style={{ color: "#5C5C1A" }}>
         Week {weekYear} / {builds.filter((b) => b.completed).length} of{" "}
         {builds.length} complete
       </p>
@@ -117,26 +118,26 @@ export function WeeklyBuildsDetail({ userId }: { userId: string }) {
         {builds.map((build) => (
           <motion.div
             key={build.id}
-            animate={build.completed ? { scale: [1, 1.02, 1] } : {}}
-            transition={{ duration: 0.2 }}
-            className={`flex items-start gap-3 p-3 rounded-xl transition-colors duration-150 ${
-              build.completed ? "bg-black/3 opacity-60" : "bg-black/5"
+            animate={build.completed ? { scale: [1, 1.03, 1] } : {}}
+            transition={{ duration: 0.2, type: "spring" }}
+            className={`flex items-start gap-3 p-4 rounded-[14px] transition-all duration-150 ${
+              build.completed ? "bg-black/3 opacity-55" : "bg-black/5"
             }`}
           >
             <button
               onClick={() => toggleComplete(build)}
-              className={`mt-0.5 w-5 h-5 flex-shrink-0 rounded-sm border-2 transition-all duration-150 ${
+              className={`mt-0.5 w-5 h-5 flex-shrink-0 rounded-[4px] border-2 transition-all duration-200 ${
                 build.completed
-                  ? "bg-[#1a1a1a] border-[#1a1a1a]"
+                  ? "bg-[#1a1a1a] border-[#1a1a1a] scale-110"
                   : "border-black/20"
               }`}
             />
             <div className="flex-1 min-w-0">
-              <p className={`text-sm ${build.completed ? "line-through" : ""}`}>
+              <p className={`text-[15px] ${build.completed ? "line-through opacity-60" : ""}`}>
                 {build.text}
               </p>
               {build.bets && (
-                <p className="text-xs opacity-40 mt-0.5">
+                <p className="text-[12px] opacity-35 mt-0.5">
                   {build.bets.text}
                 </p>
               )}
@@ -155,13 +156,13 @@ export function WeeklyBuildsDetail({ userId }: { userId: string }) {
               if (e.key === "Enter" && input.trim()) submit();
             }}
             placeholder="Add a build for this week"
-            className="w-full px-4 py-3 text-sm"
+            className="w-full px-4 py-3 text-[15px]"
           />
           {activeBets.length > 0 && (
             <select
               value={selectedBet}
               onChange={(e) => setSelectedBet(e.target.value)}
-              className="w-full mt-2 px-4 py-2 text-sm"
+              className="w-full mt-2 px-4 py-2 text-[13px]"
             >
               <option value="">No linked bet</option>
               {activeBets.map((bet) => (
@@ -174,7 +175,7 @@ export function WeeklyBuildsDetail({ userId }: { userId: string }) {
           <button
             onClick={submit}
             disabled={!input.trim()}
-            className="w-full mt-3 py-3 text-sm font-medium rounded-xl bg-black/10 disabled:opacity-30 transition-colors hover:bg-black/15"
+            className="w-full mt-3 py-3 text-[15px] font-medium rounded-[14px] bg-black/10 disabled:opacity-30 transition-colors hover:bg-black/15"
           >
             Add build
           </button>

@@ -9,35 +9,38 @@ import {
   isSunday,
 } from "@/lib/dates";
 import type { WeeklyReview } from "@/lib/types";
+import { CardLabel } from "./BentoCard";
 
 export function ReviewCard({ review }: { review: WeeklyReview | null }) {
+  const sunday = isSunday(new Date());
+
   if (!review) {
     return (
       <div>
-        <div className="label-pill bg-black/8 mb-3">Review</div>
-        <p className="text-sm opacity-50">
-          {isSunday(new Date())
+        <CardLabel variant="review">Weekly Review</CardLabel>
+        <p className="text-[15px]" style={{ opacity: sunday ? 1 : 0.4 }}>
+          {sunday
             ? "Time for your weekly review"
-            : "No review this week yet"}
+            : "Review opens Sunday"}
         </p>
       </div>
     );
   }
   return (
     <div>
-      <div className="label-pill bg-black/8 mb-3">Review</div>
-      <div className="flex gap-4">
+      <CardLabel variant="review">Weekly Review</CardLabel>
+      <div className="flex gap-6">
         <div>
           <p className="stat-number-sm">{review.energy_level}</p>
-          <p className="text-[10px] opacity-50 mt-0.5">Energy</p>
+          <p className="text-[11px] opacity-40 mt-1">Energy</p>
         </div>
         <div>
           <p className="stat-number-sm">{review.confidence_level}</p>
-          <p className="text-[10px] opacity-50 mt-0.5">Confidence</p>
+          <p className="text-[11px] opacity-40 mt-1">Confidence</p>
         </div>
         <div>
           <p className="stat-number-sm">{review.connection_level}</p>
-          <p className="text-[10px] opacity-50 mt-0.5">Connection</p>
+          <p className="text-[11px] opacity-40 mt-1">Connection</p>
         </div>
       </div>
     </div>
@@ -54,15 +57,15 @@ function ScaleSelector({
   onChange: (v: number) => void;
 }) {
   return (
-    <div className="mb-4">
-      <label className="text-xs opacity-50 block mb-2">{label}</label>
-      <div className="flex gap-1">
+    <div className="mb-5">
+      <label className="text-[12px] opacity-45 block mb-2">{label}</label>
+      <div className="flex gap-1.5">
         {[1, 2, 3, 4, 5].map((n) => (
           <button
             key={n}
             onClick={() => onChange(n)}
-            className={`w-10 h-10 text-sm rounded-lg transition-colors duration-150 ${
-              value === n ? "bg-black/20 font-bold" : "bg-black/5"
+            className={`w-11 h-11 text-[14px] rounded-[10px] transition-all duration-150 ${
+              value === n ? "bg-black/18 font-bold scale-105" : "bg-black/5"
             }`}
           >
             {n}
@@ -152,62 +155,49 @@ export function ReviewDetail({
     }
   }
 
-  const showSundayBanner = isSunday(now) && !review;
   const isFormMode = editing || !review;
 
   return (
     <div>
-      {showSundayBanner && (
-        <div className="p-4 rounded-xl bg-black/8 mb-4">
-          <p className="text-sm font-medium">Time for your weekly review.</p>
-        </div>
-      )}
-
       {!isFormMode && review ? (
         <div>
           <div className="flex gap-6 mb-6">
             <div>
               <p className="stat-number-sm">{review.energy_level}</p>
-              <p className="text-xs opacity-50 mt-1">Energy</p>
+              <p className="text-[12px] opacity-45 mt-1">Energy</p>
             </div>
             <div>
               <p className="stat-number-sm">{review.confidence_level}</p>
-              <p className="text-xs opacity-50 mt-1">Confidence</p>
+              <p className="text-[12px] opacity-45 mt-1">Confidence</p>
             </div>
             <div>
               <p className="stat-number-sm">{review.connection_level}</p>
-              <p className="text-xs opacity-50 mt-1">Connection</p>
+              <p className="text-[12px] opacity-45 mt-1">Connection</p>
             </div>
           </div>
 
-          {review.what_moved && (
-            <div className="mb-3">
-              <p className="text-xs opacity-50 mb-1">What moved</p>
-              <p className="text-sm">{review.what_moved}</p>
-            </div>
-          )}
-          {review.what_avoided && (
-            <div className="mb-3">
-              <p className="text-xs opacity-50 mb-1">What I avoided</p>
-              <p className="text-sm">{review.what_avoided}</p>
-            </div>
-          )}
-          {review.honest_reason && (
-            <div className="mb-3">
-              <p className="text-xs opacity-50 mb-1">Honest reason</p>
-              <p className="text-sm">{review.honest_reason}</p>
-            </div>
-          )}
-          {review.whats_next && (
-            <div className="mb-3">
-              <p className="text-xs opacity-50 mb-1">What is next</p>
-              <p className="text-sm">{review.whats_next}</p>
-            </div>
+          {(
+            [
+              ["what_moved", "What moved"],
+              ["what_avoided", "What I avoided"],
+              ["honest_reason", "Honest reason"],
+              ["whats_next", "What is next"],
+            ] as const
+          ).map(
+            ([key, label]) =>
+              review[key] && (
+                <div key={key} className="mb-4">
+                  <p className="text-[11px] opacity-40 mb-1 uppercase tracking-wider font-semibold">
+                    {label}
+                  </p>
+                  <p className="text-[15px]">{review[key]}</p>
+                </div>
+              )
           )}
 
           <button
             onClick={() => setEditing(true)}
-            className="mt-4 text-xs opacity-50 hover:opacity-80 transition-opacity"
+            className="mt-4 text-[12px] opacity-40 hover:opacity-70 transition-opacity"
           >
             Edit
           </button>
@@ -248,22 +238,22 @@ export function ReviewDetail({
                   setForm((f) => ({ ...f, [key]: e.target.value }))
                 }
                 placeholder={placeholder}
-                className="w-full px-4 py-3 text-sm min-h-[80px] resize-none"
+                className="w-full px-4 py-3 text-[15px] min-h-[80px] resize-none"
               />
             ))}
           </div>
 
-          <div className="flex gap-2 mt-4">
+          <div className="flex gap-2 mt-5">
             <button
               onClick={save}
-              className="py-3 px-6 text-sm font-medium rounded-xl bg-black/10 transition-colors hover:bg-black/15"
+              className="py-3 px-6 text-[15px] font-medium rounded-[14px] bg-black/10 transition-colors hover:bg-black/15"
             >
               Save review
             </button>
             {review && (
               <button
                 onClick={() => setEditing(false)}
-                className="py-3 px-4 text-sm opacity-50"
+                className="py-3 px-4 text-[14px] opacity-45"
               >
                 Cancel
               </button>

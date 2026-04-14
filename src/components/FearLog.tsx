@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase";
 import { getDateFields, formatDateHuman } from "@/lib/dates";
 import type { FearEntry } from "@/lib/types";
 import AnimatedNumber from "./AnimatedNumber";
+import { CardLabel } from "./BentoCard";
 
 export function FearLogCard({
   logged,
@@ -15,15 +16,15 @@ export function FearLogCard({
 }) {
   return (
     <div>
-      <div className="label-pill bg-white/15 mb-3">Fear Log</div>
-      <div className="flex items-baseline gap-3">
+      <CardLabel variant="fear">Fear Log</CardLabel>
+      <div className="flex items-end gap-4">
         <div>
           <AnimatedNumber value={logged} className="stat-number" />
-          <p className="text-xs opacity-60 mt-1">logged</p>
+          <p className="text-[11px] opacity-60 mt-1">logged</p>
         </div>
         <div>
           <AnimatedNumber value={survived} className="stat-number" />
-          <p className="text-xs opacity-60 mt-1">survived</p>
+          <p className="text-[11px] opacity-60 mt-1">survived</p>
         </div>
       </div>
     </div>
@@ -92,7 +93,6 @@ export function FearLogDetail({ userId }: { userId: string }) {
       .eq("id", id);
   }
 
-  // Fear detail uses white text on coral - inputs need special treatment
   return (
     <div>
       <div className="mb-6">
@@ -104,13 +104,13 @@ export function FearLogDetail({ userId }: { userId: string }) {
             if (e.key === "Enter" && input.trim()) submit();
           }}
           placeholder="What are you afraid of?"
-          className="w-full px-4 py-3 text-sm bg-white/10 border-white/15 text-white placeholder:text-white/35"
+          className="w-full px-4 py-3 text-[15px] bg-white/10 border-white/10 text-white placeholder:text-white/30 rounded-[14px]"
           autoFocus
         />
         <button
           onClick={submit}
           disabled={!input.trim()}
-          className="w-full mt-3 py-3 text-sm font-medium rounded-xl bg-white/15 text-white disabled:opacity-30 transition-colors hover:bg-white/20"
+          className="w-full mt-3 py-3 text-[15px] font-medium rounded-[14px] bg-white/15 text-white disabled:opacity-30 transition-colors hover:bg-white/20"
         >
           Log fear
         </button>
@@ -118,18 +118,18 @@ export function FearLogDetail({ userId }: { userId: string }) {
 
       <div className="space-y-3">
         {fears.map((fear) => (
-          <div key={fear.id} className="p-3 rounded-xl bg-white/10">
-            <p className="text-sm">{fear.text}</p>
-            <p className="text-xs opacity-60 mt-1">
+          <div key={fear.id} className="p-4 rounded-[14px] bg-white/10">
+            <p className="text-[15px]">{fear.text}</p>
+            <p className="text-[11px] opacity-55 mt-1">
               {formatDateHuman(fear.entry_date)}
             </p>
             {fear.survived ? (
               <div className="mt-2">
-                <span className="label-pill bg-white/20 text-xs">
+                <span className="label-pill bg-white/20 text-[10px]">
                   Survived
                 </span>
                 {fear.survived_note && (
-                  <p className="text-xs opacity-70 mt-1">
+                  <p className="text-[12px] opacity-65 mt-1">
                     {fear.survived_note}
                   </p>
                 )}
@@ -144,7 +144,7 @@ export function FearLogDetail({ userId }: { userId: string }) {
                     if (e.key === "Enter") markSurvived(fear.id);
                   }}
                   placeholder="What actually happened?"
-                  className="w-full px-3 py-2 text-xs bg-white/10 border-white/15 text-white placeholder:text-white/35"
+                  className="w-full px-3 py-2 text-[13px] bg-white/10 border-white/10 text-white placeholder:text-white/30 rounded-[10px]"
                   autoFocus
                 />
                 <div className="flex gap-2 mt-2">
@@ -168,7 +168,7 @@ export function FearLogDetail({ userId }: { userId: string }) {
             ) : (
               <button
                 onClick={() => setSurvivingId(fear.id)}
-                className="mt-2 text-xs opacity-70 hover:opacity-100 transition-opacity"
+                className="mt-2 text-[12px] opacity-65 hover:opacity-90 transition-opacity"
               >
                 I survived this
               </button>

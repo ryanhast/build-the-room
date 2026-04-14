@@ -10,6 +10,7 @@ import {
 } from "@/lib/dates";
 import type { DailyProof as DailyProofType } from "@/lib/types";
 import AnimatedNumber from "./AnimatedNumber";
+import { CardLabel } from "./BentoCard";
 
 export function DailyProofCard({
   streak,
@@ -20,13 +21,13 @@ export function DailyProofCard({
 }) {
   return (
     <div>
-      <div className="label-pill bg-black/8 mb-3">Daily Proof</div>
-      <AnimatedNumber value={streak} className="stat-number-lg" />
-      <p className="text-sm opacity-60 mt-2">
+      <CardLabel variant="daily">Daily Proof</CardLabel>
+      <AnimatedNumber value={streak} className="stat-hero" />
+      <p className="card-subtitle">
         {streak === 0 ? "Start your streak" : "day streak"}
       </p>
       {todayCount > 0 && (
-        <p className="text-xs opacity-40 mt-1">
+        <p className="text-[11px] opacity-35 mt-1">
           {todayCount} logged today
         </p>
       )}
@@ -93,8 +94,8 @@ export function DailyProofDetail({ userId }: { userId: string }) {
   return (
     <div>
       <div className="text-center mb-8">
-        <AnimatedNumber value={streak} className="stat-number-lg" />
-        <p className="text-sm opacity-60 mt-2">
+        <AnimatedNumber value={streak} className="stat-hero" />
+        <p className="text-[15px] opacity-50 mt-3">
           {streak === 0 ? "Start your streak" : "day streak"}
         </p>
       </div>
@@ -109,13 +110,13 @@ export function DailyProofDetail({ userId }: { userId: string }) {
             if (e.key === "Enter" && input.trim()) submit();
           }}
           placeholder="What did you do today?"
-          className="w-full px-4 py-3 text-sm"
+          className="w-full px-4 py-3 text-[15px]"
           autoFocus
         />
         <button
           onClick={submit}
           disabled={!input.trim()}
-          className="w-full mt-3 py-3 text-sm font-medium rounded-xl bg-black/10 disabled:opacity-30 transition-colors hover:bg-black/15"
+          className="w-full mt-3 py-3 text-[15px] font-medium rounded-[14px] bg-black/10 disabled:opacity-30 transition-colors hover:bg-black/15"
         >
           Log proof
         </button>
@@ -123,9 +124,9 @@ export function DailyProofDetail({ userId }: { userId: string }) {
 
       <div className="space-y-3">
         {proofs.map((proof) => (
-          <div key={proof.id} className="p-3 rounded-xl bg-black/5">
-            <p className="text-sm">{proof.text}</p>
-            <p className="text-xs opacity-40 mt-1">
+          <div key={proof.id} className="p-4 rounded-[14px] bg-black/5">
+            <p className="text-[15px]">{proof.text}</p>
+            <p className="text-[11px] opacity-35 mt-1.5">
               {formatTime(proof.created_at)}
             </p>
           </div>
@@ -135,7 +136,6 @@ export function DailyProofDetail({ userId }: { userId: string }) {
   );
 }
 
-// Backwards compat default export
 export default function DailyProof({ userId }: { userId: string }) {
   return <DailyProofDetail userId={userId} />;
 }

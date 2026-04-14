@@ -2,14 +2,14 @@
 
 import { useState, useEffect } from "react";
 import { createClient } from "@/lib/supabase";
-import type { NorthStar } from "@/lib/types";
-import type { GoalContext } from "@/lib/types";
+import type { NorthStar, GoalContext } from "@/lib/types";
+import { CardLabel } from "./BentoCard";
 
 export function CompassCard({ context }: { context: GoalContext }) {
   return (
     <div>
-      <div className="label-pill bg-black/8 mb-3">North Star</div>
-      <p className="text-base font-medium leading-snug line-clamp-3">
+      <CardLabel variant="compass">North Star</CardLabel>
+      <p className="text-[16px] font-medium leading-snug line-clamp-3">
         {context.north_star_text}
       </p>
     </div>
@@ -79,10 +79,10 @@ export function CompassDetail({ userId }: { userId: string }) {
     <div>
       {!editing && active ? (
         <div className="mb-6">
-          <p className="text-lg font-medium leading-relaxed">{active.text}</p>
+          <p className="text-[17px] font-medium leading-relaxed">{active.text}</p>
           <button
             onClick={() => setEditing(true)}
-            className="mt-4 text-xs opacity-50 hover:opacity-80 transition-opacity"
+            className="mt-4 text-[12px] opacity-40 hover:opacity-70 transition-opacity"
           >
             Edit
           </button>
@@ -93,13 +93,13 @@ export function CompassDetail({ userId }: { userId: string }) {
             value={input}
             onChange={(e) => setInput(e.target.value)}
             placeholder="What are you building toward?"
-            className="w-full px-4 py-3 text-sm min-h-[120px] resize-none"
+            className="w-full px-4 py-3 text-[15px] min-h-[120px] resize-none"
           />
           <div className="flex gap-2 mt-3">
             <button
               onClick={save}
               disabled={!input.trim()}
-              className="py-2 px-4 text-sm font-medium rounded-xl bg-black/10 disabled:opacity-30"
+              className="py-2.5 px-5 text-[14px] font-medium rounded-[10px] bg-black/10 disabled:opacity-30"
             >
               Save
             </button>
@@ -109,7 +109,7 @@ export function CompassDetail({ userId }: { userId: string }) {
                   setEditing(false);
                   setInput(active.text);
                 }}
-                className="py-2 px-4 text-sm opacity-50"
+                className="py-2.5 px-4 text-[14px] opacity-45"
               >
                 Cancel
               </button>
@@ -122,15 +122,15 @@ export function CompassDetail({ userId }: { userId: string }) {
         <div>
           <button
             onClick={() => setShowHistory(!showHistory)}
-            className="text-xs opacity-50 hover:opacity-80 transition-opacity"
+            className="text-[12px] opacity-40 hover:opacity-70 transition-opacity"
           >
             {showHistory ? "Hide history" : "Show history"}
           </button>
           {showHistory && (
             <div className="mt-3 space-y-2">
               {archived.map((star) => (
-                <div key={star.id} className="p-3 rounded-xl bg-black/5">
-                  <p className="text-sm opacity-60">{star.text}</p>
+                <div key={star.id} className="p-4 rounded-[14px] bg-black/5">
+                  <p className="text-[14px] opacity-55">{star.text}</p>
                 </div>
               ))}
             </div>

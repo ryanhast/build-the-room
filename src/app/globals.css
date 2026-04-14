@@ -12,9 +12,9 @@
   --color-fear: #E85D3A;
   --color-review: #E8E4DC;
   --color-metrics: #FFFFFF;
-  --color-job: #A8D8EA;
-  --color-network: #FFD6A5;
-  --color-followup: #FDCFE8;
+  --color-job: #B8D4E8;
+  --color-network: #E8DCCC;
+  --color-followup: #E8C5D8;
 
   --color-card-text: #1a1a1a;
   --color-card-text-light: #FFFFFF;
@@ -36,9 +36,10 @@ body {
   color: #000000;
 }
 
+/* Card system */
 .bento-card {
-  border-radius: 20px;
-  padding: 24px;
+  border-radius: 22px;
+  padding: 26px;
   border: none;
   box-shadow: none;
 }
@@ -49,8 +50,17 @@ body {
   font-size: 11px;
   font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.08em;
   padding: 4px 12px;
+}
+
+/* Number hierarchy */
+.stat-hero {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 64px;
+  line-height: 1;
+  letter-spacing: -0.02em;
 }
 
 .stat-number {
@@ -58,6 +68,15 @@ body {
   font-weight: 800;
   font-size: 48px;
   line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.stat-number-sm {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 36px;
+  line-height: 1;
+  letter-spacing: -0.01em;
 }
 
 .stat-number-lg {
@@ -65,21 +84,41 @@ body {
   font-weight: 800;
   font-size: 72px;
   line-height: 1;
+  letter-spacing: -0.02em;
 }
 
-.stat-number-sm {
+.stat-secondary {
   font-family: var(--font-display);
-  font-weight: 700;
-  font-size: 32px;
+  font-weight: 500;
+  font-size: 24px;
   line-height: 1;
+  opacity: 0.4;
 }
 
+/* Card label: tiny uppercase tracking at top of card */
+.card-label {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 12px;
+}
+
+/* Card subtitle: muted context below numbers */
+.card-subtitle {
+  font-size: 13px;
+  font-weight: 500;
+  opacity: 0.5;
+  margin-top: 6px;
+}
+
+/* Forms inside colored cards */
 input,
 textarea,
 select {
-  background-color: rgba(0, 0, 0, 0.08);
-  border: 1px solid rgba(0, 0, 0, 0.15);
-  border-radius: 12px;
+  background-color: rgba(0, 0, 0, 0.06);
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  border-radius: 14px;
   color: #1a1a1a;
   font-family: var(--font-sans);
   outline: none;
@@ -89,12 +128,12 @@ select {
 input:focus,
 textarea:focus,
 select:focus {
-  border-color: rgba(0, 0, 0, 0.4);
+  border-color: rgba(0, 0, 0, 0.3);
 }
 
 input::placeholder,
 textarea::placeholder {
-  color: rgba(0, 0, 0, 0.35);
+  color: rgba(0, 0, 0, 0.3);
 }
 
 /* Dark-bg form variants (for overlays on black) */

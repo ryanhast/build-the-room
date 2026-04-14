@@ -8,16 +8,12 @@ import {
   computeStreak,
   formatDateISO,
   getWeekStart,
+  isSunday,
 } from "@/lib/dates";
 import type {
   GoalContext,
-  DailyProof,
-  WeeklyBuild,
-  FearEntry,
   WeeklyReview,
   JobPosting,
-  NetworkingEvent,
-  FollowUp,
 } from "@/lib/types";
 
 import BentoCard from "./BentoCard";
@@ -152,10 +148,12 @@ export default function Dashboard({ userId, context }: DashboardProps) {
 
   function handleClose() {
     setExpandedCard(null);
-    fetchData(); // re-fetch on close to pick up changes
+    fetchData();
   }
 
   const isCareer = context.slug === "career";
+  const sunday = isSunday(now);
+  const reviewMuted = !sunday && !metrics.review;
 
   const detailConfigs: Record<
     string,
@@ -176,74 +174,77 @@ export default function Dashboard({ userId, context }: DashboardProps) {
 
   return (
     <>
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-3 px-4 pb-8">
-        {/* Row 1: Streak + Bet */}
-        <BentoCard
-          variant="daily"
-          index={0}
-          onClick={() => setExpandedCard("daily")}
-        >
-          <DailyProofCard
-            streak={metrics.streak}
-            todayCount={metrics.todayProofCount}
-          />
-        </BentoCard>
-
-        <BentoCard
-          variant="bet"
-          span={2}
-          index={1}
-          onClick={() => setExpandedCard("bet")}
-        >
-          <BetCard context={context} />
-        </BentoCard>
-
-        {/* Row 2: Builds + Compass/Job Pipeline */}
-        <BentoCard
-          variant="weekly"
-          index={2}
-          onClick={() => setExpandedCard("weekly")}
-        >
-          <WeeklyBuildsCard
-            completed={metrics.buildsCompleted}
-            total={metrics.buildsTotal}
-          />
-        </BentoCard>
-
-        {isCareer ? (
+      {/* Main bento grid */}
+      <div className="px-4 pb-8">
+        {/* Row 1: Daily Proof + 90-Day Bet (bet is taller) */}
+        <div className="grid grid-cols-2 gap-3 mb-3">
           <BentoCard
-            variant="job"
-            span={2}
-            index={3}
-            onClick={() => setExpandedCard("job")}
+            variant="daily"
+            index={0}
+            onClick={() => setExpandedCard("daily")}
           >
-            <JobTrackerCard jobs={metrics.jobs} />
+            <DailyProofCard
+              streak={metrics.streak}
+              todayCount={metrics.todayProofCount}
+            />
           </BentoCard>
-        ) : (
+
           <BentoCard
-            variant="compass"
-            span={2}
-            index={3}
-            onClick={() => setExpandedCard("compass")}
+            variant="bet"
+            index={1}
+            onClick={() => setExpandedCard("bet")}
+            className="min-h-[200px]"
           >
-            <CompassCard context={context} />
+            <BetCard context={context} />
           </BentoCard>
-        )}
+        </div>
 
-        {/* Row 3: Fear + Networking/Review */}
-        <BentoCard
-          variant="fear"
-          index={4}
-          onClick={() => setExpandedCard("fear")}
-        >
-          <FearLogCard
-            logged={metrics.fearsLogged}
-            survived={metrics.fearsSurvived}
-          />
-        </BentoCard>
+        {/* Row 2: Builds + Jobs/Compass */}
+        <div className="grid grid-cols-2 gap-3 mb-3">
+          <BentoCard
+            variant="weekly"
+            index={2}
+            onClick={() => setExpandedCard("weekly")}
+          >
+            <WeeklyBuildsCard
+              completed={metrics.buildsCompleted}
+              total={metrics.buildsTotal}
+            />
+          </BentoCard>
 
+          {isCareer ? (
+            <BentoCard
+              variant="job"
+              index={3}
+              onClick={() => setExpandedCard("job")}
+            >
+              <JobTrackerCard jobs={metrics.jobs} />
+            </BentoCard>
+          ) : (
+            <BentoCard
+              variant="compass"
+              index={3}
+              onClick={() => setExpandedCard("compass")}
+            >
+              <CompassCard context={context} />
+            </BentoCard>
+          )}
+        </div>
+
+        {/* Row 3: Three compact cards (Fear, Networking, Follow Ups) or (Fear, Compass, empty) */}
         {isCareer ? (
-          <>
+          <div className="grid grid-cols-3 gap-3 mb-3">
+            <BentoCard
+              variant="fear"
+              index={4}
+              onClick={() => setExpandedCard("fear")}
+            >
+              <FearLogCard
+                logged={metrics.fearsLogged}
+                survived={metrics.fearsSurvived}
+              />
+            </BentoCard>
+
             <BentoCard
               variant="network"
               index={5}
@@ -259,29 +260,39 @@ export default function Dashboard({ userId, context }: DashboardProps) {
             >
               <FollowUpsCard pendingCount={metrics.pendingFollowUps} />
             </BentoCard>
-          </>
+          </div>
         ) : (
-          <BentoCard
-            variant="review"
-            span={2}
-            index={5}
-            onClick={() => setExpandedCard("review")}
-          >
-            <ReviewCard review={metrics.review} />
-          </BentoCard>
+          <div className="grid grid-cols-2 gap-3 mb-3">
+            <BentoCard
+              variant="fear"
+              index={4}
+              onClick={() => setExpandedCard("fear")}
+            >
+              <FearLogCard
+                logged={metrics.fearsLogged}
+                survived={metrics.fearsSurvived}
+              />
+            </BentoCard>
+
+            <BentoCard
+              variant="compass"
+              index={5}
+              onClick={() => setExpandedCard("compass")}
+            >
+              <CompassCard context={context} />
+            </BentoCard>
+          </div>
         )}
 
-        {/* Row 4 (Career only): Review */}
-        {isCareer && (
-          <BentoCard
-            variant="review"
-            span={3}
-            index={7}
-            onClick={() => setExpandedCard("review")}
-          >
-            <ReviewCard review={metrics.review} />
-          </BentoCard>
-        )}
+        {/* Row 4: Review - full width */}
+        <BentoCard
+          variant="review"
+          index={isCareer ? 7 : 6}
+          onClick={() => setExpandedCard("review")}
+          muted={reviewMuted}
+        >
+          <ReviewCard review={metrics.review} />
+        </BentoCard>
       </div>
 
       {/* Expanded card detail overlay */}

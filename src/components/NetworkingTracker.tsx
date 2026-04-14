@@ -2,14 +2,10 @@
 
 import { useState, useEffect } from "react";
 import { createClient } from "@/lib/supabase";
-import {
-  getISOWeekNumber,
-  getISOWeekYear,
-  formatDateISO,
-  formatDateHuman,
-} from "@/lib/dates";
+import { formatDateISO, formatDateHuman } from "@/lib/dates";
 import type { NetworkingEvent, NetworkingType } from "@/lib/types";
 import AnimatedNumber from "./AnimatedNumber";
+import { CardLabel } from "./BentoCard";
 
 const TYPE_LABELS: Record<NetworkingType, string> = {
   call: "Call",
@@ -20,12 +16,12 @@ const TYPE_LABELS: Record<NetworkingType, string> = {
 export function NetworkingCard({ count }: { count: number }) {
   return (
     <div>
-      <div className="label-pill bg-black/8 mb-3">Networking</div>
-      <div className="flex items-baseline gap-1">
+      <CardLabel variant="network">Networking</CardLabel>
+      <div className="flex items-baseline">
         <AnimatedNumber value={count} className="stat-number" />
-        <span className="text-lg opacity-50">/3</span>
+        <span className="stat-secondary ml-0.5">/3</span>
       </div>
-      <p className="text-xs opacity-50 mt-1">this week</p>
+      <p className="card-subtitle">conversations this week</p>
     </div>
   );
 }
@@ -89,7 +85,7 @@ export function NetworkingDetail({ userId }: { userId: string }) {
             if (e.key === "Enter") submit();
           }}
           placeholder="Who did you connect with?"
-          className="w-full px-4 py-3 text-sm mb-2"
+          className="w-full px-4 py-3 text-[15px] mb-2"
           autoFocus
         />
         <div className="flex gap-2 mb-2">
@@ -107,12 +103,12 @@ export function NetworkingDetail({ userId }: { userId: string }) {
           value={form.notes}
           onChange={(e) => setForm((f) => ({ ...f, notes: e.target.value }))}
           placeholder="Notes (optional)"
-          className="w-full px-4 py-3 text-sm min-h-[60px] resize-none mb-3"
+          className="w-full px-4 py-3 text-[15px] min-h-[60px] resize-none mb-3"
         />
         <button
           onClick={submit}
           disabled={!form.person_name.trim()}
-          className="w-full py-3 text-sm font-medium rounded-xl bg-black/10 disabled:opacity-30 transition-colors hover:bg-black/15"
+          className="w-full py-3 text-[15px] font-medium rounded-[14px] bg-black/10 disabled:opacity-30 transition-colors hover:bg-black/15"
         >
           Log connection
         </button>
@@ -120,18 +116,18 @@ export function NetworkingDetail({ userId }: { userId: string }) {
 
       <div className="space-y-3">
         {events.map((event) => (
-          <div key={event.id} className="p-3 rounded-xl bg-black/5">
+          <div key={event.id} className="p-4 rounded-[14px] bg-black/5">
             <div className="flex items-center gap-2">
-              <span className="text-sm font-medium">{event.person_name}</span>
+              <span className="text-[15px] font-medium">{event.person_name}</span>
               <span className="label-pill bg-black/8">
                 {TYPE_LABELS[event.type as NetworkingType]}
               </span>
             </div>
-            <p className="text-xs opacity-50 mt-1">
+            <p className="text-[11px] opacity-45 mt-1">
               {formatDateHuman(event.date)}
             </p>
             {event.notes && (
-              <p className="text-xs opacity-60 mt-1">{event.notes}</p>
+              <p className="text-[13px] opacity-55 mt-1">{event.notes}</p>
             )}
           </div>
         ))}

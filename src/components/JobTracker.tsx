@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { createClient } from "@/lib/supabase";
 import type { JobPosting, JobStatus, JobContact } from "@/lib/types";
 import AnimatedNumber from "./AnimatedNumber";
+import { CardLabel } from "./BentoCard";
 
 const STATUS_LABELS: Record<JobStatus, string> = {
   not_started: "Not Started",
@@ -28,17 +29,26 @@ export function JobTrackerCard({ jobs }: { jobs: JobPosting[] }) {
     (s) => jobs.filter((j) => j.status === s).length
   );
   const total = jobs.length;
+  const TARGET = 15;
 
   return (
     <div>
-      <div className="label-pill bg-black/8 mb-3">Jobs</div>
-      <div className="stat-number mb-2">
+      <CardLabel variant="job">Jobs</CardLabel>
+      <div className="flex items-baseline gap-1 mb-2">
         <AnimatedNumber value={total} className="stat-number" />
+        <span className="text-[14px] opacity-40">of {TARGET} applications</span>
       </div>
-      <div className="flex gap-2 flex-wrap mt-3">
+      {/* Progress bar */}
+      <div className="w-full h-1.5 bg-black/8 rounded-full mb-3">
+        <div
+          className="h-full bg-[#1a1a1a] rounded-full transition-all duration-500"
+          style={{ width: `${Math.min(100, (total / TARGET) * 100)}%` }}
+        />
+      </div>
+      <div className="flex gap-2 flex-wrap">
         {STATUS_ORDER.map((s, i) =>
           counts[i] > 0 ? (
-            <span key={s} className="label-pill bg-black/8">
+            <span key={s} className="label-pill bg-black/7">
               {counts[i]} {STATUS_LABELS[s]}
             </span>
           ) : null

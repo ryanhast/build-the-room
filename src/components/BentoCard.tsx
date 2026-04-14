@@ -14,17 +14,70 @@ export type CardVariant =
   | "network"
   | "followup";
 
-const CARD_COLORS: Record<CardVariant, { bg: string; text: string; pillBg: string }> = {
-  compass: { bg: "#D4C5E2", text: "#1a1a1a", pillBg: "rgba(0,0,0,0.08)" },
-  bet: { bg: "#FFE500", text: "#1a1a1a", pillBg: "rgba(0,0,0,0.08)" },
-  weekly: { bg: "#C8C84B", text: "#1a1a1a", pillBg: "rgba(0,0,0,0.08)" },
-  daily: { bg: "#C5E8D5", text: "#1a1a1a", pillBg: "rgba(0,0,0,0.08)" },
-  fear: { bg: "#E85D3A", text: "#FFFFFF", pillBg: "rgba(255,255,255,0.15)" },
-  review: { bg: "#E8E4DC", text: "#1a1a1a", pillBg: "rgba(0,0,0,0.08)" },
-  metrics: { bg: "#FFFFFF", text: "#1a1a1a", pillBg: "rgba(0,0,0,0.06)" },
-  job: { bg: "#A8D8EA", text: "#1a1a1a", pillBg: "rgba(0,0,0,0.08)" },
-  network: { bg: "#FFD6A5", text: "#1a1a1a", pillBg: "rgba(0,0,0,0.08)" },
-  followup: { bg: "#FDCFE8", text: "#1a1a1a", pillBg: "rgba(0,0,0,0.08)" },
+const CARD_COLORS: Record<
+  CardVariant,
+  { bg: string; text: string; pillBg: string; labelColor: string }
+> = {
+  compass: {
+    bg: "#D4C5E2",
+    text: "#1a1a1a",
+    pillBg: "rgba(0,0,0,0.07)",
+    labelColor: "#7B6B8A",
+  },
+  bet: {
+    bg: "#FFE500",
+    text: "#1a1a1a",
+    pillBg: "rgba(0,0,0,0.07)",
+    labelColor: "#8C7D00",
+  },
+  weekly: {
+    bg: "#C8C84B",
+    text: "#1a1a1a",
+    pillBg: "rgba(0,0,0,0.07)",
+    labelColor: "#5C5C1A",
+  },
+  daily: {
+    bg: "#C5E8D5",
+    text: "#1a1a1a",
+    pillBg: "rgba(0,0,0,0.07)",
+    labelColor: "#3D6B4F",
+  },
+  fear: {
+    bg: "#E85D3A",
+    text: "#FFFFFF",
+    pillBg: "rgba(255,255,255,0.15)",
+    labelColor: "rgba(255,255,255,0.65)",
+  },
+  review: {
+    bg: "#E8E4DC",
+    text: "#1a1a1a",
+    pillBg: "rgba(0,0,0,0.06)",
+    labelColor: "#7A7568",
+  },
+  metrics: {
+    bg: "#FFFFFF",
+    text: "#1a1a1a",
+    pillBg: "rgba(0,0,0,0.05)",
+    labelColor: "#888888",
+  },
+  job: {
+    bg: "#B8D4E8",
+    text: "#1a1a1a",
+    pillBg: "rgba(0,0,0,0.07)",
+    labelColor: "#4A6B80",
+  },
+  network: {
+    bg: "#E8DCCC",
+    text: "#1a1a1a",
+    pillBg: "rgba(0,0,0,0.07)",
+    labelColor: "#7A6B55",
+  },
+  followup: {
+    bg: "#E8C5D8",
+    text: "#1a1a1a",
+    pillBg: "rgba(0,0,0,0.07)",
+    labelColor: "#7A4D68",
+  },
 };
 
 export function getCardColors(variant: CardVariant) {
@@ -39,6 +92,7 @@ interface BentoCardProps {
   children: React.ReactNode;
   className?: string;
   index?: number;
+  muted?: boolean;
 }
 
 export default function BentoCard({
@@ -49,6 +103,7 @@ export default function BentoCard({
   children,
   className = "",
   index = 0,
+  muted = false,
 }: BentoCardProps) {
   const colors = CARD_COLORS[variant];
 
@@ -63,11 +118,11 @@ export default function BentoCard({
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 16 }}
+      initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.35, delay: index * 0.05, ease: "easeOut" }}
+      transition={{ duration: 0.3, delay: index * 0.05, ease: "easeOut" }}
       onClick={onClick}
-      className={`bento-card ${spanClass} ${rowSpanClass} ${onClick ? "cursor-pointer active:scale-[0.98]" : ""} transition-transform duration-150 ${className}`}
+      className={`bento-card ${spanClass} ${rowSpanClass} ${onClick ? "cursor-pointer active:scale-[0.97]" : ""} transition-transform duration-150 ${muted ? "opacity-45" : ""} ${className}`}
       style={{
         backgroundColor: colors.bg,
         color: colors.text,
@@ -75,6 +130,21 @@ export default function BentoCard({
     >
       {children}
     </motion.div>
+  );
+}
+
+export function CardLabel({
+  children,
+  variant,
+}: {
+  children: React.ReactNode;
+  variant: CardVariant;
+}) {
+  const colors = CARD_COLORS[variant];
+  return (
+    <div className="card-label" style={{ color: colors.labelColor }}>
+      {children}
+    </div>
   );
 }
 
