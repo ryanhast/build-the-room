@@ -54,12 +54,16 @@ export function FearLogDetail({ userId }: { userId: string }) {
     const text = input.trim();
     if (!text) return;
     const now = new Date();
-    const fields = getDateFields(now);
+    const { entry_date, week_year, month, quarter, year } = getDateFields(now);
     const optimistic: FearEntry = {
       id: crypto.randomUUID(),
       user_id: userId,
       text,
-      ...fields,
+      entry_date,
+      week_year,
+      month,
+      quarter,
+      year,
       survived: false,
       survived_at: null,
       survived_note: null,
@@ -70,7 +74,7 @@ export function FearLogDetail({ userId }: { userId: string }) {
 
     const { error } = await supabase
       .from("fear_log")
-      .insert({ user_id: userId, text, ...fields });
+      .insert({ user_id: userId, text, entry_date, week_year, month, quarter, year });
     if (error) setFears((prev) => prev.filter((f) => f.id !== optimistic.id));
   }
 

@@ -68,13 +68,18 @@ export function DailyProofDetail({ userId }: { userId: string }) {
   async function submit() {
     const text = input.trim();
     if (!text) return;
+
     const now = new Date();
-    const fields = getDateFields(now);
+    const { entry_date, week_year, month, quarter, year } = getDateFields(now);
     const optimistic: DailyProofType = {
       id: crypto.randomUUID(),
       user_id: userId,
       text,
-      ...fields,
+      entry_date,
+      week_year,
+      month,
+      quarter,
+      year,
       created_at: now.toISOString(),
     };
     setProofs((prev) => [optimistic, ...prev]);
@@ -83,8 +88,9 @@ export function DailyProofDetail({ userId }: { userId: string }) {
 
     const { error } = await supabase
       .from("daily_proofs")
-      .insert({ user_id: userId, text, ...fields });
+      .insert({ user_id: userId, text, entry_date, week_year, month, quarter, year });
     if (error) {
+      console.error("Failed to insert daily proof:", error);
       setProofs((prev) => prev.filter((p) => p.id !== optimistic.id));
       if (proofs.length === 0) setStreak((s) => s - 1);
     }
