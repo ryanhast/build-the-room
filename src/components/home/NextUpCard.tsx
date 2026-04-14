@@ -1,31 +1,70 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import type { DailyBrief } from "@/app/api/daily-brief/route";
-import { formatDateHuman } from "@/lib/dates";
+import type {
+  UpcomingCalendarResponse,
+  CalendarEvent,
+} from "@/app/api/calendar/upcoming/route";
 
-function daysUntil(dateStr: string): number {
-  const target = new Date(dateStr + "T00:00:00");
+function sameYMD(a: Date, b: Date): boolean {
+  return (
+    a.getFullYear() === b.getFullYear() &&
+    a.getMonth() === b.getMonth() &&
+    a.getDate() === b.getDate()
+  );
+}
+
+function formatBigDate(iso: string, allDay: boolean): string {
+  const d = new Date(iso);
   const now = new Date();
-  now.setHours(0, 0, 0, 0);
-  return Math.ceil((target.getTime() - now.getTime()) / 86400000);
+  const tomorrow = new Date(now);
+  tomorrow.setDate(now.getDate() + 1);
+
+  if (sameYMD(d, now)) {
+    return allDay
+      ? "Today"
+      : d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+  }
+  if (sameYMD(d, tomorrow)) return "Tomorrow";
+  return d.toLocaleDateString(undefined, {
+    weekday: "short",
+    month: "short",
+    day: "numeric",
+  });
+}
+
+function formatSubtitle(ev: CalendarEvent, labelByEmail: Map<string, string>): string {
+  const d = new Date(ev.start);
+  const now = new Date();
+  const isToday = sameYMD(d, now);
+  const account = labelByEmail.get(ev.calendarEmail) || ev.calendarEmail;
+
+  if (ev.allDay) return `All day · ${account}`;
+  if (isToday) {
+    return account;
+  }
+  const time = d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+  return `${time} · ${account}`;
 }
 
 export default function NextUpCard() {
-  const [brief, setBrief] = useState<DailyBrief | null>(null);
+  const [data, setData] = useState<UpcomingCalendarResponse | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetch("/api/daily-brief")
+    fetch("/api/calendar/upcoming", { cache: "no-store" })
       .then((r) => r.json())
-      .then((data) => {
-        setBrief(data);
+      .then((d: UpcomingCalendarResponse) => {
+        setData(d);
         setLoading(false);
       })
       .catch(() => setLoading(false));
   }, []);
 
-  const nextUp = brief?.counts.nextUp;
+  // The events array returned by /api/calendar/upcoming is already sorted
+  // by start time across all accounts — the first entry is "next up".
+  const ev = data?.events?.[0];
+  const labelByEmail = new Map((data?.accounts || []).map((a) => [a.email, a.label]));
 
   return (
     <div className="rounded-[20px] p-5 bg-[#1a1a1a]">
@@ -34,29 +73,28 @@ export default function NextUpCard() {
       </p>
       {loading ? (
         <p className="text-[14px] opacity-45 text-text">Loading...</p>
-      ) : nextUp && nextUp.time ? (
-        <>
+      ) : ev ? (
+        <a
+          href={ev.htmlLink || "#"}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="block group"
+        >
           <p
-            className="text-[24px] font-bold leading-none"
+            className="text-[24px] font-bold leading-none group-hover:opacity-80 transition-opacity"
             style={{ fontFamily: "var(--font-display)", color: "#4285F4" }}
           >
-            {formatDateHuman(nextUp.time)}
+            {formatBigDate(ev.start, ev.allDay)}
           </p>
-          <p className="text-[14px] font-medium text-text mt-2">{nextUp.title}</p>
-          <p className="text-[12px] opacity-45 text-text mt-0.5">
-            {nextUp.subtitle} ·{" "}
-            {(() => {
-              const d = daysUntil(nextUp.time);
-              if (d === 0) return "today";
-              if (d === 1) return "tomorrow";
-              return `in ${d} days`;
-            })()}
+          <p className="text-[14px] font-medium text-text mt-2 truncate">{ev.title}</p>
+          <p className="text-[12px] opacity-45 text-text mt-0.5 truncate">
+            {formatSubtitle(ev, labelByEmail)}
           </p>
-        </>
+        </a>
       ) : (
         <>
           <p className="text-[16px] font-medium text-text">All clear</p>
-          <p className="text-[12px] opacity-45 text-text mt-0.5">Nothing scheduled</p>
+          <p className="text-[12px] opacity-45 text-text mt-0.5">Nothing on your calendar</p>
         </>
       )}
     </div>

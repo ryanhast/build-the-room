@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import Anthropic from "@anthropic-ai/sdk";
 import { createServerSupabaseClient } from "@/lib/supabase-server";
 import { formatDateISO } from "@/lib/dates";
 import { fetchEventsForUser, accountLabel } from "@/lib/google-calendar";
@@ -10,7 +11,41 @@ export interface BriefEvent {
   accountLabel: string;
 }
 
+export interface BriefGoalRef {
+  id: string;
+  shortName: string;
+  color: string;
+}
+
+export interface BriefTask {
+  id: string;
+  text: string;
+  goal: BriefGoalRef | null;
+}
+
+export interface BriefOverdueMoment {
+  id: string;
+  personName: string;
+  plannedDate: string;
+  goal: BriefGoalRef | null;
+}
+
+export interface BriefOverdueContact {
+  id: string;
+  name: string;
+  nextReachOut: string;
+  goal: BriefGoalRef | null;
+}
+
+export interface BriefGoalDeadline {
+  id: string;
+  title: string;
+  color: string;
+  daysLeft: number;
+}
+
 export interface DailyBrief {
+  synthesis: string | null;
   summary: string;
   pills: { label: string; tone: "yellow" | "coral" | "gold" | "red" | "green" | "blue" }[];
   counts: {
@@ -20,6 +55,10 @@ export interface DailyBrief {
     goalsNearDeadline: { title: string; daysLeft: number }[];
     nextUp: { title: string; subtitle: string; time: string | null } | null;
   };
+  tasks: BriefTask[];
+  overdueMomentsList: BriefOverdueMoment[];
+  overdueContactsList: BriefOverdueContact[];
+  goalsNearDeadlineList: BriefGoalDeadline[];
   todayEvents: BriefEvent[];
   generatedAt: string;
 }
@@ -40,33 +79,54 @@ export async function GET() {
 
   const today = formatDateISO(new Date());
 
+  // Fetch all active goals so we can resolve goal_id → {short_name, color}
+  // without repeated round-trips.
+  const { data: goalRows } = await supabase
+    .from("goals")
+    .select("id, title, short_name, color")
+    .eq("user_id", user.id)
+    .eq("active", true);
+
+  const goalById = new Map<string, BriefGoalRef>();
+  for (const g of (goalRows as { id: string; title: string; short_name: string | null; color: string }[]) || []) {
+    goalById.set(g.id, {
+      id: g.id,
+      shortName: g.short_name || g.title,
+      color: g.color,
+    });
+  }
+
   const [momentsRes, tasksRes, contactsRes, goalsRes, milestonesRes] = await Promise.all([
     // Overdue networking moments (planned in past, still incomplete)
     supabase
       .from("networking_moments")
-      .select("id, person_name, planned_date")
+      .select("id, person_name, planned_date, goal_id")
       .eq("user_id", user.id)
       .eq("completed", false)
       .not("planned_date", "is", null)
-      .lt("planned_date", today),
-    // Tasks due today or overdue (we don't track due_date on tasks; use pending count + name if few)
+      .lt("planned_date", today)
+      .order("planned_date", { ascending: true }),
+    // Open tasks — no due_date on schema; sort by sort_order then recent first.
     supabase
       .from("tasks")
-      .select("id, text")
+      .select("id, text, goal_id, sort_order, created_at")
       .eq("user_id", user.id)
       .eq("completed", false)
-      .limit(10),
+      .order("sort_order", { ascending: true })
+      .order("created_at", { ascending: false })
+      .limit(20),
     // Contacts overdue for reach-out
     supabase
       .from("contacts")
-      .select("id, name, next_reach_out")
+      .select("id, name, next_reach_out, goal_id")
       .eq("user_id", user.id)
       .not("next_reach_out", "is", null)
-      .lt("next_reach_out", today),
+      .lt("next_reach_out", today)
+      .order("next_reach_out", { ascending: true }),
     // Active goals with deadline in next 7 days
     supabase
       .from("goals")
-      .select("id, title, short_name, deadline")
+      .select("id, title, short_name, color, deadline")
       .eq("user_id", user.id)
       .eq("active", true)
       .not("deadline", "is", null),
@@ -82,15 +142,28 @@ export async function GET() {
       .limit(1),
   ]);
 
-  const overdueMoments = ((momentsRes.data as any[]) || []).length;
-  const pendingTasks = ((tasksRes.data as any[]) || []).length;
-  const overdueContacts = ((contactsRes.data as any[]) || []).length;
+  const momentsAll = (momentsRes.data as { id: string; person_name: string; planned_date: string; goal_id: string | null }[]) || [];
+  const tasksAll = (tasksRes.data as { id: string; text: string; goal_id: string | null }[]) || [];
+  const contactsAll = (contactsRes.data as { id: string; name: string; next_reach_out: string; goal_id: string | null }[]) || [];
 
-  const goalsAll: any[] = (goalsRes.data as any[]) || [];
-  const goalsNearDeadline = goalsAll
-    .map((g) => ({ title: g.short_name || g.title, daysLeft: daysUntil(g.deadline) }))
+  const overdueMoments = momentsAll.length;
+  const pendingTasks = tasksAll.length;
+  const overdueContacts = contactsAll.length;
+
+  const goalsAll: { id: string; title: string; short_name: string | null; color: string; deadline: string }[] =
+    (goalsRes.data as { id: string; title: string; short_name: string | null; color: string; deadline: string }[]) || [];
+
+  const goalsNearDeadlineList: BriefGoalDeadline[] = goalsAll
+    .map((g) => ({
+      id: g.id,
+      title: g.short_name || g.title,
+      color: g.color,
+      daysLeft: daysUntil(g.deadline),
+    }))
     .filter((g) => g.daysLeft >= 0 && g.daysLeft <= 7)
     .sort((a, b) => a.daysLeft - b.daysLeft);
+
+  const goalsNearDeadline = goalsNearDeadlineList.map((g) => ({ title: g.title, daysLeft: g.daysLeft }));
 
   // Next upcoming planned networking moment (closest future date)
   const { data: nextMomentData } = await supabase
@@ -103,8 +176,8 @@ export async function GET() {
     .order("planned_date", { ascending: true })
     .limit(1);
 
-  const nextMoment = (nextMomentData as any[])?.[0];
-  const nextMilestone = (milestonesRes.data as any[])?.[0];
+  const nextMoment = (nextMomentData as { person_name: string; planned_date: string; moment_type: string }[])?.[0];
+  const nextMilestone = (milestonesRes.data as { name: string; target_date: string }[])?.[0];
 
   // Calendar events for the rest of today (local midnight as end boundary).
   const now = new Date();
@@ -123,7 +196,7 @@ export async function GET() {
     .sort((a, b) => a.start.localeCompare(b.start))
     .slice(0, 6);
 
-  // Pick the single "next up" item by date
+  // Pick the single "next up" item by date (kept for backward compat)
   let nextUp: DailyBrief["counts"]["nextUp"] = null;
   const momentDate = nextMoment?.planned_date;
   const milestoneDate = nextMilestone?.target_date;
@@ -141,7 +214,7 @@ export async function GET() {
     };
   }
 
-  // Build summary text
+  // Build summary text (kept for backward compat — new card ignores it)
   const fragments: string[] = [];
   if (overdueMoments > 0) {
     fragments.push(
@@ -182,7 +255,90 @@ export async function GET() {
   for (const g of goalsNearDeadline.slice(0, 2))
     pills.push({ label: `${g.title}: ${g.daysLeft}d`, tone: "red" });
 
+  const tasks: BriefTask[] = tasksAll.slice(0, 5).map((t) => ({
+    id: t.id,
+    text: t.text,
+    goal: t.goal_id ? goalById.get(t.goal_id) || null : null,
+  }));
+
+  const overdueMomentsList: BriefOverdueMoment[] = momentsAll.slice(0, 5).map((m) => ({
+    id: m.id,
+    personName: m.person_name,
+    plannedDate: m.planned_date,
+    goal: m.goal_id ? goalById.get(m.goal_id) || null : null,
+  }));
+
+  const overdueContactsList: BriefOverdueContact[] = contactsAll.slice(0, 5).map((c) => ({
+    id: c.id,
+    name: c.name,
+    nextReachOut: c.next_reach_out,
+    goal: c.goal_id ? goalById.get(c.goal_id) || null : null,
+  }));
+
+  // Claude synthesis — a 1-2 sentence morning briefing that prioritizes what
+  // actually matters today. Kept separate from the deterministic summary/pills
+  // so we never block the structured data on the AI call failing.
+  let synthesis: string | null = null;
+  try {
+    if (process.env.ANTHROPIC_API_KEY) {
+      const anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
+      const nowLabel = new Date().toLocaleDateString("en-US", {
+        weekday: "long",
+        month: "long",
+        day: "numeric",
+      });
+      const dataForClaude = {
+        today: nowLabel,
+        openTasks: tasks.map((t) => ({ text: t.text, goal: t.goal?.shortName || null })),
+        overdueMoments: overdueMomentsList.map((m) => ({
+          person: m.personName,
+          daysLate: daysUntil(m.plannedDate) * -1,
+          goal: m.goal?.shortName || null,
+        })),
+        overdueContacts: overdueContactsList.map((c) => ({
+          name: c.name,
+          daysLate: daysUntil(c.nextReachOut) * -1,
+          goal: c.goal?.shortName || null,
+        })),
+        goalsNearDeadline: goalsNearDeadlineList.map((g) => ({
+          goal: g.title,
+          daysLeft: g.daysLeft,
+        })),
+        calendarToday: todayEvents.map((ev) => ({
+          title: ev.title,
+          when: ev.allDay ? "all day" : new Date(ev.start).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" }),
+          account: ev.accountLabel,
+        })),
+      };
+      const hasAnything =
+        dataForClaude.openTasks.length > 0 ||
+        dataForClaude.overdueMoments.length > 0 ||
+        dataForClaude.overdueContacts.length > 0 ||
+        dataForClaude.goalsNearDeadline.length > 0 ||
+        dataForClaude.calendarToday.length > 0;
+
+      if (hasAnything) {
+        const response = await anthropic.messages.create({
+          model: "claude-sonnet-4-6",
+          max_tokens: 300,
+          system: `You write a short morning briefing for someone tracking personal goals. Two to three sentences, max 60 words. Prioritize: what actually matters today, what's falling behind, where to put energy first. Be direct and specific. Name people and goals. No pep talk, no fluff, no hedging, no generic phrases like "stay focused" or "you got this". Do not use em dashes. Do not use emoji. Write like a trusted friend who's looked at their day and is telling them the truth.`,
+          messages: [
+            {
+              role: "user",
+              content: `Here is today's raw data. Write the brief.\n\n${JSON.stringify(dataForClaude, null, 2)}`,
+            },
+          ],
+        });
+        synthesis = response.content[0].type === "text" ? response.content[0].text.trim() : null;
+      }
+    }
+  } catch (err) {
+    // Swallow — structured data is still useful without synthesis.
+    console.error("daily-brief synthesis failed:", err);
+  }
+
   const brief: DailyBrief = {
+    synthesis,
     summary,
     pills,
     counts: {
@@ -192,6 +348,10 @@ export async function GET() {
       goalsNearDeadline,
       nextUp,
     },
+    tasks,
+    overdueMomentsList,
+    overdueContactsList,
+    goalsNearDeadlineList,
     todayEvents,
     generatedAt: new Date().toISOString(),
   };
