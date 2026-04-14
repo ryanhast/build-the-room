@@ -3,11 +3,23 @@
 import { useState, useEffect } from "react";
 import { createClient } from "@/lib/supabase";
 import { getDateFields, formatDateHuman } from "@/lib/dates";
-import type { FearEntry } from "@/lib/types";
+import type { FearEntry, Goal } from "@/lib/types";
 import AnimatedNumber from "./AnimatedNumber";
 import { CardLabel } from "./BentoCard";
+import { getSetting } from "@/lib/card-settings";
 
-export function FearLogCard({ logged, survived }: { logged: number; survived: number }) {
+export function FearLogCard({
+  logged,
+  survived,
+  weekCount,
+  goal,
+}: {
+  logged: number;
+  survived: number;
+  weekCount?: number;
+  goal?: Goal;
+}) {
+  const weeklyTarget = goal ? getSetting<number>(goal, "fear_log", "weekly_target", 0) : 0;
   return (
     <div>
       <CardLabel variant="fear">Fear Log</CardLabel>
@@ -21,6 +33,11 @@ export function FearLogCard({ logged, survived }: { logged: number; survived: nu
           <p className="text-[11px] opacity-60 mt-1">survived</p>
         </div>
       </div>
+      {weeklyTarget > 0 && weekCount !== undefined && (
+        <p className="text-[11px] opacity-60 mt-2">
+          {weekCount}/{weeklyTarget} this week
+        </p>
+      )}
     </div>
   );
 }

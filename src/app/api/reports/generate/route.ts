@@ -1,15 +1,18 @@
 import { NextResponse } from "next/server";
 import { createServerSupabaseClient } from "@/lib/supabase-server";
-import { computeMetrics } from "@/lib/metrics";
+import { computeMetrics, computeGoalMetrics } from "@/lib/metrics";
 import Anthropic from "@anthropic-ai/sdk";
 import {
   getISOWeekNumber,
   getISOWeekYear,
   getMonth,
   getQuarter,
+  getPeriodLabel as getPeriodLabelFromEnum,
+  type ReportPeriod,
 } from "@/lib/dates";
+import type { Goal } from "@/lib/types";
 
-function getPeriodLabel(type: string): string {
+function legacyPeriodLabel(type: string): string {
   const now = new Date();
   const y = now.getFullYear();
   switch (type) {
@@ -39,19 +42,40 @@ export async function POST(request: Request) {
 
   const body = await request.json();
   const type = body.type as string;
+  const goalId = body.goalId as string | undefined;
+  const period = body.period as ReportPeriod | undefined;
 
   if (!["weekly", "monthly", "quarterly", "yearly"].includes(type)) {
     return NextResponse.json({ error: "Invalid report type" }, { status: 400 });
   }
 
-  const periodLabel = getPeriodLabel(type);
+  const anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
 
   try {
-    const metrics = await computeMetrics(supabase, user.id, type, periodLabel);
+    let metrics: unknown;
+    let periodLabel: string;
+    let goal: Goal | null = null;
 
-    const anthropic = new Anthropic({
-      apiKey: process.env.ANTHROPIC_API_KEY,
-    });
+    if (goalId && period) {
+      // Goal-scoped report
+      const { data: goalData } = await supabase
+        .from("goals")
+        .select("*")
+        .eq("id", goalId)
+        .eq("user_id", user.id)
+        .maybeSingle();
+
+      if (!goalData) {
+        return NextResponse.json({ error: "Goal not found" }, { status: 404 });
+      }
+      goal = goalData as Goal;
+      periodLabel = getPeriodLabelFromEnum(period);
+      metrics = await computeGoalMetrics(supabase, user.id, goal, period);
+    } else {
+      // Legacy user-wide report
+      periodLabel = legacyPeriodLabel(type);
+      metrics = await computeMetrics(supabase, user.id, type, periodLabel);
+    }
 
     const response = await anthropic.messages.create({
       model: "claude-sonnet-4-20250514",
@@ -60,7 +84,7 @@ export async function POST(request: Request) {
       messages: [
         {
           role: "user",
-          content: `Generate a ${type} analysis for period ${periodLabel}.\n\nData:\n${JSON.stringify(metrics, null, 2)}`,
+          content: `Generate a ${type} analysis${goal ? ` for the goal "${goal.title}"` : ""} for period ${periodLabel}.\n\nData:\n${JSON.stringify(metrics, null, 2)}`,
         },
       ],
     });
@@ -68,13 +92,17 @@ export async function POST(request: Request) {
     const synthesis =
       response.content[0].type === "text" ? response.content[0].text : "";
 
+    const content = goal
+      ? { ...(metrics as object), goalId: goal.id, goalTitle: goal.title }
+      : metrics;
+
     const { data, error } = await supabase
       .from("reports")
       .insert({
         user_id: user.id,
         report_type: type,
         period_label: periodLabel,
-        content: metrics,
+        content,
         ai_synthesis: synthesis,
       })
       .select()

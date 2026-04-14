@@ -1,6 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
+import GearButton from "./GearButton";
 
 export type CardVariant =
   | "compass"
@@ -89,6 +90,7 @@ interface BentoCardProps {
   span?: 1 | 2 | 3;
   rowSpan?: 1 | 2;
   onClick?: () => void;
+  onSettings?: (e: React.MouseEvent) => void;
   children: React.ReactNode;
   className?: string;
   index?: number;
@@ -102,6 +104,7 @@ export default function BentoCard({
   span = 1,
   rowSpan = 1,
   onClick,
+  onSettings,
   children,
   className = "",
   index = 0,
@@ -127,12 +130,13 @@ export default function BentoCard({
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.3, delay: index * 0.05, ease: "easeOut" }}
       onClick={onClick}
-      className={`bento-card ${spanClass} ${rowSpanClass} ${onClick ? "cursor-pointer active:scale-[0.97]" : ""} transition-transform duration-150 ${muted ? "opacity-45" : ""} ${className}`}
+      className={`bento-card relative ${spanClass} ${rowSpanClass} ${onClick ? "cursor-pointer active:scale-[0.97]" : ""} transition-transform duration-150 ${muted ? "opacity-45" : ""} ${className}`}
       style={{
         backgroundColor: bgColor,
         color: colors.text,
       }}
     >
+      {onSettings && <GearButton onClick={onSettings} color={colors.labelColor} />}
       {children}
     </motion.div>
   );

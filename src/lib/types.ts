@@ -3,12 +3,16 @@ export type CardModule =
   | "daily_proof"
   | "tasks"
   | "fear_log"
-  | "follow_ups"
   | "networking"
   | "jobs"
   | "events"
   | "milestones"
   | "review";
+
+// Per-card settings stored as JSON on goals.card_settings
+export interface CardSettings {
+  [cardId: string]: Record<string, unknown>;
+}
 
 export interface Goal {
   id: string;
@@ -21,8 +25,29 @@ export interface Goal {
   sort_order: number;
   active: boolean;
   enabled_cards: CardModule[];
+  card_settings?: CardSettings;
   created_at: string;
   archived_at: string | null;
+}
+
+export type MomentType = "in_person" | "call" | "email" | "text" | "dm" | "event" | "other";
+
+export interface NetworkingMoment {
+  id: string;
+  user_id: string;
+  goal_id: string | null;
+  contact_id: string | null;
+  person_name: string;
+  moment_type: MomentType;
+  planned_date: string | null;
+  completed: boolean;
+  completed_date: string | null;
+  note: string | null;
+  next_action: string | null;
+  next_action_date: string | null;
+  week_year: number;
+  year: number;
+  created_at: string;
 }
 
 export interface DailyProof {

@@ -9,17 +9,23 @@ import {
   computeStreak,
   getDateFields,
 } from "@/lib/dates";
-import type { DailyProof as DailyProofType } from "@/lib/types";
+import type { DailyProof as DailyProofType, Goal } from "@/lib/types";
 import AnimatedNumber from "./AnimatedNumber";
 import { CardLabel } from "./BentoCard";
+import { getSetting } from "@/lib/card-settings";
 
 export function DailyProofCard({
   streak,
   todayCount,
+  weekCount,
+  goal,
 }: {
   streak: number;
   todayCount: number;
+  weekCount?: number;
+  goal?: Goal;
 }) {
+  const weeklyTarget = goal ? getSetting<number>(goal, "daily_proof", "weekly_target", 7) : 7;
   return (
     <div>
       <CardLabel variant="daily">Daily Proof</CardLabel>
@@ -27,7 +33,12 @@ export function DailyProofCard({
       <p className="card-subtitle">
         {streak === 0 ? "Start your streak" : "day streak"}
       </p>
-      {todayCount > 0 && (
+      {goal && weekCount !== undefined && (
+        <p className="text-[11px] opacity-35 mt-1">
+          {weekCount}/{weeklyTarget} this week
+        </p>
+      )}
+      {!goal && todayCount > 0 && (
         <p className="text-[11px] opacity-35 mt-1">
           {todayCount} logged today
         </p>

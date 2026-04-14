@@ -7,12 +7,15 @@ import {
   getISOWeekYear,
   computeStreak,
   formatDateISO,
+  getWeekRange,
   isSunday,
 } from "@/lib/dates";
-import type { Goal, WeeklyReview, Job, Contact, Event, Milestone, Task, CardModule } from "@/lib/types";
+import { mergeSettings, hasSettings } from "@/lib/card-settings";
+import type { Goal, WeeklyReview, Job, Contact, Event, Milestone, NetworkingMoment, CardModule } from "@/lib/types";
 
 import BentoCard from "./BentoCard";
 import CardDetail from "./CardDetail";
+import CardSettingsPopover from "./CardSettingsPopover";
 import Reports from "./Reports";
 import { GoalCardSummary, GoalCardDetail } from "./GoalCard";
 import { DailyProofCard, DailyProofDetail } from "./DailyProof";
@@ -20,7 +23,7 @@ import { TasksCard, TasksDetail } from "./Tasks";
 import { FearLogCard, FearLogDetail } from "./FearLog";
 import { ReviewCard, ReviewDetail } from "./Review";
 import { JobTrackerCard, JobTrackerDetail } from "./JobTracker";
-import { ContactTrackerCard, ContactTrackerDetail } from "./ContactTracker";
+import { NetworkingCard, NetworkingDetail } from "./NetworkingTracker";
 import { EventsCard, EventsDetail } from "./EventsTracker";
 import { MilestoneCard, MilestoneDetail } from "./MilestoneTracker";
 
@@ -34,80 +37,102 @@ interface DashboardProps {
 interface Metrics {
   streak: number;
   todayProofCount: number;
+  weekProofCount: number;
   pendingTasks: number;
   completedTasksToday: number;
   fearsLogged: number;
   fearsSurvived: number;
+  weekFearsCount: number;
   review: WeeklyReview | null;
   jobs: Job[];
   contacts: Contact[];
-  pendingFollowUps: number;
+  moments: NetworkingMoment[];
   events: Event[];
   milestones: Milestone[];
 }
 
 export default function Dashboard({ userId, goal, onGoalUpdated, onGoalArchived }: DashboardProps) {
   const [metrics, setMetrics] = useState<Metrics>({
-    streak: 0, todayProofCount: 0, pendingTasks: 0, completedTasksToday: 0,
-    fearsLogged: 0, fearsSurvived: 0,
-    review: null, jobs: [], contacts: [], pendingFollowUps: 0, events: [], milestones: [],
+    streak: 0, todayProofCount: 0, weekProofCount: 0,
+    pendingTasks: 0, completedTasksToday: 0,
+    fearsLogged: 0, fearsSurvived: 0, weekFearsCount: 0,
+    review: null, jobs: [], contacts: [], moments: [],
+    events: [], milestones: [],
   });
   const [expandedCard, setExpandedCard] = useState<string | null>(null);
+  const [settingsCard, setSettingsCard] = useState<CardModule | null>(null);
   const supabase = createClient();
 
   const now = new Date();
   const weekYear = getISOWeekNumber(now);
   const year = getISOWeekYear(now);
   const today = formatDateISO(now);
+  const { start: weekStart, end: weekEnd } = getWeekRange(now);
 
   const cards = goal.enabled_cards || [];
   const has = (c: CardModule) => cards.includes(c);
 
-  // Determine which "special" card goes in row 2 right column
-  const specialCard: CardModule | null = has("jobs") ? "jobs" : has("events") ? "events" : has("milestones") ? "milestones" : null;
-
-  // Row 3 cards (the smaller ones) - networking now includes follow_ups
+  const specialCards = (["jobs", "events", "milestones"] as CardModule[]).filter((c) => has(c));
   const row3Cards = (["fear_log", "networking", "tasks"] as CardModule[]).filter((c) => has(c));
 
   const fetchData = useCallback(async () => {
     const queries: Promise<any>[] = [
       has("daily_proof") ? supabase.from("daily_proofs").select("entry_date").eq("user_id", userId).eq("goal_id", goal.id).eq("entry_date", today) : Promise.resolve({ data: [] }),
       has("daily_proof") ? supabase.from("daily_proofs").select("entry_date").eq("user_id", userId).eq("goal_id", goal.id) : Promise.resolve({ data: [] }),
-      has("fear_log") ? supabase.from("fear_log").select("survived").eq("user_id", userId).eq("goal_id", goal.id) : Promise.resolve({ data: [] }),
+      has("daily_proof") ? supabase.from("daily_proofs").select("entry_date").eq("user_id", userId).eq("goal_id", goal.id).gte("entry_date", weekStart).lte("entry_date", weekEnd) : Promise.resolve({ data: [] }),
+      has("fear_log") ? supabase.from("fear_log").select("survived, entry_date").eq("user_id", userId).eq("goal_id", goal.id) : Promise.resolve({ data: [] }),
       supabase.from("weekly_reviews").select("*").eq("user_id", userId).eq("goal_id", goal.id).eq("week_year", weekYear).eq("year", year).maybeSingle(),
-      has("jobs") ? supabase.from("jobs").select("*").eq("user_id", userId).eq("goal_id", goal.id).order("created_at", { ascending: false }) : Promise.resolve({ data: [] }),
+      has("jobs") ? supabase.from("jobs").select("*").eq("user_id", userId).eq("goal_id", goal.id).order("applied_date", { ascending: false, nullsFirst: false }).order("created_at", { ascending: false }) : Promise.resolve({ data: [] }),
       has("networking") ? supabase.from("contacts").select("*").eq("user_id", userId).or(`goal_id.eq.${goal.id},goal_id.is.null`).order("next_reach_out", { ascending: true, nullsFirst: false }) : Promise.resolve({ data: [] }),
-      (has("networking") || has("follow_ups")) ? supabase.from("follow_ups").select("id").eq("user_id", userId).eq("goal_id", goal.id).eq("completed", false) : Promise.resolve({ data: [] }),
+      has("networking") ? supabase.from("networking_moments").select("*").eq("user_id", userId).eq("goal_id", goal.id).order("completed_date", { ascending: false, nullsFirst: true }) : Promise.resolve({ data: [] }),
       has("events") ? supabase.from("events").select("*").eq("user_id", userId).eq("goal_id", goal.id).order("event_date", { ascending: false }) : Promise.resolve({ data: [] }),
       has("milestones") ? supabase.from("milestones").select("*").eq("user_id", userId).eq("goal_id", goal.id).order("sort_order") : Promise.resolve({ data: [] }),
       has("tasks") ? supabase.from("tasks").select("*").eq("user_id", userId).eq("goal_id", goal.id).eq("completed", false) : Promise.resolve({ data: [] }),
       has("tasks") ? supabase.from("tasks").select("id").eq("user_id", userId).eq("goal_id", goal.id).eq("completed", true).gte("completed_at", today + "T00:00:00") : Promise.resolve({ data: [] }),
     ];
 
-    const [proofsRes, allProofsRes, fearsRes, reviewRes, jobsRes, contactsRes, followUpsRes, eventsRes, milestonesRes, pendingTasksRes, completedTasksTodayRes] = await Promise.all(queries);
+    const [proofsRes, allProofsRes, weekProofsRes, fearsRes, reviewRes, jobsRes, contactsRes, momentsRes, eventsRes, milestonesRes, pendingTasksRes, completedTasksTodayRes] = await Promise.all(queries);
 
     const allDates = allProofsRes.data?.map((p: any) => p.entry_date) || [];
+    const weekProofDates = weekProofsRes.data?.map((p: any) => p.entry_date) || [];
     const fears: any[] = fearsRes.data || [];
+    const weekFears = fears.filter((f: any) => f.entry_date >= weekStart && f.entry_date <= weekEnd);
 
     setMetrics({
       streak: computeStreak(allDates),
       todayProofCount: proofsRes.data?.length || 0,
+      weekProofCount: new Set(weekProofDates).size,
       pendingTasks: pendingTasksRes.data?.length || 0,
       completedTasksToday: completedTasksTodayRes.data?.length || 0,
       fearsLogged: fears.length,
       fearsSurvived: fears.filter((f: any) => f.survived).length,
+      weekFearsCount: weekFears.length,
       review: reviewRes.data || null,
       jobs: (jobsRes.data as Job[]) || [],
       contacts: (contactsRes.data as Contact[]) || [],
-      pendingFollowUps: followUpsRes.data?.length || 0,
+      moments: (momentsRes.data as NetworkingMoment[]) || [],
       events: (eventsRes.data as Event[]) || [],
       milestones: (milestonesRes.data as Milestone[]) || [],
     });
-  }, [supabase, userId, goal.id, goal.enabled_cards, weekYear, year, today]);
+  }, [supabase, userId, goal.id, goal.enabled_cards, weekYear, year, today, weekStart, weekEnd]);
 
   useEffect(() => { fetchData(); }, [fetchData]);
 
   function handleClose() { setExpandedCard(null); fetchData(); }
+
+  async function handleSaveSettings(cardId: CardModule, updated: Parameters<typeof mergeSettings>[0]) {
+    // updated here is already the full merged CardSettings
+    const { data, error } = await supabase
+      .from("goals")
+      .update({ card_settings: updated })
+      .eq("id", goal.id)
+      .select()
+      .single();
+    if (!error && data) {
+      onGoalUpdated?.(data as Goal);
+    }
+    setSettingsCard(null);
+  }
 
   const sunday = isSunday(now);
   const reviewMuted = !sunday && !metrics.review;
@@ -119,7 +144,7 @@ export default function Dashboard({ userId, goal, onGoalUpdated, onGoalArchived 
     fear: { title: "Fear Log", variant: "fear" },
     review: { title: "Weekly Review", variant: "review" },
     jobs: { title: "Job Tracker", variant: "job" },
-    contacts: { title: "Network", variant: "network" },
+    network: { title: "Network", variant: "network" },
     reports: { title: "Reports", variant: "review" },
     tasks: { title: "Tasks", variant: "weekly" },
     events: { title: "Events", variant: "job" },
@@ -127,9 +152,11 @@ export default function Dashboard({ userId, goal, onGoalUpdated, onGoalArchived 
   };
 
   const config = expandedCard ? detailConfigs[expandedCard] : null;
-
-  // Dynamic grid column count for row 3 (responsive: stack on mobile)
   const row3Cols = row3Cards.length === 0 ? "" : row3Cards.length === 1 ? "grid-cols-1" : row3Cards.length === 2 ? "grid-cols-1 sm:grid-cols-2" : "grid-cols-1 sm:grid-cols-3";
+
+  // Helper to wire gear icon click
+  const gearHandler = (cardId: CardModule) =>
+    hasSettings(cardId) ? () => setSettingsCard(cardId) : undefined;
 
   return (
     <>
@@ -142,43 +169,53 @@ export default function Dashboard({ userId, goal, onGoalUpdated, onGoalArchived 
           </BentoCard>
         </div>
 
-        {/* Row 2: Daily Proof + Special card */}
-        {(has("daily_proof") || specialCard) && (
-          <div className={`grid ${has("daily_proof") && specialCard ? "grid-cols-1 sm:grid-cols-2" : "grid-cols-1"} gap-3 mb-3`}>
+        {/* Row 2: Daily Proof + Special cards */}
+        {(has("daily_proof") || specialCards.length > 0) && (
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
             {has("daily_proof") && (
-              <BentoCard variant="daily" index={1} onClick={() => setExpandedCard("daily")}>
-                <DailyProofCard streak={metrics.streak} todayCount={metrics.todayProofCount} />
+              <BentoCard variant="daily" index={1} onClick={() => setExpandedCard("daily")} onSettings={gearHandler("daily_proof")}>
+                <DailyProofCard streak={metrics.streak} todayCount={metrics.todayProofCount} weekCount={metrics.weekProofCount} goal={goal} />
               </BentoCard>
             )}
-            {specialCard === "jobs" && (
-              <BentoCard variant="job" index={2} onClick={() => setExpandedCard("jobs")}>
-                <JobTrackerCard jobs={metrics.jobs} />
-              </BentoCard>
-            )}
-            {specialCard === "events" && (
-              <BentoCard variant="job" index={2} onClick={() => setExpandedCard("events")}>
-                <EventsCard events={metrics.events} />
-              </BentoCard>
-            )}
-            {specialCard === "milestones" && (
-              <BentoCard variant="job" index={2} onClick={() => setExpandedCard("milestones")}>
-                <MilestoneCard milestones={metrics.milestones} />
-              </BentoCard>
-            )}
+            {specialCards.map((card, i) => {
+              const idx = 2 + i;
+              if (card === "jobs") {
+                return (
+                  <BentoCard key="jobs" variant="job" index={idx} onClick={() => setExpandedCard("jobs")} onSettings={gearHandler("jobs")}>
+                    <JobTrackerCard jobs={metrics.jobs} goal={goal} />
+                  </BentoCard>
+                );
+              }
+              if (card === "events") {
+                return (
+                  <BentoCard key="events" variant="job" index={idx} onClick={() => setExpandedCard("events")} onSettings={gearHandler("events")}>
+                    <EventsCard events={metrics.events} />
+                  </BentoCard>
+                );
+              }
+              if (card === "milestones") {
+                return (
+                  <BentoCard key="milestones" variant="job" index={idx} onClick={() => setExpandedCard("milestones")}>
+                    <MilestoneCard milestones={metrics.milestones} />
+                  </BentoCard>
+                );
+              }
+              return null;
+            })}
           </div>
         )}
 
-        {/* Row 3: Fear Log, Networking, Follow Ups (dynamic) */}
+        {/* Row 3: Fear Log, Networking, Tasks (dynamic) */}
         {row3Cards.length > 0 && (
           <div className={`grid ${row3Cols} gap-3 mb-3`}>
             {has("fear_log") && (
-              <BentoCard variant="fear" index={3} onClick={() => setExpandedCard("fear")}>
-                <FearLogCard logged={metrics.fearsLogged} survived={metrics.fearsSurvived} />
+              <BentoCard variant="fear" index={3} onClick={() => setExpandedCard("fear")} onSettings={gearHandler("fear_log")}>
+                <FearLogCard logged={metrics.fearsLogged} survived={metrics.fearsSurvived} weekCount={metrics.weekFearsCount} goal={goal} />
               </BentoCard>
             )}
             {has("networking") && (
-              <BentoCard variant="network" index={4} onClick={() => setExpandedCard("contacts")}>
-                <ContactTrackerCard contacts={metrics.contacts} pendingFollowUps={metrics.pendingFollowUps} />
+              <BentoCard variant="network" index={4} onClick={() => setExpandedCard("network")} onSettings={gearHandler("networking")}>
+                <NetworkingCard moments={metrics.moments} contacts={metrics.contacts} goal={goal} />
               </BentoCard>
             )}
             {has("tasks") && (
@@ -199,9 +236,18 @@ export default function Dashboard({ userId, goal, onGoalUpdated, onGoalArchived 
           onClick={() => setExpandedCard("reports")}
           className="w-full mt-3 py-3 text-[13px] text-dim opacity-40 hover:opacity-60 transition-opacity text-center"
         >
-          View AI Reports
+          View Reports
         </button>
       </div>
+
+      {/* Settings popover */}
+      <CardSettingsPopover
+        isOpen={!!settingsCard}
+        cardId={settingsCard}
+        goal={goal}
+        onClose={() => setSettingsCard(null)}
+        onSave={(updated) => handleSaveSettings(settingsCard as CardModule, updated)}
+      />
 
       {/* Expanded card detail overlay */}
       {config && (
@@ -211,7 +257,7 @@ export default function Dashboard({ userId, goal, onGoalUpdated, onGoalArchived 
           {expandedCard === "fear" && <FearLogDetail userId={userId} goalId={goal.id} />}
           {expandedCard === "review" && <ReviewDetail userId={userId} goalId={goal.id} />}
           {expandedCard === "jobs" && <JobTrackerDetail userId={userId} goalId={goal.id} />}
-          {expandedCard === "contacts" && <ContactTrackerDetail userId={userId} goalId={goal.id} />}
+          {expandedCard === "network" && <NetworkingDetail userId={userId} goal={goal} />}
           {expandedCard === "tasks" && <TasksDetail userId={userId} goalId={goal.id} />}
           {expandedCard === "events" && <EventsDetail userId={userId} goalId={goal.id} />}
           {expandedCard === "milestones" && <MilestoneDetail userId={userId} goalId={goal.id} />}

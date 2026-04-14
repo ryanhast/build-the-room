@@ -121,3 +121,48 @@ export function getQuarterDates(date: Date): {
     end_date: formatDateISO(end),
   };
 }
+
+// Monday–Sunday week range containing the given date
+export function getWeekRange(date: Date): { start: string; end: string } {
+  const d = new Date(date);
+  const day = d.getDay();
+  const diffToMonday = d.getDate() - day + (day === 0 ? -6 : 1);
+  const monday = new Date(d);
+  monday.setDate(diffToMonday);
+  monday.setHours(0, 0, 0, 0);
+  const sunday = new Date(monday);
+  sunday.setDate(monday.getDate() + 6);
+  return { start: formatDateISO(monday), end: formatDateISO(sunday) };
+}
+
+export type ReportPeriod = "week" | "month" | "quarter" | "all";
+
+export function getPeriodRange(period: ReportPeriod, now = new Date()): { start: string | null; end: string } {
+  const end = formatDateISO(now);
+  if (period === "week") {
+    return { start: getWeekRange(now).start, end };
+  }
+  if (period === "month") {
+    const start = new Date(now.getFullYear(), now.getMonth(), 1);
+    return { start: formatDateISO(start), end };
+  }
+  if (period === "quarter") {
+    return { start: getQuarterDates(now).start_date, end };
+  }
+  return { start: null, end };
+}
+
+export function getPeriodLabel(period: ReportPeriod, now = new Date()): string {
+  if (period === "week") {
+    const weekNum = getISOWeekNumber(now);
+    const year = getISOWeekYear(now);
+    return `${year}-W${String(weekNum).padStart(2, "0")}`;
+  }
+  if (period === "month") {
+    return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+  }
+  if (period === "quarter") {
+    return `${now.getFullYear()}-Q${getQuarter(now)}`;
+  }
+  return "All time";
+}

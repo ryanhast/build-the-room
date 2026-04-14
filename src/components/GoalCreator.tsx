@@ -32,7 +32,7 @@ const CARD_OPTIONS: {
   {
     id: "networking",
     label: "Network",
-    description: "Track contacts, follow-ups, and reach-out reminders.",
+    description: "Contacts + weekly networking moments. Tracks touchpoints and reach-out cadence.",
     defaultOn: true,
   },
   {
