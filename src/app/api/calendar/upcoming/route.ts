@@ -14,7 +14,7 @@ export interface CalendarEvent {
 }
 
 export interface UpcomingCalendarResponse {
-  accounts: { email: string }[];
+  accounts: { email: string; error?: string }[];
   events: CalendarEvent[];
   error?: string;
 }
@@ -57,8 +57,33 @@ async function getValidAccessToken(
   return refreshed.access_token;
 }
 
-async function fetchPrimaryEvents(
+interface GCalListEntry {
+  id: string;
+  summary?: string;
+  selected?: boolean;
+  hidden?: boolean;
+  accessRole?: string;
+}
+
+async function fetchCalendarIds(accessToken: string): Promise<string[]> {
+  const res = await fetch(
+    "https://www.googleapis.com/calendar/v3/users/me/calendarList?minAccessRole=reader",
+    { headers: { Authorization: `Bearer ${accessToken}` } }
+  );
+  if (!res.ok) {
+    const text = await res.text();
+    throw new Error(`Calendar list failed (${res.status}): ${text}`);
+  }
+  const data = (await res.json()) as { items?: GCalListEntry[] };
+  // Exclude explicitly hidden calendars, keep everything the user can see.
+  return (data.items || [])
+    .filter((c) => !c.hidden)
+    .map((c) => c.id);
+}
+
+async function fetchEventsForCalendar(
   accessToken: string,
+  calendarId: string,
   email: string
 ): Promise<CalendarEvent[]> {
   const now = new Date();
@@ -72,19 +97,18 @@ async function fetchPrimaryEvents(
   });
 
   const res = await fetch(
-    `https://www.googleapis.com/calendar/v3/calendars/primary/events?${params.toString()}`,
+    `https://www.googleapis.com/calendar/v3/calendars/${encodeURIComponent(calendarId)}/events?${params.toString()}`,
     { headers: { Authorization: `Bearer ${accessToken}` } }
   );
-
   if (!res.ok) {
-    const text = await res.text();
-    throw new Error(`Calendar fetch failed (${res.status}): ${text}`);
+    // Some calendars (e.g. holidays, birthdays) may 403 even with read access; skip them.
+    return [];
   }
 
   const data = (await res.json()) as { items?: GCalEvent[] };
   const items = data.items || [];
   return items
-    .filter((it) => it.status !== "cancelled")
+    .filter((it) => it.status !== "cancelled" && (it.start?.dateTime || it.start?.date))
     .map((it) => {
       const startDateTime = it.start?.dateTime || null;
       const startDate = it.start?.date || null;
@@ -92,7 +116,7 @@ async function fetchPrimaryEvents(
       const endDate = it.end?.date || null;
       const allDay = !startDateTime && !!startDate;
       return {
-        id: it.id,
+        id: `${calendarId}::${it.id}`,
         title: it.summary || "(no title)",
         start: startDateTime || `${startDate}T00:00:00`,
         end: endDateTime || (endDate ? `${endDate}T00:00:00` : null),
@@ -102,6 +126,17 @@ async function fetchPrimaryEvents(
         htmlLink: it.htmlLink || null,
       };
     });
+}
+
+async function fetchAllEvents(
+  accessToken: string,
+  email: string
+): Promise<CalendarEvent[]> {
+  const calendarIds = await fetchCalendarIds(accessToken);
+  const perCal = await Promise.all(
+    calendarIds.map((id) => fetchEventsForCalendar(accessToken, id, email))
+  );
+  return perCal.flat();
 }
 
 export async function GET() {
@@ -127,11 +162,12 @@ export async function GET() {
     (accounts as GoogleAccountRow[]).map(async (a) => {
       try {
         const token = await getValidAccessToken(a, supabase);
-        const events = await fetchPrimaryEvents(token, a.google_email);
-        return { email: a.google_email, events };
+        const events = await fetchAllEvents(token, a.google_email);
+        return { email: a.google_email, events, error: undefined as string | undefined };
       } catch (e) {
+        const message = e instanceof Error ? e.message : "unknown";
         console.error(`calendar fetch failed for ${a.google_email}`, e);
-        return { email: a.google_email, events: [] as CalendarEvent[] };
+        return { email: a.google_email, events: [] as CalendarEvent[], error: message };
       }
     })
   );
@@ -141,7 +177,7 @@ export async function GET() {
     .sort((a, b) => a.start.localeCompare(b.start));
 
   return NextResponse.json({
-    accounts: perAccount.map((a) => ({ email: a.email })),
+    accounts: perAccount.map((a) => ({ email: a.email, error: a.error })),
     events: merged,
   } as UpcomingCalendarResponse);
 }

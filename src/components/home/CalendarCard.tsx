@@ -135,20 +135,27 @@ export default function CalendarCard() {
       {showManage && (
         <div className="mt-4 pt-3 border-t border-white/8 space-y-1.5">
           {accounts.map((a) => (
-            <div key={a.email} className="flex items-center justify-between">
-              <span className="flex items-center gap-2">
-                <span
-                  className="w-1.5 h-1.5 rounded-full"
-                  style={{ backgroundColor: accentByEmail.get(a.email) }}
-                />
-                <span className="text-[12px] text-text opacity-80 truncate">{a.email}</span>
-              </span>
-              <button
-                onClick={() => disconnect(a.email)}
-                className="text-[10px] uppercase tracking-[0.1em] opacity-40 hover:opacity-80 hover:text-[#E85D3A] transition"
-              >
-                Disconnect
-              </button>
+            <div key={a.email}>
+              <div className="flex items-center justify-between">
+                <span className="flex items-center gap-2 min-w-0">
+                  <span
+                    className="w-1.5 h-1.5 rounded-full flex-shrink-0"
+                    style={{ backgroundColor: accentByEmail.get(a.email) }}
+                  />
+                  <span className="text-[12px] text-text opacity-80 truncate">{a.email}</span>
+                </span>
+                <button
+                  onClick={() => disconnect(a.email)}
+                  className="text-[10px] uppercase tracking-[0.1em] opacity-40 hover:opacity-80 hover:text-[#E85D3A] transition"
+                >
+                  Disconnect
+                </button>
+              </div>
+              {a.error && (
+                <p className="text-[10px] text-[#E85D3A] opacity-70 ml-3.5 mt-0.5 truncate" title={a.error}>
+                  {a.error}
+                </p>
+              )}
             </div>
           ))}
           <a
