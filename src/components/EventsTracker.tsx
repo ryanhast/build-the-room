@@ -3,9 +3,27 @@
 import { useState, useEffect } from "react";
 import { createClient } from "@/lib/supabase";
 import { formatDateISO, formatDateHuman } from "@/lib/dates";
+import { COLORS, RAMP } from "@/lib/type-scale";
+import EditorialLabel from "./editorial/EditorialLabel";
 import type { Event as DonkeyEvent } from "@/lib/types";
 import AnimatedNumber from "./AnimatedNumber";
-import { CardLabel } from "./BentoCard";
+
+const summaryStat: React.CSSProperties = {
+  fontSize: RAMP.xl,
+  fontWeight: 700,
+  color: COLORS.blue,
+  lineHeight: 1,
+  letterSpacing: "-0.02em",
+  fontVariantNumeric: "tabular-nums",
+  display: "inline-block",
+};
+
+const inputStyle: React.CSSProperties = {
+  width: "100%",
+  padding: "10px 12px",
+  fontSize: RAMP.sm,
+  lineHeight: 1.3,
+};
 
 export function EventsCard({ events }: { events: DonkeyEvent[] }) {
   const pastEvents = events.filter(
@@ -22,14 +40,17 @@ export function EventsCard({ events }: { events: DonkeyEvent[] }) {
 
   return (
     <div>
-      <CardLabel variant="job">Events</CardLabel>
-      <AnimatedNumber value={pastEvents.length} className="stat-number" />
-      <p className="card-subtitle">
-        hosted{avgAttendance > 0 ? ` / avg ${avgAttendance}` : ""}
+      <EditorialLabel>Events</EditorialLabel>
+      <div style={{ marginTop: 8 }}>
+        <AnimatedNumber value={pastEvents.length} className="" style={summaryStat} />
+      </div>
+      <p style={{ fontSize: RAMP.xs, color: COLORS.blue, opacity: 0.6, margin: "6px 0 0" }}>
+        hosted{avgAttendance > 0 ? ` · avg ${avgAttendance}` : ""}
       </p>
       {upcoming && (
-        <p className="text-[11px] opacity-40 mt-2">
-          Next: {upcoming.name} ({upcoming.event_date ? formatDateHuman(upcoming.event_date) : "TBD"})
+        <p style={{ fontSize: RAMP.xs, color: COLORS.blue, opacity: 0.55, margin: "10px 0 0" }}>
+          Next: {upcoming.name}
+          {upcoming.event_date ? ` (${formatDateHuman(upcoming.event_date)})` : " (TBD)"}
         </p>
       )}
     </div>
@@ -99,49 +120,144 @@ export function EventsDetail({
       {!showForm && (
         <button
           onClick={() => setShowForm(true)}
-          className="w-full py-3 mb-4 text-[14px] font-medium rounded-[14px] bg-black/15 hover:bg-black/22 transition-colors"
+          style={{
+            width: "100%",
+            padding: "12px 16px",
+            marginBottom: 20,
+            fontSize: RAMP.sm,
+            fontWeight: 500,
+            background: "transparent",
+            color: COLORS.blue,
+            border: `1px solid ${COLORS.blue}`,
+            cursor: "pointer",
+          }}
         >
           + Add event
         </button>
       )}
 
       {showForm && (
-        <div className="mb-5 p-4 rounded-[14px] bg-black/5">
-          <input value={form.name} onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))} placeholder="Event name" className="w-full px-3 py-2.5 text-[15px] mb-2" autoFocus />
-          <input type="date" value={form.event_date} onChange={(e) => setForm((f) => ({ ...f, event_date: e.target.value }))} className="w-full px-3 py-2.5 text-[14px] mb-2" />
-          <div className="flex gap-2 mb-2">
-            <input value={form.attendance} onChange={(e) => setForm((f) => ({ ...f, attendance: e.target.value }))} placeholder="Attendance" type="number" className="flex-1 px-3 py-2.5 text-[14px]" />
-            <input value={form.organic_percentage} onChange={(e) => setForm((f) => ({ ...f, organic_percentage: e.target.value }))} placeholder="% organic" type="number" className="flex-1 px-3 py-2.5 text-[14px]" />
+        <div
+          style={{
+            marginBottom: 24,
+            padding: 16,
+            border: `1px solid ${COLORS.blue}`,
+          }}
+        >
+          <input
+            value={form.name}
+            onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
+            placeholder="Event name"
+            style={{ ...inputStyle, marginBottom: 8 }}
+            autoFocus
+          />
+          <input
+            type="date"
+            value={form.event_date}
+            onChange={(e) => setForm((f) => ({ ...f, event_date: e.target.value }))}
+            style={{ ...inputStyle, marginBottom: 8 }}
+          />
+          <div style={{ display: "flex", gap: 8, marginBottom: 8 }}>
+            <input
+              value={form.attendance}
+              onChange={(e) => setForm((f) => ({ ...f, attendance: e.target.value }))}
+              placeholder="Attendance"
+              type="number"
+              style={{ ...inputStyle, flex: 1 }}
+            />
+            <input
+              value={form.organic_percentage}
+              onChange={(e) => setForm((f) => ({ ...f, organic_percentage: e.target.value }))}
+              placeholder="% organic"
+              type="number"
+              style={{ ...inputStyle, flex: 1 }}
+            />
           </div>
-          <textarea value={form.notes} onChange={(e) => setForm((f) => ({ ...f, notes: e.target.value }))} placeholder="Notes" className="w-full px-3 py-2.5 text-[14px] min-h-[60px] resize-none mb-3" />
-          <div className="flex gap-2">
-            <button onClick={addEvent} disabled={!form.name.trim()} className="label-pill bg-black/22 cursor-pointer disabled:opacity-30 font-semibold">Save</button>
-            <button onClick={() => setShowForm(false)} className="label-pill bg-black/5 cursor-pointer">Cancel</button>
+          <textarea
+            value={form.notes}
+            onChange={(e) => setForm((f) => ({ ...f, notes: e.target.value }))}
+            placeholder="Notes"
+            style={{ ...inputStyle, minHeight: 60, resize: "none", marginBottom: 12 }}
+          />
+          <div style={{ display: "flex", gap: 8 }}>
+            <button
+              onClick={addEvent}
+              disabled={!form.name.trim()}
+              style={{
+                padding: "8px 16px",
+                fontSize: RAMP.xs,
+                fontWeight: 700,
+                background: COLORS.blue,
+                color: COLORS.bg,
+                border: "none",
+                cursor: form.name.trim() ? "pointer" : "not-allowed",
+                opacity: form.name.trim() ? 1 : 0.3,
+              }}
+            >
+              Save
+            </button>
+            <button
+              onClick={() => setShowForm(false)}
+              style={{
+                padding: "8px 16px",
+                fontSize: RAMP.xs,
+                fontWeight: 500,
+                background: "transparent",
+                color: COLORS.blue,
+                border: `1px solid ${COLORS.blue}`,
+                cursor: "pointer",
+              }}
+            >
+              Cancel
+            </button>
           </div>
         </div>
       )}
 
-      <div className="space-y-3">
-        {events.map((event) => (
-          <div key={event.id} className="p-4 rounded-[14px] bg-black/10">
-            <div className="flex items-start justify-between">
-              <div>
-                <p className="text-[15px] font-medium">{event.name}</p>
-                <p className="text-[12px] opacity-45 mt-0.5">{event.event_date ? formatDateHuman(event.event_date) : ""}</p>
+      <div>
+        {events.map((event, i) => (
+          <div
+            key={event.id}
+            style={{
+              padding: "18px 0",
+              borderBottom: i === events.length - 1 ? "none" : `1px solid ${COLORS.blue}`,
+            }}
+          >
+            <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 12 }}>
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <p style={{ fontSize: RAMP.sm, fontWeight: 500, margin: 0, lineHeight: 1.35 }}>
+                  {event.name}
+                </p>
+                <p style={{ fontSize: RAMP.xs, opacity: 0.55, margin: "4px 0 0", fontVariantNumeric: "tabular-nums" }}>
+                  {event.event_date ? formatDateHuman(event.event_date) : ""}
+                </p>
               </div>
               {event.attendance && (
-                <div className="text-right">
-                  <p className="text-[20px] font-bold" style={{ fontFamily: "var(--font-display)" }}>{event.attendance}</p>
-                  <p className="text-[10px] opacity-40">attended</p>
+                <div style={{ textAlign: "right", flexShrink: 0 }}>
+                  <p style={{ fontSize: RAMP.md, fontWeight: 700, margin: 0, lineHeight: 1, fontVariantNumeric: "tabular-nums" }}>
+                    {event.attendance}
+                  </p>
+                  <p style={{ fontSize: RAMP.xs, opacity: 0.5, margin: "4px 0 0" }}>attended</p>
                 </div>
               )}
             </div>
             {event.organic_percentage != null && (
-              <p className="text-[11px] opacity-40 mt-1">{event.organic_percentage}% organic attendees</p>
+              <p style={{ fontSize: RAMP.xs, opacity: 0.5, margin: "6px 0 0", fontVariantNumeric: "tabular-nums" }}>
+                {event.organic_percentage}% organic attendees
+              </p>
             )}
-            {event.notes && <p className="text-[13px] opacity-50 mt-1">{event.notes}</p>}
+            {event.notes && (
+              <p style={{ fontSize: RAMP.xs, opacity: 0.6, margin: "8px 0 0", lineHeight: 1.4 }}>
+                {event.notes}
+              </p>
+            )}
           </div>
         ))}
+        {events.length === 0 && !showForm && (
+          <p style={{ fontSize: RAMP.sm, opacity: 0.45, textAlign: "center", marginTop: 16 }}>
+            No events yet. Add your first one.
+          </p>
+        )}
       </div>
     </div>
   );
