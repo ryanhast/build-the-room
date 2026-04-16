@@ -31,8 +31,11 @@ export async function middleware(request: NextRequest) {
 
   const isLoginPage = request.nextUrl.pathname === "/login";
   const isAuthCallback = request.nextUrl.pathname.startsWith("/auth/");
+  // Design preview routes are public so the user can share/review them
+  // without logging in. They render mock data only — no Supabase queries.
+  const isDesignPreview = request.nextUrl.pathname.startsWith("/design-preview");
 
-  if (!user && !isLoginPage && !isAuthCallback) {
+  if (!user && !isLoginPage && !isAuthCallback && !isDesignPreview) {
     const url = request.nextUrl.clone();
     url.pathname = "/login";
     return NextResponse.redirect(url);
