@@ -4,8 +4,9 @@ import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { createClient } from "@/lib/supabase";
 import { formatDateHuman } from "@/lib/dates";
+import { COLORS, RAMP } from "@/lib/type-scale";
+import EditorialLabel from "./editorial/EditorialLabel";
 import type { Milestone, MilestoneStatus } from "@/lib/types";
-import { CardLabel } from "./BentoCard";
 
 const STATUS_LABELS: Record<MilestoneStatus, string> = {
   not_started: "Not started",
@@ -14,17 +15,30 @@ const STATUS_LABELS: Record<MilestoneStatus, string> = {
   completed: "Completed",
 };
 
-const STATUS_COLORS: Record<MilestoneStatus, string> = {
-  not_started: "rgba(0,0,0,0.35)",
-  in_progress: "#FFE500",
-  blocked: "#E85D3A",
-  completed: "#4CAF50",
-};
-
 const STATUS_ORDER: MilestoneStatus[] = ["not_started", "in_progress", "blocked", "completed"];
 
+function StatusDot({ status }: { status: MilestoneStatus }) {
+  const base = {
+    display: "inline-block",
+    width: 10,
+    height: 10,
+    flexShrink: 0,
+    borderRadius: "50%",
+  } as const;
+
+  if (status === "not_started") {
+    return <span aria-hidden style={{ ...base, border: `1.5px solid ${COLORS.blue}`, background: "transparent" }} />;
+  }
+  if (status === "in_progress") {
+    return <span aria-hidden style={{ ...base, background: COLORS.blue }} />;
+  }
+  if (status === "blocked") {
+    return <span aria-hidden style={{ ...base, background: COLORS.blue, opacity: 0.4 }} />;
+  }
+  return <span aria-hidden style={{ ...base, background: COLORS.blue }} />;
+}
+
 export function MilestoneCard({ milestones }: { milestones: Milestone[] }) {
-  const inProgress = milestones.filter((m) => m.status === "in_progress");
   const blocked = milestones.filter((m) => m.status === "blocked");
   const completedCount = milestones.filter((m) => m.status === "completed").length;
   const nextUpcoming = milestones.find(
@@ -33,41 +47,79 @@ export function MilestoneCard({ milestones }: { milestones: Milestone[] }) {
 
   return (
     <div>
-      <CardLabel variant="job">Milestones</CardLabel>
+      <EditorialLabel>Milestones</EditorialLabel>
       {milestones.length === 0 ? (
         <>
-          <p className="stat-number-sm">0</p>
-          <p className="card-subtitle">add milestones</p>
+          <p style={{ fontSize: RAMP.xl, fontWeight: 700, lineHeight: 1, letterSpacing: "-0.02em", margin: "6px 0 4px" }}>
+            0
+          </p>
+          <p style={{ fontSize: RAMP.xs, color: COLORS.blue, opacity: 0.6, margin: 0 }}>
+            add milestones
+          </p>
         </>
       ) : nextUpcoming ? (
         <>
-          <p className="text-[16px] font-medium mb-1 line-clamp-2">{nextUpcoming.name}</p>
-          <div className="flex items-center gap-1.5 mt-1">
-            <span
-              className="w-2 h-2 rounded-full"
-              style={{ backgroundColor: STATUS_COLORS[nextUpcoming.status] }}
-            />
-            <span className="text-[12px] opacity-50">{STATUS_LABELS[nextUpcoming.status]}</span>
+          <p
+            style={{
+              fontSize: RAMP.md,
+              fontWeight: 500,
+              lineHeight: 1.25,
+              margin: "8px 0 8px",
+              display: "-webkit-box",
+              WebkitLineClamp: 2,
+              WebkitBoxOrient: "vertical",
+              overflow: "hidden",
+            }}
+          >
+            {nextUpcoming.name}
+          </p>
+          <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+            <StatusDot status={nextUpcoming.status} />
+            <span style={{ fontSize: RAMP.xs, color: COLORS.blue }}>
+              {STATUS_LABELS[nextUpcoming.status]}
+            </span>
             {nextUpcoming.target_date && (
-              <span className="text-[12px] opacity-40">
+              <span style={{ fontSize: RAMP.xs, color: COLORS.blue, opacity: 0.65 }}>
                 · {formatDateHuman(nextUpcoming.target_date)}
               </span>
             )}
           </div>
-          <p className="text-[11px] opacity-30 mt-2">
+          <p style={{ fontSize: RAMP.xs, color: COLORS.blue, opacity: 0.55, margin: "10px 0 0", fontVariantNumeric: "tabular-nums" }}>
             {completedCount}/{milestones.length} complete
             {blocked.length > 0 && ` · ${blocked.length} blocked`}
           </p>
         </>
       ) : (
         <>
-          <p className="stat-number-sm">{completedCount}</p>
-          <p className="card-subtitle">all milestones complete</p>
+          <p style={{ fontSize: RAMP.xl, fontWeight: 700, lineHeight: 1, letterSpacing: "-0.02em", margin: "6px 0 4px", fontVariantNumeric: "tabular-nums" }}>
+            {completedCount}
+          </p>
+          <p style={{ fontSize: RAMP.xs, color: COLORS.blue, opacity: 0.6, margin: 0 }}>
+            all milestones complete
+          </p>
         </>
       )}
     </div>
   );
 }
+
+const pillButton = (active: boolean): React.CSSProperties => ({
+  padding: "4px 10px",
+  border: `1px solid ${COLORS.blue}`,
+  background: active ? COLORS.blue : "transparent",
+  color: active ? COLORS.bg : COLORS.blue,
+  fontSize: RAMP.xs,
+  fontWeight: 500,
+  cursor: "pointer",
+  borderRadius: 0,
+});
+
+const inputStyle: React.CSSProperties = {
+  width: "100%",
+  padding: "10px 12px",
+  fontSize: RAMP.sm,
+  lineHeight: 1.3,
+};
 
 export function MilestoneDetail({
   userId,
@@ -200,43 +252,68 @@ export function MilestoneDetail({
       {!showForm && (
         <button
           onClick={() => setShowForm(true)}
-          className="w-full py-3 mb-4 text-[14px] font-medium rounded-[14px] bg-black/15 hover:bg-black/22 transition-colors"
+          style={{
+            width: "100%",
+            padding: "12px 16px",
+            marginBottom: 20,
+            fontSize: RAMP.sm,
+            fontWeight: 500,
+            background: "transparent",
+            color: COLORS.blue,
+            border: `1px solid ${COLORS.blue}`,
+            cursor: "pointer",
+          }}
         >
           + Add milestone
         </button>
       )}
 
       {showForm && (
-        <div className="mb-5 p-4 rounded-[14px] bg-black/5">
+        <div
+          style={{
+            marginBottom: 24,
+            padding: 16,
+            border: `1px solid ${COLORS.blue}`,
+          }}
+        >
           <input
             value={form.name}
             onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
             placeholder="Milestone name"
-            className="w-full px-3 py-2.5 text-[15px] mb-2"
+            style={{ ...inputStyle, marginBottom: 8 }}
             autoFocus
           />
           <input
             type="date"
             value={form.target_date}
             onChange={(e) => setForm((f) => ({ ...f, target_date: e.target.value }))}
-            className="w-full px-3 py-2.5 text-[14px] mb-2"
+            style={{ ...inputStyle, marginBottom: 12 }}
           />
-          <div className="flex gap-1.5 flex-wrap mb-3">
+          <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 12 }}>
             {STATUS_ORDER.map((s) => (
               <button
                 key={s}
                 onClick={() => setForm((f) => ({ ...f, status: s }))}
-                className={`label-pill cursor-pointer ${form.status === s ? "bg-black/15" : "bg-black/5"}`}
+                style={pillButton(form.status === s)}
               >
                 {STATUS_LABELS[s]}
               </button>
             ))}
           </div>
-          <div className="flex gap-2">
+          <div style={{ display: "flex", gap: 8 }}>
             <button
               onClick={addMilestone}
               disabled={!form.name.trim()}
-              className="label-pill bg-black/22 cursor-pointer disabled:opacity-30 font-semibold"
+              style={{
+                padding: "8px 16px",
+                fontSize: RAMP.xs,
+                fontWeight: 700,
+                background: COLORS.blue,
+                color: COLORS.bg,
+                border: "none",
+                cursor: "pointer",
+                opacity: !form.name.trim() ? 0.3 : 1,
+              }}
             >
               Save
             </button>
@@ -245,7 +322,15 @@ export function MilestoneDetail({
                 setShowForm(false);
                 setForm({ name: "", target_date: "", status: "not_started" });
               }}
-              className="label-pill bg-black/5 cursor-pointer"
+              style={{
+                padding: "8px 16px",
+                fontSize: RAMP.xs,
+                fontWeight: 500,
+                background: "transparent",
+                color: COLORS.blue,
+                border: `1px solid ${COLORS.blue}`,
+                cursor: "pointer",
+              }}
             >
               Cancel
             </button>
@@ -253,58 +338,62 @@ export function MilestoneDetail({
         </div>
       )}
 
-      <div className="space-y-2">
-        {milestones.map((m) => {
+      <div>
+        {milestones.map((m, i) => {
           const isPast = m.target_date
             ? new Date(m.target_date) < new Date() && m.status !== "completed"
             : false;
           const isEditing = editingId === m.id;
+          const isCompleted = m.status === "completed";
 
           return (
             <motion.div
               key={m.id}
-              animate={m.status === "completed" ? { scale: [1, 1.02, 1] } : {}}
+              animate={isCompleted ? { scale: [1, 1.02, 1] } : {}}
               transition={{ duration: 0.2 }}
-              className={`p-4 rounded-[14px] ${
-                m.status === "completed"
-                  ? "bg-black/3 opacity-60"
-                  : m.status === "blocked"
-                    ? "bg-black/8"
-                    : isPast
-                      ? "bg-black/8"
-                      : "bg-black/5"
-              }`}
+              style={{
+                padding: "18px 0",
+                borderBottom: i === milestones.length - 1 ? "none" : `1px solid ${COLORS.blue}`,
+                opacity: isCompleted ? 0.5 : 1,
+              }}
             >
-              <div className="flex items-start gap-3">
-                <span
-                  className="w-3 h-3 rounded-full flex-shrink-0 mt-1.5"
-                  style={{ backgroundColor: STATUS_COLORS[m.status] }}
-                />
-                <div className="flex-1 min-w-0">
+              <div style={{ display: "flex", alignItems: "flex-start", gap: 12 }}>
+                <span style={{ paddingTop: 6 }}>
+                  <StatusDot status={m.status} />
+                </span>
+                <div style={{ flex: 1, minWidth: 0 }}>
                   {isEditing ? (
                     <div>
                       <input
                         value={editForm.name}
                         onChange={(e) => setEditForm((f) => ({ ...f, name: e.target.value }))}
-                        className="w-full px-3 py-2 text-[15px] mb-2"
+                        style={{ ...inputStyle, marginBottom: 8 }}
                         autoFocus
                       />
                       <input
                         type="date"
                         value={editForm.target_date}
                         onChange={(e) => setEditForm((f) => ({ ...f, target_date: e.target.value }))}
-                        className="w-full px-3 py-2 text-[14px] mb-2"
+                        style={{ ...inputStyle, marginBottom: 8 }}
                       />
-                      <div className="flex gap-2">
+                      <div style={{ display: "flex", gap: 8 }}>
                         <button
                           onClick={() => saveEdit(m.id)}
-                          className="label-pill bg-black/22 cursor-pointer"
+                          style={{
+                            padding: "6px 14px",
+                            fontSize: RAMP.xs,
+                            fontWeight: 700,
+                            background: COLORS.blue,
+                            color: COLORS.bg,
+                            border: "none",
+                            cursor: "pointer",
+                          }}
                         >
                           Save
                         </button>
                         <button
                           onClick={() => setEditingId(null)}
-                          className="label-pill bg-black/5 cursor-pointer"
+                          style={pillButton(false)}
                         >
                           Cancel
                         </button>
@@ -313,32 +402,58 @@ export function MilestoneDetail({
                   ) : (
                     <>
                       <p
-                        className={`text-[15px] font-medium ${m.status === "completed" ? "line-through" : ""}`}
+                        style={{
+                          fontSize: RAMP.sm,
+                          fontWeight: 500,
+                          margin: 0,
+                          textDecoration: isCompleted ? "line-through" : "none",
+                          lineHeight: 1.35,
+                        }}
                       >
                         {m.name}
                       </p>
-                      <p className="text-[12px] opacity-40 mt-0.5">
+                      <p style={{ fontSize: RAMP.xs, opacity: 0.55, margin: "4px 0 0", fontVariantNumeric: "tabular-nums" }}>
                         {m.target_date ? formatDateHuman(m.target_date) : "No date"}
                         {isPast && " (overdue)"}
                       </p>
                       {m.status === "blocked" && blockedNoteFor !== m.id && m.blocked_note && (
-                        <p className="text-[13px] mt-2 p-2 rounded-[8px] bg-[#E85D3A]/15 opacity-85">
-                          <span className="opacity-60">Blocked:</span> {m.blocked_note}
+                        <p
+                          style={{
+                            fontSize: RAMP.xs,
+                            margin: "10px 0 0",
+                            padding: "8px 10px",
+                            border: `1px solid ${COLORS.blue}`,
+                            opacity: 0.85,
+                          }}
+                        >
+                          <span style={{ opacity: 0.6 }}>Blocked:</span> {m.blocked_note}
                         </p>
                       )}
                       {blockedNoteFor === m.id && (
-                        <div className="mt-2">
+                        <div style={{ marginTop: 10 }}>
                           <textarea
                             value={blockedNoteText}
                             onChange={(e) => setBlockedNoteText(e.target.value)}
                             placeholder="Why is this blocked?"
-                            className="w-full px-3 py-2 text-[13px] min-h-[60px] resize-none"
+                            style={{
+                              ...inputStyle,
+                              minHeight: 60,
+                              resize: "none",
+                            }}
                             autoFocus
                           />
-                          <div className="flex gap-2 mt-2">
+                          <div style={{ display: "flex", gap: 8, marginTop: 8 }}>
                             <button
                               onClick={() => confirmBlockedNote(m)}
-                              className="label-pill bg-black/22 cursor-pointer"
+                              style={{
+                                padding: "6px 14px",
+                                fontSize: RAMP.xs,
+                                fontWeight: 700,
+                                background: COLORS.blue,
+                                color: COLORS.bg,
+                                border: "none",
+                                cursor: "pointer",
+                              }}
                             >
                               Save
                             </button>
@@ -347,7 +462,7 @@ export function MilestoneDetail({
                                 setBlockedNoteFor(null);
                                 setBlockedNoteText("");
                               }}
-                              className="label-pill bg-black/5 cursor-pointer"
+                              style={pillButton(false)}
                             >
                               Cancel
                             </button>
@@ -358,34 +473,61 @@ export function MilestoneDetail({
                   )}
                 </div>
                 {!isEditing && (
-                  <div className="flex gap-1 flex-shrink-0">
+                  <div style={{ display: "flex", gap: 2, flexShrink: 0 }}>
                     <button
                       onClick={() => {
                         setEditingId(m.id);
                         setEditForm({ name: m.name, target_date: m.target_date || "" });
                       }}
-                      className="w-8 h-8 flex items-center justify-center text-[12px] opacity-25 hover:opacity-60 transition-opacity rounded-[8px] hover:bg-black/8"
                       aria-label="Edit"
+                      style={{
+                        width: 28,
+                        height: 28,
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        fontSize: RAMP.xs,
+                        background: "transparent",
+                        color: COLORS.blue,
+                        border: "none",
+                        cursor: "pointer",
+                        opacity: 0.45,
+                      }}
+                      className="hover:opacity-100 transition-opacity"
                     >
                       ✎
                     </button>
                     <button
                       onClick={() => deleteMilestone(m.id)}
-                      className="w-8 h-8 flex items-center justify-center text-[16px] opacity-20 hover:opacity-50 rounded-[8px] hover:bg-black/8"
+                      aria-label="Delete"
+                      style={{
+                        width: 28,
+                        height: 28,
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        fontSize: RAMP.sm,
+                        background: "transparent",
+                        color: COLORS.blue,
+                        border: "none",
+                        cursor: "pointer",
+                        opacity: 0.35,
+                      }}
+                      className="hover:opacity-100 transition-opacity"
                     >
-                      x
+                      ×
                     </button>
                   </div>
                 )}
               </div>
 
               {!isEditing && blockedNoteFor !== m.id && (
-                <div className="flex gap-1.5 flex-wrap mt-3 ml-6">
+                <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 12, marginLeft: 22 }}>
                   {STATUS_ORDER.filter((s) => s !== m.status).map((s) => (
                     <button
                       key={s}
                       onClick={() => handleStatusClick(m, s)}
-                      className="label-pill bg-black/15 cursor-pointer hover:bg-black/22 transition-colors text-[10px]"
+                      style={pillButton(false)}
                     >
                       → {STATUS_LABELS[s]}
                     </button>
@@ -398,7 +540,7 @@ export function MilestoneDetail({
       </div>
 
       {milestones.length === 0 && !showForm && (
-        <p className="text-[14px] opacity-35 text-center mt-4">
+        <p style={{ fontSize: RAMP.sm, opacity: 0.5, textAlign: "center", marginTop: 20 }}>
           No milestones yet. Add your first one.
         </p>
       )}
