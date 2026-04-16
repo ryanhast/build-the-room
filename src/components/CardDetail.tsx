@@ -2,6 +2,7 @@
 
 import { motion, AnimatePresence } from "framer-motion";
 import { getCardColors, type CardVariant } from "./BentoCard";
+import { getTextColorForBg } from "@/lib/contrast";
 
 interface CardDetailProps {
   isOpen: boolean;
@@ -10,17 +11,6 @@ interface CardDetailProps {
   variant: CardVariant;
   children: React.ReactNode;
   overrideBg?: string;
-}
-
-function getTextColorForBg(hex: string): { text: string; closeBg: string } {
-  const h = hex.replace("#", "");
-  const r = parseInt(h.substring(0, 2), 16);
-  const g = parseInt(h.substring(2, 4), 16);
-  const b = parseInt(h.substring(4, 6), 16);
-  const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
-  return lum > 0.6
-    ? { text: "#1a1a1a", closeBg: "rgba(0,0,0,0.08)" }
-    : { text: "#FFFFFF", closeBg: "rgba(255,255,255,0.15)" };
 }
 
 export default function CardDetail({

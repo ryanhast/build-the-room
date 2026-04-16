@@ -19,6 +19,11 @@
   --color-card-text: #1a1a1a;
   --color-card-text-light: #FFFFFF;
 
+  /* Editorial palette (landing in the live app per phased migration —
+     new surfaces opt in via the .editorial-canvas class). */
+  --color-editorial-blue: #0037FF;
+  --color-editorial-bg: #FFFFFF;
+
   --font-display: var(--font-space-grotesk), system-ui, sans-serif;
   --font-sans: var(--font-dm-sans), system-ui, sans-serif;
 }
@@ -185,4 +190,63 @@ textarea::placeholder {
 @keyframes pulse-breathe {
   0%, 100% { opacity: 0.25; transform: scale(1); }
   50% { opacity: 0.7; transform: scale(1.4); }
+}
+
+/* =========================================================================
+   Editorial canvas — scoped rules for the new visual system.
+   Surfaces opt in by setting className="editorial-canvas" on their root.
+   Nothing in this block touches the legacy dark UI.
+   ========================================================================= */
+
+.editorial-canvas {
+  background-color: var(--color-editorial-bg);
+  color: var(--color-editorial-blue);
+  font-family: var(--font-display);
+}
+
+/* Blue on blue selection so highlighted text stays legible. */
+.editorial-canvas ::selection {
+  background-color: var(--color-editorial-blue);
+  color: var(--color-editorial-bg);
+}
+
+/* Override the dark-canvas focus: a clean blue ring on white. Only the
+   keyboard-driven :focus-visible gets the ring; clicks stay quiet. */
+.editorial-canvas :focus {
+  outline: none;
+}
+.editorial-canvas :focus-visible {
+  outline: 2px solid var(--color-editorial-blue);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+/* Kill Chrome's yellow autofill flash and paint the field in Editorial
+   colors. -webkit-text-fill-color needed because autofill forces its own. */
+.editorial-canvas input:-webkit-autofill,
+.editorial-canvas input:-webkit-autofill:hover,
+.editorial-canvas input:-webkit-autofill:focus,
+.editorial-canvas textarea:-webkit-autofill,
+.editorial-canvas select:-webkit-autofill {
+  -webkit-box-shadow: 0 0 0 1000px var(--color-editorial-bg) inset;
+          box-shadow: 0 0 0 1000px var(--color-editorial-bg) inset;
+  -webkit-text-fill-color: var(--color-editorial-blue);
+  caret-color: var(--color-editorial-blue);
+  border-color: var(--color-editorial-blue);
+}
+
+/* Base form inputs on the editorial canvas: transparent bg, thin blue rule,
+   blue text. Scoped so we don't break the legacy dark inputs. */
+.editorial-canvas input,
+.editorial-canvas textarea,
+.editorial-canvas select {
+  background-color: transparent;
+  border: 1px solid var(--color-editorial-blue);
+  color: var(--color-editorial-blue);
+  border-radius: 0; /* rules, not pills */
+}
+.editorial-canvas input::placeholder,
+.editorial-canvas textarea::placeholder {
+  color: var(--color-editorial-blue);
+  opacity: 0.45;
 }

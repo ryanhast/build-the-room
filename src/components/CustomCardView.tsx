@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { createClient } from "@/lib/supabase";
+import { getTextColor } from "@/lib/contrast";
 import {
   formatDateISO,
   formatDateHuman,
@@ -98,15 +99,6 @@ export function CustomCardSummary({
   );
 }
 
-function getTextColor(bgHex: string): string {
-  // Parse hex and compute luminance
-  const hex = bgHex.replace("#", "");
-  const r = parseInt(hex.substring(0, 2), 16);
-  const g = parseInt(hex.substring(2, 4), 16);
-  const b = parseInt(hex.substring(4, 6), 16);
-  const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
-  return lum > 0.6 ? "#1a1a1a" : "#FFFFFF";
-}
 
 // ---- Detail view ----
 
