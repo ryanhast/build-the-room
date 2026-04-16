@@ -12,7 +12,7 @@ interface AnimatedNumberProps {
 
 export default function AnimatedNumber({
   value,
-  className = "stat-number",
+  className = "",
   duration = 0.8,
   style,
 }: AnimatedNumberProps) {

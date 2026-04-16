@@ -43,10 +43,13 @@ export default function AuthGuard({
   if (!ready || !user) {
     // Minimal breathing indicator instead of blank flash
     return (
-      <div className="min-h-screen flex items-center justify-center">
+      <div className="editorial-canvas min-h-screen flex items-center justify-center">
         <div
-          className="w-2 h-2 rounded-full bg-dim"
-          style={{ animation: "pulse-breathe 1.4s ease-in-out infinite" }}
+          className="w-2 h-2 rounded-full"
+          style={{
+            backgroundColor: "#0037FF",
+            animation: "pulse-breathe 1.4s ease-in-out infinite",
+          }}
         />
       </div>
     );

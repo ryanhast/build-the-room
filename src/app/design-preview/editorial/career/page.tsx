@@ -6,7 +6,7 @@ import {
   MOCK_CAREER_MILESTONES,
   MOCK_CAREER_STATS,
 } from "../../_mock";
-import { RAMP, CLAMP } from "../_type";
+import { RAMP, CLAMP } from "@/lib/type-scale";
 
 const grotesk = Space_Grotesk({ subsets: ["latin"], weight: ["400", "500", "700"] });
 

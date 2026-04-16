@@ -3,8 +3,7 @@
 import { COLORS, RAMP } from "@/lib/type-scale";
 
 /**
- * Inline status/tag badge. Thin blue rule, no fill — opposite of the old
- * `.label-pill` which relied on a translucent bg on a colored card.
+ * Inline status/tag badge. Thin blue rule, no fill.
  */
 export default function EditorialPill({
   children,

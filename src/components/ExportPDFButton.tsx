@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { COLORS, RAMP } from "@/lib/type-scale";
 import type { Goal } from "@/lib/types";
 import type { GoalMetrics } from "@/lib/metrics";
 import type { ReportPeriod } from "@/lib/dates";
@@ -57,11 +58,22 @@ export default function ExportPDFButton({
     }
   }
 
+  const disabled = generating || goals.length === 0;
   return (
     <button
       onClick={handleExport}
-      disabled={generating || goals.length === 0}
-      className="px-4 py-1.5 text-[12px] font-medium rounded-full border border-white/20 text-text opacity-70 hover:opacity-100 disabled:opacity-20 transition-opacity"
+      disabled={disabled}
+      style={{
+        padding: "6px 14px",
+        fontSize: RAMP.xs,
+        fontWeight: 500,
+        background: "transparent",
+        color: COLORS.blue,
+        border: `1px solid ${COLORS.blue}`,
+        cursor: disabled ? "not-allowed" : "pointer",
+        opacity: disabled ? 0.35 : 1,
+        borderRadius: 0,
+      }}
     >
       {generating ? "Exporting..." : "Export PDF"}
     </button>

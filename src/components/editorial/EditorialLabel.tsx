@@ -3,9 +3,8 @@
 import { COLORS, RAMP } from "@/lib/type-scale";
 
 /**
- * Small blue label used above a section of content. Replaces the old
- * `.card-label` utility (which was uppercase + letter-spaced). Sentence
- * case, weight 500, no transforms — hierarchy comes from size.
+ * Small blue label used above a section of content. Sentence case,
+ * weight 500, no transforms — hierarchy comes from size.
  */
 export default function EditorialLabel({
   children,
