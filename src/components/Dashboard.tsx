@@ -11,10 +11,11 @@ import {
   isSunday,
 } from "@/lib/dates";
 import { mergeSettings, hasSettings } from "@/lib/card-settings";
+import { COLORS, RAMP } from "@/lib/type-scale";
 import type { Goal, WeeklyReview, Job, Contact, Event, Milestone, NetworkingMoment, CardModule, CustomCard, CustomCardEntry } from "@/lib/types";
 
-import BentoCard from "./BentoCard";
-import CardDetail from "./CardDetail";
+import EditorialCard from "./editorial/EditorialCard";
+import EditorialDetail from "./editorial/EditorialDetail";
 import CardSettingsPopover from "./CardSettingsPopover";
 import Reports from "./Reports";
 import { GoalCardSummary, GoalCardDetail } from "./GoalCard";
@@ -78,9 +79,6 @@ export default function Dashboard({ userId, goal, onGoalUpdated, onGoalArchived 
   const cards = goal.enabled_cards || [];
   const has = (c: CardModule) => cards.includes(c);
 
-  const specialCards = (["jobs", "events", "milestones"] as CardModule[]).filter((c) => has(c));
-  const row3Cards = (["fear_log", "networking", "tasks"] as CardModule[]).filter((c) => has(c));
-
   const fetchData = useCallback(async () => {
     const queries: Promise<any>[] = [
       has("daily_proof") ? supabase.from("daily_proofs").select("entry_date").eq("user_id", userId).eq("goal_id", goal.id).eq("entry_date", today) : Promise.resolve({ data: [] }),
@@ -99,7 +97,6 @@ export default function Dashboard({ userId, goal, onGoalUpdated, onGoalArchived 
 
     const [proofsRes, allProofsRes, weekProofsRes, fearsRes, reviewRes, jobsRes, contactsRes, momentsRes, eventsRes, milestonesRes, pendingTasksRes, completedTasksTodayRes] = await Promise.all(queries);
 
-    // Fetch custom cards + their entries in parallel
     const { data: customCardsData } = await supabase
       .from("custom_cards")
       .select("*")
@@ -156,7 +153,6 @@ export default function Dashboard({ userId, goal, onGoalUpdated, onGoalArchived 
   function handleClose() { setExpandedCard(null); fetchData(); }
 
   async function handleSaveSettings(cardId: CardModule, updated: Parameters<typeof mergeSettings>[0]) {
-    // updated here is already the full merged CardSettings
     const { data, error } = await supabase
       .from("goals")
       .update({ card_settings: updated })
@@ -172,165 +168,172 @@ export default function Dashboard({ userId, goal, onGoalUpdated, onGoalArchived 
   const sunday = isSunday(now);
   const reviewMuted = !sunday && !metrics.review;
 
-  type DetailConfig = { title: string; variant: "bet" | "daily" | "weekly" | "fear" | "review" | "job" | "network" | "followup" | "metrics" };
-  const detailConfigs: Record<string, DetailConfig> = {
-    goal: { title: "Goal", variant: "bet" },
-    daily: { title: "Daily Proof", variant: "daily" },
-    fear: { title: "Fear Log", variant: "fear" },
-    review: { title: "Weekly Review", variant: "review" },
-    jobs: { title: "Job Tracker", variant: "job" },
-    network: { title: "Network", variant: "network" },
-    reports: { title: "Reports", variant: "metrics" }, // will use override bg
-    tasks: { title: "Tasks", variant: "weekly" },
-    events: { title: "Events", variant: "job" },
-    milestones: { title: "Milestones", variant: "job" },
+  const detailTitles: Record<string, string> = {
+    goal: "Goal",
+    daily: "Daily Proof",
+    fear: "Fear Log",
+    review: "Weekly Review",
+    jobs: "Job Tracker",
+    network: "Network",
+    reports: "Reports",
+    tasks: "Tasks",
+    events: "Events",
+    milestones: "Milestones",
   };
 
-  const config = expandedCard && !expandedCard.startsWith("custom:") ? detailConfigs[expandedCard] : null;
   const expandedCustomCard = expandedCard?.startsWith("custom:")
     ? customCards.find((c) => c.id === expandedCard.slice(7)) || null
     : null;
-  const row3Cols = row3Cards.length === 0 ? "" : row3Cards.length === 1 ? "grid-cols-1" : row3Cards.length === 2 ? "grid-cols-1 sm:grid-cols-2" : "grid-cols-1 sm:grid-cols-3";
 
-  // Helper to wire gear icon click
   const gearHandler = (cardId: CardModule) =>
     hasSettings(cardId) ? () => setSettingsCard(cardId) : undefined;
 
+  // Stacked order: Goal → Daily Proof → Jobs → Events → Milestones →
+  // Fear Log → Networking → Tasks → Custom cards → + Create → Review → Reports
+  let idx = 0;
+  const cardsList: React.ReactNode[] = [];
+
+  cardsList.push(
+    <EditorialCard
+      key="goal"
+      index={idx++}
+      onClick={() => setExpandedCard("goal")}
+      accentColor={goal.color}
+    >
+      <GoalCardSummary goal={goal} />
+    </EditorialCard>
+  );
+
+  if (has("daily_proof")) {
+    cardsList.push(
+      <EditorialCard key="daily" index={idx++} topRule onClick={() => setExpandedCard("daily")} onSettings={gearHandler("daily_proof")}>
+        <DailyProofCard streak={metrics.streak} todayCount={metrics.todayProofCount} weekCount={metrics.weekProofCount} goal={goal} />
+      </EditorialCard>
+    );
+  }
+  if (has("jobs")) {
+    cardsList.push(
+      <EditorialCard key="jobs" index={idx++} topRule onClick={() => setExpandedCard("jobs")} onSettings={gearHandler("jobs")}>
+        <JobTrackerCard jobs={metrics.jobs} goal={goal} />
+      </EditorialCard>
+    );
+  }
+  if (has("events")) {
+    cardsList.push(
+      <EditorialCard key="events" index={idx++} topRule onClick={() => setExpandedCard("events")} onSettings={gearHandler("events")}>
+        <EventsCard events={metrics.events} />
+      </EditorialCard>
+    );
+  }
+  if (has("milestones")) {
+    cardsList.push(
+      <EditorialCard key="milestones" index={idx++} topRule onClick={() => setExpandedCard("milestones")}>
+        <MilestoneCard milestones={metrics.milestones} />
+      </EditorialCard>
+    );
+  }
+  if (has("fear_log")) {
+    cardsList.push(
+      <EditorialCard key="fear" index={idx++} topRule onClick={() => setExpandedCard("fear")} onSettings={gearHandler("fear_log")}>
+        <FearLogCard logged={metrics.fearsLogged} survived={metrics.fearsSurvived} weekCount={metrics.weekFearsCount} goal={goal} />
+      </EditorialCard>
+    );
+  }
+  if (has("networking")) {
+    cardsList.push(
+      <EditorialCard key="network" index={idx++} topRule onClick={() => setExpandedCard("network")} onSettings={gearHandler("networking")}>
+        <NetworkingCard moments={metrics.moments} contacts={metrics.contacts} goal={goal} />
+      </EditorialCard>
+    );
+  }
+  if (has("tasks")) {
+    cardsList.push(
+      <EditorialCard key="tasks" index={idx++} topRule onClick={() => setExpandedCard("tasks")}>
+        <TasksCard pendingCount={metrics.pendingTasks} completedToday={metrics.completedTasksToday} />
+      </EditorialCard>
+    );
+  }
+
+  for (const card of customCards) {
+    cardsList.push(
+      <EditorialCard
+        key={`custom:${card.id}`}
+        index={idx++}
+        topRule
+        onClick={() => setExpandedCard(`custom:${card.id}`)}
+        accentColor={card.color}
+      >
+        <CustomCardSummary card={card} entries={customEntries[card.id] || []} />
+      </EditorialCard>
+    );
+  }
+
   return (
     <>
-      <div className="px-4 pb-8">
-        {/* Row 1: Goal Card - full width */}
-        <div className="mb-3">
-          <BentoCard variant="bet" index={0} onClick={() => setExpandedCard("goal")}
-            className="!rounded-[22px]" style-override={goal.color}>
-            <GoalCardSummary goal={goal} />
-          </BentoCard>
-        </div>
+      <div className="px-6">
+        {cardsList}
 
-        {/* Row 2: Daily Proof + Special cards */}
-        {(has("daily_proof") || specialCards.length > 0) && (() => {
-          const row2Count = (has("daily_proof") ? 1 : 0) + specialCards.length;
-          // If odd number of cards, the last one spans both columns to avoid an orphan
-          const lastFullWidth = row2Count > 1 && row2Count % 2 === 1;
-          const lastIdx = row2Count - 1;
-          const spanClass = (i: number) => (lastFullWidth && i === lastIdx ? "sm:col-span-2" : "");
-
-          let i = 0;
-          return (
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
-              {has("daily_proof") && (() => {
-                const myIdx = i++;
-                return (
-                  <BentoCard key="daily" variant="daily" index={1} onClick={() => setExpandedCard("daily")} onSettings={gearHandler("daily_proof")} className={spanClass(myIdx)}>
-                    <DailyProofCard streak={metrics.streak} todayCount={metrics.todayProofCount} weekCount={metrics.weekProofCount} goal={goal} />
-                  </BentoCard>
-                );
-              })()}
-              {specialCards.map((card) => {
-                const myIdx = i++;
-                const sc = spanClass(myIdx);
-                if (card === "jobs") {
-                  return (
-                    <BentoCard key="jobs" variant="job" index={2 + myIdx} onClick={() => setExpandedCard("jobs")} onSettings={gearHandler("jobs")} className={sc}>
-                      <JobTrackerCard jobs={metrics.jobs} goal={goal} />
-                    </BentoCard>
-                  );
-                }
-                if (card === "events") {
-                  return (
-                    <BentoCard key="events" variant="job" index={2 + myIdx} onClick={() => setExpandedCard("events")} onSettings={gearHandler("events")} className={sc}>
-                      <EventsCard events={metrics.events} />
-                    </BentoCard>
-                  );
-                }
-                if (card === "milestones") {
-                  return (
-                    <BentoCard key="milestones" variant="job" index={2 + myIdx} onClick={() => setExpandedCard("milestones")} className={sc}>
-                      <MilestoneCard milestones={metrics.milestones} />
-                    </BentoCard>
-                  );
-                }
-                return null;
-              })}
-            </div>
-          );
-        })()}
-
-        {/* Row 3: Fear Log, Networking, Tasks (dynamic) */}
-        {row3Cards.length > 0 && (
-          <div className={`grid ${row3Cols} gap-3 mb-3`}>
-            {has("fear_log") && (
-              <BentoCard variant="fear" index={3} onClick={() => setExpandedCard("fear")} onSettings={gearHandler("fear_log")}>
-                <FearLogCard logged={metrics.fearsLogged} survived={metrics.fearsSurvived} weekCount={metrics.weekFearsCount} goal={goal} />
-              </BentoCard>
-            )}
-            {has("networking") && (
-              <BentoCard variant="network" index={4} onClick={() => setExpandedCard("network")} onSettings={gearHandler("networking")}>
-                <NetworkingCard moments={metrics.moments} contacts={metrics.contacts} goal={goal} />
-              </BentoCard>
-            )}
-            {has("tasks") && (
-              <BentoCard variant="weekly" index={5} onClick={() => setExpandedCard("tasks")}>
-                <TasksCard pendingCount={metrics.pendingTasks} completedToday={metrics.completedTasksToday} />
-              </BentoCard>
-            )}
-          </div>
-        )}
-
-        {/* Custom cards row */}
-        {customCards.length > 0 && (() => {
-          const count = customCards.length;
-          const lastFullWidth = count > 1 && count % 2 === 1;
-          return (
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
-              {customCards.map((card, i) => (
-                <BentoCard
-                  key={card.id}
-                  variant="metrics"
-                  index={7 + i}
-                  onClick={() => setExpandedCard(`custom:${card.id}`)}
-                  overrideBg={card.color}
-                  className={lastFullWidth && i === count - 1 ? "sm:col-span-2" : ""}
-                >
-                  <CustomCardSummary card={card} entries={customEntries[card.id] || []} />
-                </BentoCard>
-              ))}
-            </div>
-          );
-        })()}
-
-        {/* Create custom card: dashed-border card matching grid style */}
+        {/* Create custom card — dashed blue rule row */}
         <button
           onClick={() => {
             setEditingCustomCard(null);
             setCreatorOpen(true);
           }}
-          className="w-full mb-3 p-6 rounded-[22px] border-2 border-dashed border-white/15 bg-transparent text-dim opacity-55 hover:opacity-85 hover:border-white/25 transition-all duration-150 flex items-center justify-center gap-2"
+          style={{
+            width: "100%",
+            padding: "28px 4px",
+            borderTop: `1px solid ${COLORS.blue}`,
+            background: "transparent",
+            color: COLORS.blue,
+            cursor: "pointer",
+            textAlign: "left",
+            display: "flex",
+            alignItems: "center",
+            gap: 12,
+            opacity: 0.6,
+          }}
+          className="hover:opacity-100 transition-opacity"
         >
-          <span className="text-[20px] font-light">+</span>
-          <span className="text-[14px] font-medium">Create custom card</span>
+          <span style={{ fontSize: RAMP.md, fontWeight: 400, lineHeight: 1 }}>+</span>
+          <span style={{ fontSize: RAMP.sm, fontWeight: 500 }}>Create custom card</span>
         </button>
 
-        {/* Row 4: Review - always full width */}
-        <BentoCard variant="review" index={6} onClick={() => setExpandedCard("review")} muted={reviewMuted}>
+        {/* Weekly Review */}
+        <EditorialCard
+          key="review"
+          index={idx++}
+          topRule
+          onClick={() => setExpandedCard("review")}
+          muted={reviewMuted}
+        >
           <ReviewCard review={metrics.review} />
-        </BentoCard>
+        </EditorialCard>
 
-        {/* Reports: proper button as a grid card */}
+        {/* Reports — simple row, no settings */}
         <button
           onClick={() => setExpandedCard("reports")}
-          className="w-full mt-3 p-5 rounded-[22px] bg-white/6 hover:bg-white/10 transition-colors text-text flex items-center justify-between"
+          style={{
+            width: "100%",
+            padding: "28px 4px",
+            borderTop: `1px solid ${COLORS.blue}`,
+            background: "transparent",
+            color: COLORS.blue,
+            cursor: "pointer",
+            textAlign: "left",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+          }}
+          className="hover:opacity-70 transition-opacity"
         >
-          <div className="text-left">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.08em] opacity-50">
-              Reports
-            </p>
-            <p className="text-[15px] font-medium mt-0.5">
+          <div>
+            <p style={{ fontSize: RAMP.xs, fontWeight: 500, margin: 0 }}>Reports</p>
+            <p style={{ fontSize: RAMP.md, fontWeight: 500, margin: "6px 0 0" }}>
               View live metrics across goals
             </p>
           </div>
-          <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="opacity-50">
-            <polyline points="6 3 13 9 6 15" />
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <polyline points="5 2 10 7 5 12" />
           </svg>
         </button>
       </div>
@@ -348,7 +351,7 @@ export default function Dashboard({ userId, goal, onGoalUpdated, onGoalArchived 
       <CustomCardCreator
         isOpen={creatorOpen}
         onClose={() => setCreatorOpen(false)}
-        onSaved={(saved) => {
+        onSaved={() => {
           setCreatorOpen(false);
           setEditingCustomCard(null);
           fetchData();
@@ -359,13 +362,12 @@ export default function Dashboard({ userId, goal, onGoalUpdated, onGoalArchived 
       />
 
       {/* Expanded card detail overlay (predefined) */}
-      {config && (
-        <CardDetail
+      {expandedCard && !expandedCard.startsWith("custom:") && detailTitles[expandedCard] && (
+        <EditorialDetail
           isOpen={!!expandedCard}
           onClose={handleClose}
-          title={config.title}
-          variant={config.variant}
-          overrideBg={expandedCard === "reports" ? "#000000" : undefined}
+          title={detailTitles[expandedCard]}
+          accentColor={expandedCard === "goal" ? goal.color : undefined}
         >
           {expandedCard === "goal" && <GoalCardDetail userId={userId} goal={goal} onGoalUpdated={onGoalUpdated} onArchive={onGoalArchived} />}
           {expandedCard === "daily" && <DailyProofDetail userId={userId} goalId={goal.id} />}
@@ -377,17 +379,16 @@ export default function Dashboard({ userId, goal, onGoalUpdated, onGoalArchived 
           {expandedCard === "events" && <EventsDetail userId={userId} goalId={goal.id} />}
           {expandedCard === "milestones" && <MilestoneDetail userId={userId} goalId={goal.id} />}
           {expandedCard === "reports" && <Reports userId={userId} />}
-        </CardDetail>
+        </EditorialDetail>
       )}
 
       {/* Expanded custom card detail */}
       {expandedCustomCard && (
-        <CardDetail
+        <EditorialDetail
           isOpen={!!expandedCard}
           onClose={handleClose}
           title={expandedCustomCard.name}
-          variant="metrics"
-          overrideBg={expandedCustomCard.color}
+          accentColor={expandedCustomCard.color}
         >
           <CustomCardDetail
             card={expandedCustomCard}
@@ -403,7 +404,7 @@ export default function Dashboard({ userId, goal, onGoalUpdated, onGoalArchived 
               fetchData();
             }}
           />
-        </CardDetail>
+        </EditorialDetail>
       )}
     </>
   );

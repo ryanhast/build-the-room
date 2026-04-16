@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { COLORS, RAMP } from "@/lib/type-scale";
 import type { Goal } from "@/lib/types";
 
 interface GoalSwiperProps {
@@ -44,22 +45,44 @@ export default function GoalSwiper({
 
   return (
     <div className="w-full">
-      <div className="px-5 pt-6 pb-4 flex gap-2 overflow-x-auto items-center">
+      <div
+        className="flex gap-2 overflow-x-auto items-center"
+        style={{
+          padding: "20px 24px 16px",
+          borderBottom: `1px solid ${COLORS.blue}`,
+        }}
+      >
         {goals.map((goal, i) => {
           const isActive = i === activeIndex;
           return (
             <button
               key={goal.id}
               onClick={() => onChangeIndex(i)}
-              className={`flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-all duration-200 ${
-                isActive
-                  ? "bg-white text-[#000000]"
-                  : "bg-[rgba(255,255,255,0.08)] text-[rgba(255,255,255,0.55)] hover:text-[rgba(255,255,255,0.8)]"
-              }`}
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: 8,
+                padding: "6px 14px",
+                border: `1px solid ${COLORS.blue}`,
+                background: isActive ? COLORS.blue : "transparent",
+                color: isActive ? COLORS.bg : COLORS.blue,
+                fontSize: RAMP.xs,
+                fontWeight: 500,
+                whiteSpace: "nowrap",
+                cursor: "pointer",
+                borderRadius: 0,
+                transition: "background 150ms, color 150ms",
+              }}
             >
               <span
-                className="w-2 h-2 rounded-full flex-shrink-0"
-                style={{ backgroundColor: goal.color }}
+                aria-hidden
+                style={{
+                  display: "inline-block",
+                  width: 8,
+                  height: 8,
+                  backgroundColor: goal.color,
+                  flexShrink: 0,
+                }}
               />
               {goal.short_name || goal.title.split(" ").slice(0, 2).join(" ")}
             </button>
@@ -68,7 +91,21 @@ export default function GoalSwiper({
         {onAddGoal && (
           <button
             onClick={onAddGoal}
-            className="flex items-center justify-center w-8 h-8 rounded-full bg-[rgba(255,255,255,0.08)] text-[rgba(255,255,255,0.4)] hover:text-[rgba(255,255,255,0.7)] transition-colors flex-shrink-0"
+            aria-label="New goal"
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              justifyContent: "center",
+              width: 28,
+              height: 28,
+              border: `1px solid ${COLORS.blue}`,
+              background: "transparent",
+              color: COLORS.blue,
+              fontSize: RAMP.sm,
+              lineHeight: 1,
+              cursor: "pointer",
+              flexShrink: 0,
+            }}
           >
             +
           </button>

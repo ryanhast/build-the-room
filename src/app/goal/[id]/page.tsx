@@ -66,9 +66,9 @@ function GoalPageContent({ user, goalId }: { user: User; goalId: string }) {
   }
 
   return (
-    <>
+    <main className="editorial-canvas min-h-screen">
       <HomeNav />
-      <div className="max-w-[720px] mx-auto pb-8">
+      <div className="max-w-[880px] mx-auto pb-16">
         <GoalSwiper
           goals={goals}
           activeIndex={activeIndex}
@@ -90,19 +90,27 @@ function GoalPageContent({ user, goalId }: { user: User; goalId: string }) {
           onCreated={handleGoalCreated}
           userId={user.id}
         />
-        <div className="px-5 pb-8 text-center">
+        <div className="px-6 pt-8 pb-8 text-center">
           <button
             onClick={async () => {
               await supabase.auth.signOut();
               window.location.href = "/login";
             }}
-            className="text-[12px] text-dim opacity-30 hover:opacity-60 transition-opacity"
+            style={{
+              fontSize: 12,
+              color: "#0037FF",
+              opacity: 0.4,
+              background: "transparent",
+              border: "none",
+              cursor: "pointer",
+            }}
+            className="hover:opacity-80 transition-opacity"
           >
             Sign out
           </button>
         </div>
       </div>
-    </>
+    </main>
   );
 }
 

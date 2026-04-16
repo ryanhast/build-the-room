@@ -1,8 +1,9 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
 import { SETTINGS_CONFIG, getSetting, mergeSettings } from "@/lib/card-settings";
+import EditorialModal from "./editorial/EditorialModal";
+import { COLORS, RAMP } from "@/lib/type-scale";
 import type { CardModule, Goal, CardSettings } from "@/lib/types";
 
 interface CardSettingsPopoverProps {
@@ -19,6 +20,13 @@ const CARD_LABELS: Record<string, string> = {
   jobs: "Jobs",
   networking: "Networking",
   events: "Events",
+};
+
+const inputStyle: React.CSSProperties = {
+  width: "100%",
+  padding: "10px 12px",
+  fontSize: RAMP.sm,
+  lineHeight: 1.3,
 };
 
 export default function CardSettingsPopover({
@@ -40,7 +48,13 @@ export default function CardSettingsPopover({
     setValues(initial);
   }, [cardId, goal]);
 
-  if (!cardId) return null;
+  if (!cardId) {
+    return (
+      <EditorialModal isOpen={false} onClose={onClose} title="" variant="sheet">
+        <></>
+      </EditorialModal>
+    );
+  }
 
   const fields = SETTINGS_CONFIG[cardId] || [];
   const label = CARD_LABELS[cardId] || cardId;
@@ -62,85 +76,69 @@ export default function CardSettingsPopover({
   }
 
   return (
-    <AnimatePresence>
-      {isOpen && (
-        <>
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={onClose}
-            className="fixed inset-0 z-40 bg-black/60 dark-form"
-          />
-          <motion.div
-            initial={{ opacity: 0, y: "100%" }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: "100%" }}
-            transition={{ type: "spring", damping: 28, stiffness: 300 }}
-            className="fixed bottom-0 left-0 right-0 z-50 bg-[#1a1a1a] rounded-t-[22px] px-5 pt-6 pb-[env(safe-area-inset-bottom)] dark-form"
+    <EditorialModal
+      isOpen={isOpen}
+      onClose={onClose}
+      title={`${label} settings`}
+      variant="sheet"
+      maxWidth={560}
+    >
+      {fields.map((field) => (
+        <div key={field.key} style={{ marginBottom: 16 }}>
+          <label
+            style={{
+              display: "block",
+              fontSize: RAMP.xs,
+              fontWeight: 500,
+              color: COLORS.blue,
+              marginBottom: 8,
+            }}
           >
-            <div className="max-w-[640px] mx-auto pb-8">
-              <div className="flex items-center justify-between mb-6">
-                <h3
-                  className="text-[18px] font-bold text-text"
-                  style={{ fontFamily: "var(--font-display)" }}
-                >
-                  {label} settings
-                </h3>
-                <button
-                  onClick={onClose}
-                  className="w-9 h-9 flex items-center justify-center rounded-full bg-white/8"
-                >
-                  <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-                    <line x1="3" y1="3" x2="13" y2="13" />
-                    <line x1="13" y1="3" x2="3" y2="13" />
-                  </svg>
-                </button>
-              </div>
+            {field.label}
+          </label>
+          {field.type === "number" ? (
+            <input
+              type="number"
+              value={values[field.key] ?? ""}
+              min={field.min}
+              max={field.max}
+              onChange={(e) =>
+                setValues((v) => ({
+                  ...v,
+                  [field.key]: e.target.value === "" ? "" : parseFloat(e.target.value),
+                }))
+              }
+              style={inputStyle}
+            />
+          ) : (
+            <input
+              type="text"
+              value={String(values[field.key] ?? "")}
+              onChange={(e) =>
+                setValues((v) => ({ ...v, [field.key]: e.target.value }))
+              }
+              style={inputStyle}
+            />
+          )}
+        </div>
+      ))}
 
-              {fields.map((field) => (
-                <div key={field.key} className="mb-4">
-                  <label className="text-[12px] opacity-55 block mb-2 text-text">
-                    {field.label}
-                  </label>
-                  {field.type === "number" ? (
-                    <input
-                      type="number"
-                      value={values[field.key] ?? ""}
-                      min={field.min}
-                      max={field.max}
-                      onChange={(e) =>
-                        setValues((v) => ({
-                          ...v,
-                          [field.key]: e.target.value === "" ? "" : parseFloat(e.target.value),
-                        }))
-                      }
-                      className="w-full px-4 py-3 text-[15px] text-text"
-                    />
-                  ) : (
-                    <input
-                      type="text"
-                      value={String(values[field.key] ?? "")}
-                      onChange={(e) =>
-                        setValues((v) => ({ ...v, [field.key]: e.target.value }))
-                      }
-                      className="w-full px-4 py-3 text-[15px] text-text"
-                    />
-                  )}
-                </div>
-              ))}
-
-              <button
-                onClick={handleSave}
-                className="w-full mt-4 py-3 text-[15px] font-bold rounded-[14px] transition-opacity duration-150"
-                style={{ backgroundColor: goal.color, color: "#1a1a1a" }}
-              >
-                Save
-              </button>
-            </div>
-          </motion.div>
-        </>
-      )}
-    </AnimatePresence>
+      <button
+        onClick={handleSave}
+        style={{
+          width: "100%",
+          marginTop: 8,
+          padding: "12px 16px",
+          fontSize: RAMP.sm,
+          fontWeight: 700,
+          background: COLORS.blue,
+          color: COLORS.bg,
+          border: "none",
+          cursor: "pointer",
+        }}
+      >
+        Save
+      </button>
+    </EditorialModal>
   );
 }
