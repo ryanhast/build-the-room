@@ -3,27 +3,76 @@
 import { useState, useEffect } from "react";
 import { createClient } from "@/lib/supabase";
 import { daysUntil, formatDateHuman } from "@/lib/dates";
+import { COLORS, RAMP } from "@/lib/type-scale";
+import EditorialLabel from "./editorial/EditorialLabel";
 import type { Goal } from "@/lib/types";
-import { CardLabel } from "./BentoCard";
+
+const inputStyle: React.CSSProperties = {
+  width: "100%",
+  padding: "10px 12px",
+  fontSize: RAMP.sm,
+  lineHeight: 1.3,
+};
+
+const pillButton = (active: boolean, extra?: React.CSSProperties): React.CSSProperties => ({
+  padding: "4px 10px",
+  border: `1px solid ${COLORS.blue}`,
+  background: active ? COLORS.blue : "transparent",
+  color: active ? COLORS.bg : COLORS.blue,
+  fontSize: RAMP.xs,
+  fontWeight: 500,
+  cursor: "pointer",
+  borderRadius: 0,
+  ...extra,
+});
+
+const primaryButton: React.CSSProperties = {
+  padding: "10px 18px",
+  fontSize: RAMP.sm,
+  fontWeight: 700,
+  background: COLORS.blue,
+  color: COLORS.bg,
+  border: "none",
+  cursor: "pointer",
+};
 
 export function GoalCardSummary({ goal }: { goal: Goal }) {
   const days = goal.deadline ? Math.max(0, daysUntil(goal.deadline)) : null;
   return (
     <div>
-      <CardLabel variant="bet">Goal</CardLabel>
+      <EditorialLabel>Goal</EditorialLabel>
       <h3
-        className="text-[22px] font-bold leading-tight mb-3"
-        style={{ fontFamily: "var(--font-display)" }}
+        style={{
+          fontSize: RAMP.lg,
+          fontWeight: 700,
+          lineHeight: 1.1,
+          letterSpacing: "-0.01em",
+          color: COLORS.blue,
+          margin: "8px 0 10px",
+        }}
       >
         {goal.title}
       </h3>
       {goal.measurement && (
-        <p className="text-[14px] leading-relaxed opacity-65 mb-4 line-clamp-3">
+        <p
+          style={{
+            fontSize: RAMP.sm,
+            lineHeight: 1.45,
+            opacity: 0.7,
+            margin: "0 0 12px",
+            display: "-webkit-box",
+            WebkitLineClamp: 3,
+            WebkitBoxOrient: "vertical",
+            overflow: "hidden",
+          }}
+        >
           {goal.measurement}
         </p>
       )}
       {days !== null && (
-        <p className="text-[13px] opacity-40">{days} days left</p>
+        <p style={{ fontSize: RAMP.xs, opacity: 0.55, margin: 0, fontVariantNumeric: "tabular-nums" }}>
+          {days} days left
+        </p>
       )}
     </div>
   );
@@ -126,66 +175,44 @@ export function GoalCardDetail({
   if (editing) {
     return (
       <div>
-        <div className="mb-4">
-          <label
-            className="text-[11px] font-semibold uppercase tracking-[0.08em] opacity-45 block mb-2"
-          >
-            Goal title
-          </label>
+        <div style={{ marginBottom: 16 }}>
+          <EditorialLabel>Goal title</EditorialLabel>
           <textarea
             value={form.title}
-            onChange={(e) =>
-              setForm((f) => ({ ...f, title: e.target.value }))
-            }
-            className="w-full px-4 py-3 text-[16px] min-h-[80px] resize-none"
+            onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))}
+            style={{ ...inputStyle, minHeight: 80, resize: "none", marginTop: 8 }}
           />
         </div>
-        <div className="mb-4">
-          <label className="text-[11px] font-semibold uppercase tracking-[0.08em] opacity-45 block mb-2">
-            Tab name
-          </label>
+        <div style={{ marginBottom: 16 }}>
+          <EditorialLabel>Tab name</EditorialLabel>
           <input
             value={form.short_name}
             onChange={(e) => setForm((f) => ({ ...f, short_name: e.target.value }))}
             placeholder="Short name for tab (e.g. Career)"
-            className="w-full px-4 py-3 text-[15px]"
+            style={{ ...inputStyle, marginTop: 8 }}
             maxLength={20}
           />
         </div>
-        <div className="mb-4">
-          <label
-            className="text-[11px] font-semibold uppercase tracking-[0.08em] opacity-45 block mb-2"
-          >
-            Measurement
-          </label>
+        <div style={{ marginBottom: 16 }}>
+          <EditorialLabel>Measurement</EditorialLabel>
           <textarea
             value={form.measurement}
-            onChange={(e) =>
-              setForm((f) => ({ ...f, measurement: e.target.value }))
-            }
-            className="w-full px-4 py-3 text-[15px] min-h-[120px] resize-none"
+            onChange={(e) => setForm((f) => ({ ...f, measurement: e.target.value }))}
+            style={{ ...inputStyle, minHeight: 120, resize: "none", marginTop: 8 }}
           />
         </div>
-        <div className="mb-6">
-          <label
-            className="text-[11px] font-semibold uppercase tracking-[0.08em] opacity-45 block mb-2"
-          >
-            Deadline
-          </label>
+        <div style={{ marginBottom: 20 }}>
+          <EditorialLabel>Deadline</EditorialLabel>
           <input
             type="date"
             value={form.deadline}
-            onChange={(e) =>
-              setForm((f) => ({ ...f, deadline: e.target.value }))
-            }
-            className="w-full px-4 py-3 text-[15px]"
+            onChange={(e) => setForm((f) => ({ ...f, deadline: e.target.value }))}
+            style={{ ...inputStyle, marginTop: 8 }}
           />
         </div>
-        <div className="mb-6">
-          <label className="text-[11px] font-semibold uppercase tracking-[0.08em] opacity-45 block mb-3">
-            Enabled cards
-          </label>
-          <div className="flex flex-wrap gap-2">
+        <div style={{ marginBottom: 24 }}>
+          <EditorialLabel>Enabled cards</EditorialLabel>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 10 }}>
             {["daily_proof", "tasks", "fear_log", "networking", "jobs", "events", "milestones"].map((card) => {
               const labels: Record<string, string> = {
                 daily_proof: "Daily Proof", tasks: "Tasks", fear_log: "Fear Log",
@@ -193,21 +220,15 @@ export function GoalCardDetail({
               };
               const isOn = form.enabled_cards.includes(card as any);
               return (
-                <button key={card} onClick={() => toggleCard(card)}
-                  className={`label-pill cursor-pointer transition-colors ${isOn ? "bg-black/15" : "bg-black/5 opacity-40"}`}>
+                <button key={card} onClick={() => toggleCard(card)} style={pillButton(isOn)}>
                   {labels[card]}
                 </button>
               );
             })}
           </div>
         </div>
-        <div className="flex gap-2">
-          <button
-            onClick={save}
-            className="px-5 py-2.5 text-[14px] font-medium rounded-[10px] bg-black/12"
-          >
-            Save
-          </button>
+        <div style={{ display: "flex", gap: 8 }}>
+          <button onClick={save} style={primaryButton}>Save</button>
           <button
             onClick={() => {
               setEditing(false);
@@ -219,7 +240,7 @@ export function GoalCardDetail({
                 enabled_cards: goal.enabled_cards || [],
               });
             }}
-            className="px-4 py-2.5 text-[14px] opacity-45"
+            style={pillButton(false)}
           >
             Cancel
           </button>
@@ -230,104 +251,133 @@ export function GoalCardDetail({
 
   return (
     <div>
-      {/* Edit button */}
-      <div className="flex justify-end mb-4">
+      {/* Edit action */}
+      <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: 16 }}>
         <button
           onClick={() => setEditing(true)}
-          className="w-9 h-9 flex items-center justify-center rounded-full bg-black/8"
+          aria-label="Edit goal"
+          style={{
+            width: 32,
+            height: 32,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            background: "transparent",
+            color: COLORS.blue,
+            border: `1px solid ${COLORS.blue}`,
+            cursor: "pointer",
+            borderRadius: 0,
+          }}
+          className="hover:opacity-70 transition-opacity"
         >
-          <svg
-            width="14"
-            height="14"
-            viewBox="0 0 14 14"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
             <path d="M10 1.5l2.5 2.5L4.5 12H2v-2.5L10 1.5z" />
           </svg>
         </button>
       </div>
 
       <h3
-        className="text-[26px] font-bold leading-tight mb-4"
-        style={{ fontFamily: "var(--font-display)" }}
+        style={{
+          fontSize: RAMP.xl,
+          fontWeight: 700,
+          lineHeight: 1.05,
+          letterSpacing: "-0.02em",
+          color: COLORS.blue,
+          margin: "0 0 16px",
+        }}
       >
         {goal.title}
       </h3>
 
       {goal.measurement && (
-        <p className="text-[16px] leading-relaxed opacity-70 mb-6">
+        <p
+          style={{
+            fontSize: RAMP.md,
+            lineHeight: 1.45,
+            opacity: 0.75,
+            margin: "0 0 24px",
+          }}
+        >
           {goal.measurement}
         </p>
       )}
 
       {days !== null && (
-        <div className="flex items-baseline gap-2 mb-8 pb-6 border-b border-black/10">
+        <div
+          style={{
+            display: "flex",
+            alignItems: "baseline",
+            gap: 12,
+            paddingBottom: 20,
+            marginBottom: 24,
+            borderBottom: `1px solid rgba(0,55,255,0.3)`,
+          }}
+        >
           <span
-            className="text-[36px] font-bold"
-            style={{ fontFamily: "var(--font-display)" }}
+            style={{
+              fontSize: RAMP["2xl"],
+              fontWeight: 700,
+              lineHeight: 1,
+              letterSpacing: "-0.02em",
+              fontVariantNumeric: "tabular-nums",
+            }}
           >
             {days}
           </span>
-          <span className="text-[15px] opacity-45">
+          <span style={{ fontSize: RAMP.sm, opacity: 0.55 }}>
             days left{goal.deadline ? ` (due ${formatDateHuman(goal.deadline)})` : ""}
           </span>
         </div>
       )}
 
-      <div className="grid grid-cols-2 gap-4 mb-8">
-        <div className="p-4 rounded-[14px] bg-black/10">
-          <p
-            className="text-[28px] font-bold"
-            style={{ fontFamily: "var(--font-display)" }}
-          >
-            {stats.proofsCount}
-          </p>
-          <p className="text-[12px] opacity-45 mt-1">proofs logged</p>
-        </div>
-        <div className="p-4 rounded-[14px] bg-black/10">
-          <p
-            className="text-[28px] font-bold"
-            style={{ fontFamily: "var(--font-display)" }}
-          >
-            {stats.fearsLogged}
-          </p>
-          <p className="text-[12px] opacity-45 mt-1">
-            fears ({stats.fearsSurvived} survived)
-          </p>
-        </div>
-        <div className="p-4 rounded-[14px] bg-black/10">
-          <p
-            className="text-[28px] font-bold"
-            style={{ fontFamily: "var(--font-display)" }}
-          >
-            {stats.followUpsDone}
-          </p>
-          <p className="text-[12px] opacity-45 mt-1">follow-ups done</p>
-        </div>
+      {/* Stats grid */}
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: 16, marginBottom: 32 }}>
+        {[
+          { label: "proofs logged", value: stats.proofsCount },
+          { label: `fears (${stats.fearsSurvived} survived)`, value: stats.fearsLogged },
+          { label: "follow-ups done", value: stats.followUpsDone },
+        ].map((s) => (
+          <div key={s.label} style={{ padding: "16px 0", borderTop: `1px solid ${COLORS.blue}` }}>
+            <p
+              style={{
+                fontSize: RAMP.xl,
+                fontWeight: 700,
+                lineHeight: 1,
+                letterSpacing: "-0.02em",
+                fontVariantNumeric: "tabular-nums",
+                margin: 0,
+              }}
+            >
+              {s.value}
+            </p>
+            <p style={{ fontSize: RAMP.xs, opacity: 0.55, margin: "6px 0 0" }}>{s.label}</p>
+          </div>
+        ))}
       </div>
 
       {/* Archive */}
-      <div className="pt-6 border-t border-black/10">
+      <div style={{ paddingTop: 20, borderTop: `1px solid rgba(0,55,255,0.3)` }}>
         {confirmArchive ? (
           <div>
-            <p className="text-[14px] opacity-60 mb-3">
+            <p style={{ fontSize: RAMP.xs, opacity: 0.75, margin: "0 0 12px" }}>
               Archive this goal? It will be hidden from the dashboard but all data is preserved.
             </p>
-            <div className="flex gap-2">
+            <div style={{ display: "flex", gap: 8 }}>
               <button
                 onClick={archiveGoal}
-                className="px-4 py-2 text-[13px] rounded-[10px] bg-black/15"
+                style={{
+                  padding: "8px 16px",
+                  fontSize: RAMP.xs,
+                  fontWeight: 700,
+                  background: COLORS.blue,
+                  color: COLORS.bg,
+                  border: "none",
+                  cursor: "pointer",
+                }}
               >
                 Yes, archive
               </button>
-              <button
-                onClick={() => setConfirmArchive(false)}
-                className="px-4 py-2 text-[13px] opacity-45"
-              >
+              <button onClick={() => setConfirmArchive(false)} style={pillButton(false)}>
                 Cancel
               </button>
             </div>
@@ -335,7 +385,16 @@ export function GoalCardDetail({
         ) : (
           <button
             onClick={() => setConfirmArchive(true)}
-            className="text-[12px] opacity-30 hover:opacity-50 transition-opacity"
+            style={{
+              fontSize: RAMP.xs,
+              opacity: 0.4,
+              background: "transparent",
+              color: COLORS.blue,
+              border: "none",
+              padding: 0,
+              cursor: "pointer",
+            }}
+            className="hover:opacity-100 transition-opacity"
           >
             Archive this goal
           </button>
