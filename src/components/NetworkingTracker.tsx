@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
-import { motion } from "framer-motion";
 import { createClient } from "@/lib/supabase";
 import {
   formatDateISO,
@@ -11,12 +10,9 @@ import {
   getWeekRange,
 } from "@/lib/dates";
 import { getSetting } from "@/lib/card-settings";
-import {
-  getNextReachOut,
-  getStatus,
-  STATUS_COLORS,
-  FREQ_LABELS,
-} from "@/lib/contacts";
+import { getNextReachOut, getStatus, FREQ_LABELS, type ContactStatus } from "@/lib/contacts";
+import { COLORS, RAMP } from "@/lib/type-scale";
+import EditorialLabel from "./editorial/EditorialLabel";
 import type {
   Contact,
   ContactInteraction,
@@ -26,7 +22,32 @@ import type {
   Goal,
 } from "@/lib/types";
 import AnimatedNumber from "./AnimatedNumber";
-import { CardLabel } from "./BentoCard";
+
+// Editorial-keyed status indicators (replaces dark-theme palette from lib/contacts.ts)
+const EDITORIAL_STATUS: Record<ContactStatus, { fill: string; opacity: number }> = {
+  overdue: { fill: COLORS.blue, opacity: 1 },
+  due_soon: { fill: COLORS.blue, opacity: 0.5 },
+  good: { fill: "transparent", opacity: 1 },
+};
+
+function StatusDot({ status }: { status: ContactStatus }) {
+  const s = EDITORIAL_STATUS[status];
+  return (
+    <span
+      aria-hidden
+      style={{
+        display: "inline-block",
+        width: 10,
+        height: 10,
+        flexShrink: 0,
+        borderRadius: "50%",
+        background: s.fill,
+        border: s.fill === "transparent" ? `1.5px solid ${COLORS.blue}` : "none",
+        opacity: s.opacity,
+      }}
+    />
+  );
+}
 
 const MOMENT_TYPES: { id: MomentType; label: string }[] = [
   { id: "in_person", label: "In-person" },
@@ -37,6 +58,45 @@ const MOMENT_TYPES: { id: MomentType; label: string }[] = [
   { id: "event", label: "Event" },
   { id: "other", label: "Other" },
 ];
+
+const summaryStat: React.CSSProperties = {
+  fontSize: RAMP.xl,
+  fontWeight: 700,
+  color: COLORS.blue,
+  lineHeight: 1,
+  letterSpacing: "-0.02em",
+  fontVariantNumeric: "tabular-nums",
+  display: "inline-block",
+};
+
+const inputStyle: React.CSSProperties = {
+  width: "100%",
+  padding: "10px 12px",
+  fontSize: RAMP.sm,
+  lineHeight: 1.3,
+};
+
+const pillButton = (active: boolean, extra?: React.CSSProperties): React.CSSProperties => ({
+  padding: "4px 10px",
+  border: `1px solid ${COLORS.blue}`,
+  background: active ? COLORS.blue : "transparent",
+  color: active ? COLORS.bg : COLORS.blue,
+  fontSize: RAMP.xs,
+  fontWeight: 500,
+  cursor: "pointer",
+  borderRadius: 0,
+  ...extra,
+});
+
+const primaryButton: React.CSSProperties = {
+  padding: "8px 16px",
+  fontSize: RAMP.xs,
+  fontWeight: 700,
+  background: COLORS.blue,
+  color: COLORS.bg,
+  border: "none",
+  cursor: "pointer",
+};
 
 export function NetworkingCard({
   moments,
@@ -65,29 +125,39 @@ export function NetworkingCard({
 
   return (
     <div>
-      <CardLabel variant="network">Network</CardLabel>
-      <div className="flex items-baseline gap-1 mb-2">
-        <AnimatedNumber value={thisWeekCompleted} className="stat-number" />
-        <span className="text-[14px] opacity-40">/{target} this week</span>
+      <EditorialLabel>Network</EditorialLabel>
+      <div style={{ display: "flex", alignItems: "baseline", gap: 6, marginTop: 8, marginBottom: 10 }}>
+        <AnimatedNumber value={thisWeekCompleted} className="" style={summaryStat} />
+        <span style={{ fontSize: RAMP.sm, opacity: 0.5, fontVariantNumeric: "tabular-nums" }}>
+          /{target} this week
+        </span>
       </div>
-      <div className="w-full h-1.5 bg-black/8 rounded-full mb-3">
+      <div
+        style={{
+          width: "100%",
+          height: 2,
+          background: `rgba(0,55,255,0.15)`,
+          marginBottom: 10,
+        }}
+      >
         <div
-          className="h-full bg-[#1a1a1a] rounded-full transition-all duration-500"
-          style={{ width: `${pct}%` }}
+          style={{
+            width: `${pct}%`,
+            height: "100%",
+            background: COLORS.blue,
+            transition: "width 500ms",
+          }}
         />
       </div>
       {upcomingPlanned && (
-        <p className="text-[11px] opacity-60">
+        <p style={{ fontSize: RAMP.xs, color: COLORS.blue, opacity: 0.7, margin: 0 }}>
           Next: {upcomingPlanned.person_name}
           {upcomingPlanned.planned_date && ` · ${formatDateHuman(upcomingPlanned.planned_date)}`}
         </p>
       )}
       {overdue > 0 && (
-        <p className="text-[11px] mt-1">
-          <span
-            className="inline-block w-2 h-2 rounded-full mr-1 align-middle"
-            style={{ backgroundColor: STATUS_COLORS.overdue }}
-          />
+        <p style={{ fontSize: RAMP.xs, color: COLORS.blue, margin: "6px 0 0", display: "flex", alignItems: "center", gap: 6 }}>
+          <StatusDot status="overdue" />
           {overdue} contact{overdue > 1 ? "s" : ""} overdue
         </p>
       )}
@@ -112,7 +182,6 @@ export function NetworkingDetail({
   const [showMomentForm, setShowMomentForm] = useState(false);
   const [showContactForm, setShowContactForm] = useState(false);
   const [historyLimit, setHistoryLimit] = useState(12);
-  const [editingMomentId, setEditingMomentId] = useState<string | null>(null);
   const today = formatDateISO(new Date());
   const supabase = createClient();
   const target = getSetting<number>(goal, "networking", "weekly_target", 3);
@@ -172,7 +241,7 @@ export function NetworkingDetail({
     const name = momentForm.person_name.trim();
     if (!name) return;
     const now = new Date();
-    const plannedDate = momentForm.completed ? momentForm.planned_date : momentForm.planned_date;
+    const plannedDate = momentForm.planned_date;
     const completedDate = momentForm.completed ? (plannedDate || today) : null;
     const basedWeekDate = completedDate || plannedDate || today;
     const weekDate = new Date(basedWeekDate + "T00:00:00");
@@ -224,7 +293,6 @@ export function NetworkingDetail({
       return;
     }
 
-    // If completed + contact linked: create interaction and advance reach-out
     if (momentForm.completed && momentForm.contact_id) {
       const contact = contacts.find((c) => c.id === momentForm.contact_id);
       if (contact) {
@@ -242,7 +310,6 @@ export function NetworkingDetail({
       }
     }
 
-    // If next_action + next_action_date set: create a planned follow-up moment
     if (momentForm.next_action && momentForm.next_action_date) {
       const followupDate = new Date(momentForm.next_action_date + "T00:00:00");
       await supabase.from("networking_moments").insert({
@@ -274,7 +341,6 @@ export function NetworkingDetail({
   }
 
   async function completeMoment(moment: NetworkingMoment) {
-    const now = new Date();
     const completedDate = today;
     setMoments((prev) =>
       prev.map((m) =>
@@ -357,7 +423,6 @@ export function NetworkingDetail({
     setTab("week");
   }
 
-  // ---- Rendering ----
   const { start: weekStart, end: weekEnd } = getWeekRange(new Date());
   const thisWeekMoments = moments.filter((m) => {
     const d = m.completed ? m.completed_date : m.planned_date;
@@ -376,14 +441,14 @@ export function NetworkingDetail({
   return (
     <div>
       {/* Tabs */}
-      <div className="flex gap-2 mb-5">
-        <button onClick={() => setTab("week")} className={`label-pill cursor-pointer ${tab === "week" ? "bg-black/15" : "bg-black/5"}`}>
+      <div style={{ display: "flex", gap: 8, marginBottom: 20 }}>
+        <button onClick={() => setTab("week")} style={pillButton(tab === "week")}>
           This Week ({thisWeekCompleted}/{target})
         </button>
-        <button onClick={() => setTab("contacts")} className={`label-pill cursor-pointer ${tab === "contacts" ? "bg-black/15" : "bg-black/5"}`}>
+        <button onClick={() => setTab("contacts")} style={pillButton(tab === "contacts")}>
           Contacts ({contacts.length})
         </button>
-        <button onClick={() => setTab("history")} className={`label-pill cursor-pointer ${tab === "history" ? "bg-black/15" : "bg-black/5"}`}>
+        <button onClick={() => setTab("history")} style={pillButton(tab === "history")}>
           History
         </button>
       </div>
@@ -391,21 +456,31 @@ export function NetworkingDetail({
       {/* This Week tab */}
       {tab === "week" && (
         <div>
-          <p className="text-[13px] opacity-60 mb-4">
+          <p style={{ fontSize: RAMP.xs, opacity: 0.7, margin: "0 0 16px", fontVariantNumeric: "tabular-nums" }}>
             Goal: {target} moments this week · {thisWeekCompleted} completed
           </p>
 
           {!showMomentForm && (
             <button
               onClick={() => setShowMomentForm(true)}
-              className="w-full py-3 mb-4 text-[14px] font-medium rounded-[14px] bg-black/15 hover:bg-black/22 transition-colors"
+              style={{
+                width: "100%",
+                padding: "12px 16px",
+                marginBottom: 20,
+                fontSize: RAMP.sm,
+                fontWeight: 500,
+                background: "transparent",
+                color: COLORS.blue,
+                border: `1px solid ${COLORS.blue}`,
+                cursor: "pointer",
+              }}
             >
               + Log or plan a moment
             </button>
           )}
 
           {showMomentForm && (
-            <div className="mb-5 p-4 rounded-[14px] bg-black/5">
+            <div style={{ marginBottom: 24, padding: 16, border: `1px solid ${COLORS.blue}` }}>
               <input
                 value={momentForm.person_name}
                 onChange={(e) => {
@@ -418,7 +493,7 @@ export function NetworkingDetail({
                   }));
                 }}
                 placeholder="Person name"
-                className="w-full px-3 py-2.5 text-[15px] mb-2"
+                style={{ ...inputStyle, marginBottom: 8 }}
                 autoFocus
                 list="contact-suggestions"
               />
@@ -428,28 +503,28 @@ export function NetworkingDetail({
                 ))}
               </datalist>
 
-              <div className="flex gap-2 flex-wrap mb-2">
+              <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 8 }}>
                 {MOMENT_TYPES.map((t) => (
                   <button
                     key={t.id}
                     onClick={() => setMomentForm((f) => ({ ...f, moment_type: t.id }))}
-                    className={`label-pill cursor-pointer ${momentForm.moment_type === t.id ? "bg-black/15" : "bg-black/5"}`}
+                    style={pillButton(momentForm.moment_type === t.id)}
                   >
                     {t.label}
                   </button>
                 ))}
               </div>
 
-              <div className="flex gap-2 mb-2">
+              <div style={{ display: "flex", gap: 6, marginBottom: 8 }}>
                 <button
                   onClick={() => setMomentForm((f) => ({ ...f, completed: true }))}
-                  className={`label-pill cursor-pointer flex-1 ${momentForm.completed ? "bg-black/15" : "bg-black/5"}`}
+                  style={pillButton(momentForm.completed, { flex: 1 })}
                 >
                   Completed
                 </button>
                 <button
                   onClick={() => setMomentForm((f) => ({ ...f, completed: false }))}
-                  className={`label-pill cursor-pointer flex-1 ${!momentForm.completed ? "bg-black/15" : "bg-black/5"}`}
+                  style={pillButton(!momentForm.completed, { flex: 1 })}
                 >
                   Planned
                 </button>
@@ -459,21 +534,21 @@ export function NetworkingDetail({
                 type="date"
                 value={momentForm.planned_date}
                 onChange={(e) => setMomentForm((f) => ({ ...f, planned_date: e.target.value }))}
-                className="w-full px-3 py-2.5 text-[14px] mb-2"
+                style={{ ...inputStyle, marginBottom: 8 }}
               />
 
               <textarea
                 value={momentForm.note}
                 onChange={(e) => setMomentForm((f) => ({ ...f, note: e.target.value }))}
                 placeholder="Notes"
-                className="w-full px-3 py-2.5 text-[14px] min-h-[60px] resize-none mb-2"
+                style={{ ...inputStyle, minHeight: 60, resize: "none", marginBottom: 8 }}
               />
 
               <input
                 value={momentForm.next_action}
                 onChange={(e) => setMomentForm((f) => ({ ...f, next_action: e.target.value }))}
                 placeholder="Next action (optional)"
-                className="w-full px-3 py-2.5 text-[14px] mb-2"
+                style={{ ...inputStyle, marginBottom: 8 }}
               />
 
               {momentForm.next_action && (
@@ -481,56 +556,81 @@ export function NetworkingDetail({
                   type="date"
                   value={momentForm.next_action_date}
                   onChange={(e) => setMomentForm((f) => ({ ...f, next_action_date: e.target.value }))}
-                  className="w-full px-3 py-2.5 text-[14px] mb-3"
-                  placeholder="When"
+                  style={{ ...inputStyle, marginBottom: 12 }}
                 />
               )}
 
-              <div className="flex gap-2">
+              <div style={{ display: "flex", gap: 8 }}>
                 <button
                   onClick={addMoment}
                   disabled={!momentForm.person_name.trim()}
-                  className="label-pill bg-black/22 cursor-pointer disabled:opacity-30 font-semibold"
+                  style={{ ...primaryButton, opacity: momentForm.person_name.trim() ? 1 : 0.3, cursor: momentForm.person_name.trim() ? "pointer" : "not-allowed" }}
                 >
                   Save
                 </button>
-                <button
-                  onClick={() => setShowMomentForm(false)}
-                  className="label-pill bg-black/5 cursor-pointer"
-                >
+                <button onClick={() => setShowMomentForm(false)} style={pillButton(false)}>
                   Cancel
                 </button>
               </div>
             </div>
           )}
 
-          {/* This week's moments */}
-          <div className="space-y-2">
-            {thisWeekMoments.map((m) => (
-              <div key={m.id} className={`p-4 rounded-[14px] ${m.completed ? "bg-black/5" : "bg-black/8"}`}>
-                <div className="flex items-start gap-3">
+          <div>
+            {thisWeekMoments.map((m, i) => (
+              <div
+                key={m.id}
+                style={{
+                  padding: "14px 0",
+                  borderBottom: i === thisWeekMoments.length - 1 ? "none" : `1px solid ${COLORS.blue}`,
+                  opacity: m.completed ? 0.65 : 1,
+                }}
+              >
+                <div style={{ display: "flex", alignItems: "flex-start", gap: 12 }}>
                   <button
                     onClick={() => !m.completed && completeMoment(m)}
                     disabled={m.completed}
-                    className={`mt-0.5 w-5 h-5 flex-shrink-0 rounded-[4px] border-2 transition-all duration-200 ${m.completed ? "bg-[#1a1a1a] border-[#1a1a1a]" : "border-black/25 hover:border-black/45"}`}
+                    aria-label={m.completed ? "Completed" : "Mark completed"}
+                    style={{
+                      marginTop: 2,
+                      width: 18,
+                      height: 18,
+                      flexShrink: 0,
+                      border: `1.5px solid ${COLORS.blue}`,
+                      background: m.completed ? COLORS.blue : "transparent",
+                      cursor: m.completed ? "default" : "pointer",
+                      padding: 0,
+                      borderRadius: 0,
+                    }}
                   />
-                  <div className="flex-1 min-w-0">
-                    <p className={`text-[15px] ${m.completed ? "line-through opacity-60" : "font-medium"}`}>
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <p
+                      style={{
+                        fontSize: RAMP.sm,
+                        margin: 0,
+                        textDecoration: m.completed ? "line-through" : "none",
+                        fontWeight: m.completed ? 400 : 500,
+                        lineHeight: 1.35,
+                      }}
+                    >
                       {m.person_name}
                     </p>
-                    <div className="flex items-center gap-2 mt-0.5">
-                      <span className="text-[11px] opacity-45">
+                    <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 4 }}>
+                      <span style={{ fontSize: RAMP.xs, opacity: 0.6 }}>
                         {MOMENT_TYPES.find((t) => t.id === m.moment_type)?.label}
                       </span>
                       {(m.completed_date || m.planned_date) && (
-                        <span className="text-[11px] opacity-35">
+                        <span style={{ fontSize: RAMP.xs, opacity: 0.45, fontVariantNumeric: "tabular-nums" }}>
                           {formatDateHuman((m.completed_date || m.planned_date)!)}
                         </span>
                       )}
                     </div>
-                    {m.note && <p className="text-[12px] opacity-55 mt-1">{m.note}</p>}
+                    {m.note && (
+                      <p style={{ fontSize: RAMP.xs, opacity: 0.65, margin: "6px 0 0", lineHeight: 1.4 }}>
+                        {m.note}
+                      </p>
+                    )}
                     {m.next_action && (
-                      <p className="text-[12px] opacity-55 mt-1">
+                      <p style={{ fontSize: RAMP.xs, opacity: 0.65, margin: "4px 0 0" }}>
                         → {m.next_action}
                         {m.next_action_date && ` (${formatDateHuman(m.next_action_date)})`}
                       </p>
@@ -538,15 +638,32 @@ export function NetworkingDetail({
                   </div>
                   <button
                     onClick={() => deleteMoment(m.id)}
-                    className="w-8 h-8 flex items-center justify-center text-[16px] opacity-25 hover:opacity-60 rounded-[8px] hover:bg-black/8"
+                    aria-label="Delete"
+                    style={{
+                      width: 28,
+                      height: 28,
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      fontSize: RAMP.sm,
+                      background: "transparent",
+                      color: COLORS.blue,
+                      border: "none",
+                      cursor: "pointer",
+                      opacity: 0.35,
+                      flexShrink: 0,
+                    }}
+                    className="hover:opacity-100 transition-opacity"
                   >
-                    x
+                    ×
                   </button>
                 </div>
               </div>
             ))}
             {thisWeekMoments.length === 0 && !showMomentForm && (
-              <p className="text-[14px] opacity-35 text-center">No moments this week yet.</p>
+              <p style={{ fontSize: RAMP.sm, opacity: 0.45, textAlign: "center" }}>
+                No moments this week yet.
+              </p>
             )}
           </div>
         </div>
@@ -558,65 +675,80 @@ export function NetworkingDetail({
           {!showContactForm && (
             <button
               onClick={() => setShowContactForm(true)}
-              className="w-full py-3 mb-4 text-[14px] font-medium rounded-[14px] bg-black/15 hover:bg-black/22 transition-colors"
+              style={{
+                width: "100%",
+                padding: "12px 16px",
+                marginBottom: 20,
+                fontSize: RAMP.sm,
+                fontWeight: 500,
+                background: "transparent",
+                color: COLORS.blue,
+                border: `1px solid ${COLORS.blue}`,
+                cursor: "pointer",
+              }}
             >
               + Add contact
             </button>
           )}
 
           {showContactForm && (
-            <div className="mb-5 p-4 rounded-[14px] bg-black/5">
+            <div style={{ marginBottom: 24, padding: 16, border: `1px solid ${COLORS.blue}` }}>
               <input
                 value={contactForm.name}
                 onChange={(e) => setContactForm((f) => ({ ...f, name: e.target.value }))}
                 placeholder="Name"
-                className="w-full px-3 py-2.5 text-[15px] mb-2"
+                style={{ ...inputStyle, marginBottom: 8 }}
                 autoFocus
               />
               <input
                 value={contactForm.context_note}
                 onChange={(e) => setContactForm((f) => ({ ...f, context_note: e.target.value }))}
                 placeholder="Context (VP Design at Google, etc.)"
-                className="w-full px-3 py-2.5 text-[14px] mb-2"
+                style={{ ...inputStyle, marginBottom: 8 }}
               />
               <select
                 value={contactForm.reminder_frequency}
                 onChange={(e) =>
                   setContactForm((f) => ({ ...f, reminder_frequency: e.target.value as ReminderFrequency }))
                 }
-                className="w-full px-3 py-2.5 text-[13px] mb-3"
+                style={{ ...inputStyle, marginBottom: 12 }}
               >
                 <option value="2_weeks">Every 2 weeks</option>
                 <option value="monthly">Monthly</option>
                 <option value="quarterly">Quarterly</option>
               </select>
-              <div className="flex gap-2">
+              <div style={{ display: "flex", gap: 8 }}>
                 <button
                   onClick={addContact}
                   disabled={!contactForm.name.trim()}
-                  className="label-pill bg-black/22 cursor-pointer disabled:opacity-30 font-semibold"
+                  style={{ ...primaryButton, opacity: contactForm.name.trim() ? 1 : 0.3, cursor: contactForm.name.trim() ? "pointer" : "not-allowed" }}
                 >
                   Save
                 </button>
-                <button onClick={() => setShowContactForm(false)} className="label-pill bg-black/5 cursor-pointer">
+                <button onClick={() => setShowContactForm(false)} style={pillButton(false)}>
                   Cancel
                 </button>
               </div>
             </div>
           )}
 
-          <div className="space-y-2">
+          <div>
             {contacts
               .slice()
               .sort((a, b) => {
                 const order = { overdue: 0, due_soon: 1, good: 2 };
                 return order[getStatus(a.next_reach_out)] - order[getStatus(b.next_reach_out)];
               })
-              .map((contact) => {
+              .map((contact, i, arr) => {
                 const status = getStatus(contact.next_reach_out);
                 const isExpanded = expandedContactId === contact.id;
                 return (
-                  <div key={contact.id} className="rounded-[14px] bg-black/5 overflow-hidden">
+                  <div
+                    key={contact.id}
+                    style={{
+                      borderBottom: i === arr.length - 1 ? "none" : `1px solid ${COLORS.blue}`,
+                    }}
+                  >
                     <button
                       onClick={() => {
                         if (isExpanded) {
@@ -626,46 +758,97 @@ export function NetworkingDetail({
                           if (!interactions[contact.id]) loadInteractions(contact.id);
                         }
                       }}
-                      className="w-full p-4 text-left"
+                      style={{
+                        width: "100%",
+                        padding: "16px 0",
+                        background: "transparent",
+                        border: "none",
+                        color: COLORS.blue,
+                        cursor: "pointer",
+                        textAlign: "left",
+                      }}
                     >
-                      <div className="flex items-center gap-3">
-                        <span className="w-2.5 h-2.5 rounded-full flex-shrink-0" style={{ backgroundColor: STATUS_COLORS[status] }} />
-                        <div className="flex-1 min-w-0">
-                          <p className="text-[16px] font-medium">{contact.name}</p>
-                          {contact.context_note && <p className="text-[13px] opacity-45 truncate">{contact.context_note}</p>}
+                      <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+                        <StatusDot status={status} />
+                        <div style={{ flex: 1, minWidth: 0 }}>
+                          <p style={{ fontSize: RAMP.sm, fontWeight: 500, margin: 0 }}>
+                            {contact.name}
+                          </p>
+                          {contact.context_note && (
+                            <p
+                              style={{
+                                fontSize: RAMP.xs,
+                                opacity: 0.55,
+                                margin: "2px 0 0",
+                                overflow: "hidden",
+                                textOverflow: "ellipsis",
+                                whiteSpace: "nowrap",
+                              }}
+                            >
+                              {contact.context_note}
+                            </p>
+                          )}
                         </div>
                         {contact.next_reach_out && (
-                          <span className="text-[11px] opacity-40 flex-shrink-0">
-                            {status === "overdue" ? "Overdue" : status === "due_soon" ? "Due soon" : formatDateHuman(contact.next_reach_out)}
+                          <span
+                            style={{
+                              fontSize: RAMP.xs,
+                              opacity: 0.55,
+                              flexShrink: 0,
+                              fontVariantNumeric: "tabular-nums",
+                            }}
+                          >
+                            {status === "overdue"
+                              ? "Overdue"
+                              : status === "due_soon"
+                                ? "Due soon"
+                                : formatDateHuman(contact.next_reach_out)}
                           </span>
                         )}
                       </div>
                     </button>
                     {isExpanded && (
-                      <div className="px-4 pb-4 border-t border-black/8">
-                        <div className="flex gap-3 mt-3 mb-3 text-[12px] opacity-45">
-                          <span>{FREQ_LABELS[contact.reminder_frequency]}</span>
-                        </div>
+                      <div style={{ paddingLeft: 22, paddingBottom: 16 }}>
+                        <p style={{ fontSize: RAMP.xs, opacity: 0.55, margin: "0 0 10px" }}>
+                          {FREQ_LABELS[contact.reminder_frequency]}
+                        </p>
                         <button
                           onClick={() => prefillFromContact(contact)}
-                          className="label-pill bg-black/10 cursor-pointer mb-3"
+                          style={{ ...pillButton(false), marginBottom: 12 }}
                         >
                           Log moment with {contact.name}
                         </button>
-                        <div className="space-y-1.5 mb-3">
-                          {(interactions[contact.id] || []).slice(0, 10).map((i) => (
-                            <div key={i.id} className="text-[13px]">
-                              <span className="opacity-40">{formatDateHuman(i.interaction_date)}</span>
-                              {i.note && <span className="ml-2 opacity-65">{i.note}</span>}
+                        <div>
+                          {(interactions[contact.id] || []).slice(0, 10).map((it) => (
+                            <div
+                              key={it.id}
+                              style={{ fontSize: RAMP.xs, opacity: 0.8, padding: "4px 0" }}
+                            >
+                              <span style={{ opacity: 0.55, fontVariantNumeric: "tabular-nums" }}>
+                                {formatDateHuman(it.interaction_date)}
+                              </span>
+                              {it.note && <span style={{ marginLeft: 8 }}>{it.note}</span>}
                             </div>
                           ))}
                           {(interactions[contact.id] || []).length === 0 && (
-                            <p className="text-[12px] opacity-30">No interactions yet</p>
+                            <p style={{ fontSize: RAMP.xs, opacity: 0.4, margin: 0 }}>
+                              No interactions yet
+                            </p>
                           )}
                         </div>
                         <button
                           onClick={() => deleteContact(contact.id)}
-                          className="text-[11px] opacity-25 hover:opacity-50 transition-opacity"
+                          style={{
+                            marginTop: 12,
+                            fontSize: RAMP.xs,
+                            opacity: 0.4,
+                            background: "transparent",
+                            color: COLORS.blue,
+                            border: "none",
+                            padding: 0,
+                            cursor: "pointer",
+                          }}
+                          className="hover:opacity-100 transition-opacity"
                         >
                           Remove contact
                         </button>
@@ -677,7 +860,9 @@ export function NetworkingDetail({
           </div>
 
           {contacts.length === 0 && !showContactForm && (
-            <p className="text-[14px] opacity-35 text-center mt-4">No contacts yet.</p>
+            <p style={{ fontSize: RAMP.sm, opacity: 0.45, textAlign: "center", marginTop: 16 }}>
+              No contacts yet.
+            </p>
           )}
         </div>
       )}
@@ -688,26 +873,45 @@ export function NetworkingDetail({
           {weekKeys.map((wk) => {
             const weekMoments = momentsByWeek[wk];
             return (
-              <div key={wk} className="mb-5">
-                <div className="flex items-baseline justify-between mb-2">
-                  <p className="text-[13px] font-medium opacity-65">{wk}</p>
-                  <p className="text-[11px] opacity-40">
+              <div key={wk} style={{ marginBottom: 24 }}>
+                <div
+                  style={{
+                    display: "flex",
+                    alignItems: "baseline",
+                    justifyContent: "space-between",
+                    marginBottom: 8,
+                  }}
+                >
+                  <p style={{ fontSize: RAMP.xs, fontWeight: 500, opacity: 0.75, margin: 0, fontVariantNumeric: "tabular-nums" }}>
+                    {wk}
+                  </p>
+                  <p style={{ fontSize: RAMP.xs, opacity: 0.5, margin: 0, fontVariantNumeric: "tabular-nums" }}>
                     {weekMoments.length} of {target} moments
                   </p>
                 </div>
-                <div className="space-y-1.5">
-                  {weekMoments.map((m) => (
-                    <div key={m.id} className="p-3 rounded-[12px] bg-black/8">
-                      <div className="flex items-baseline gap-2">
-                        <span className="text-[14px] font-medium">{m.person_name}</span>
-                        <span className="text-[11px] opacity-45">
+                <div>
+                  {weekMoments.map((m, i) => (
+                    <div
+                      key={m.id}
+                      style={{
+                        padding: "8px 0",
+                        borderBottom: i === weekMoments.length - 1 ? "none" : `1px solid ${COLORS.blue}`,
+                      }}
+                    >
+                      <div style={{ display: "flex", alignItems: "baseline", gap: 8 }}>
+                        <span style={{ fontSize: RAMP.sm, fontWeight: 500 }}>{m.person_name}</span>
+                        <span style={{ fontSize: RAMP.xs, opacity: 0.55 }}>
                           {MOMENT_TYPES.find((t) => t.id === m.moment_type)?.label}
                         </span>
-                        <span className="text-[11px] opacity-35 ml-auto">
+                        <span style={{ fontSize: RAMP.xs, opacity: 0.45, marginLeft: "auto", fontVariantNumeric: "tabular-nums" }}>
                           {m.completed_date ? formatDateHuman(m.completed_date) : ""}
                         </span>
                       </div>
-                      {m.note && <p className="text-[12px] opacity-55 mt-0.5">{m.note}</p>}
+                      {m.note && (
+                        <p style={{ fontSize: RAMP.xs, opacity: 0.65, margin: "4px 0 0", lineHeight: 1.4 }}>
+                          {m.note}
+                        </p>
+                      )}
                     </div>
                   ))}
                 </div>
@@ -715,12 +919,25 @@ export function NetworkingDetail({
             );
           })}
           {weekKeys.length === 0 && (
-            <p className="text-[14px] opacity-35 text-center">No history yet.</p>
+            <p style={{ fontSize: RAMP.sm, opacity: 0.45, textAlign: "center" }}>
+              No history yet.
+            </p>
           )}
           {Object.keys(momentsByWeek).length > historyLimit && (
             <button
               onClick={() => setHistoryLimit((n) => n + 12)}
-              className="w-full py-3 text-[13px] opacity-40 hover:opacity-60 transition-opacity text-center"
+              style={{
+                width: "100%",
+                padding: "12px 0",
+                fontSize: RAMP.xs,
+                color: COLORS.blue,
+                opacity: 0.6,
+                background: "transparent",
+                border: "none",
+                cursor: "pointer",
+                textAlign: "center",
+              }}
+              className="hover:opacity-100 transition-opacity"
             >
               Load more
             </button>
