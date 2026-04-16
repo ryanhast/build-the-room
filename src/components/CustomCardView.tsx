@@ -2,7 +2,6 @@
 
 import { useState, useEffect } from "react";
 import { createClient } from "@/lib/supabase";
-import { getTextColor } from "@/lib/contrast";
 import {
   formatDateISO,
   formatDateHuman,
@@ -10,13 +9,54 @@ import {
   computeStreak,
   getWeekRange,
 } from "@/lib/dates";
+import { COLORS, RAMP } from "@/lib/type-scale";
+import EditorialLabel from "./editorial/EditorialLabel";
+import GoalColorRule from "./editorial/GoalColorRule";
 import type {
   CustomCard,
   CustomCardEntry,
   CardField,
-  CardFieldType,
 } from "@/lib/types";
 import AnimatedNumber from "./AnimatedNumber";
+
+const summaryStat: React.CSSProperties = {
+  fontSize: RAMP.xl,
+  fontWeight: 700,
+  color: COLORS.blue,
+  lineHeight: 1,
+  letterSpacing: "-0.02em",
+  fontVariantNumeric: "tabular-nums",
+  display: "inline-block",
+};
+
+const inputStyle: React.CSSProperties = {
+  width: "100%",
+  padding: "10px 12px",
+  fontSize: RAMP.sm,
+  lineHeight: 1.3,
+};
+
+const primaryButton: React.CSSProperties = {
+  padding: "8px 16px",
+  fontSize: RAMP.xs,
+  fontWeight: 700,
+  background: COLORS.blue,
+  color: COLORS.bg,
+  border: "none",
+  cursor: "pointer",
+};
+
+const pillButton = (active: boolean, extra?: React.CSSProperties): React.CSSProperties => ({
+  padding: "4px 10px",
+  border: `1px solid ${COLORS.blue}`,
+  background: active ? COLORS.blue : "transparent",
+  color: active ? COLORS.bg : COLORS.blue,
+  fontSize: RAMP.xs,
+  fontWeight: 500,
+  cursor: "pointer",
+  borderRadius: 0,
+  ...extra,
+});
 
 // ---- Summary card (dashboard) ----
 
@@ -77,28 +117,35 @@ export function CustomCardSummary({
     }
   }
 
-  // Determine text color based on perceived brightness
-  const textColor = getTextColor(card.color);
-
   return (
     <div>
-      <div
-        className="card-label"
-        style={{ color: textColor === "#FFFFFF" ? "rgba(255,255,255,0.65)" : "rgba(0,0,0,0.45)" }}
-      >
-        {card.name}
+      <EditorialLabel>{card.name}</EditorialLabel>
+      <div style={{ marginTop: 8 }}>
+        <AnimatedNumber value={typeof value === "number" ? value : 0} className="" style={summaryStat} />
       </div>
-      <div className="flex items-baseline gap-1">
-        <AnimatedNumber value={typeof value === "number" ? value : 0} className="stat-number" />
-      </div>
-      <p className="card-subtitle">{sub}</p>
+      <p style={{ fontSize: RAMP.xs, color: COLORS.blue, opacity: 0.6, margin: "6px 0 0" }}>
+        {sub}
+      </p>
       {latestText && (
-        <p className="text-[11px] opacity-60 mt-2 line-clamp-2">{latestText}</p>
+        <p
+          style={{
+            fontSize: RAMP.xs,
+            color: COLORS.blue,
+            opacity: 0.7,
+            margin: "8px 0 0",
+            display: "-webkit-box",
+            WebkitLineClamp: 2,
+            WebkitBoxOrient: "vertical",
+            overflow: "hidden",
+            lineHeight: 1.4,
+          }}
+        >
+          {latestText}
+        </p>
       )}
     </div>
   );
 }
-
 
 // ---- Detail view ----
 
@@ -107,20 +154,14 @@ function renderFieldInput(
   value: unknown,
   onChange: (v: unknown) => void
 ) {
-  const commonProps = {
-    value: (value as any) ?? "",
-    onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) =>
-      onChange(e.target.value),
-    placeholder: field.placeholder,
-    className: "w-full px-4 py-3 text-[15px]",
-  };
-
   switch (field.type) {
     case "textarea":
       return (
         <textarea
-          {...(commonProps as any)}
-          className="w-full px-4 py-3 text-[15px] min-h-[80px] resize-none"
+          value={(value as any) ?? ""}
+          onChange={(e) => onChange(e.target.value)}
+          placeholder={field.placeholder}
+          style={{ ...inputStyle, minHeight: 80, resize: "none" }}
         />
       );
     case "number":
@@ -130,34 +171,68 @@ function renderFieldInput(
           value={(value as any) ?? ""}
           onChange={(e) => onChange(e.target.value === "" ? "" : parseFloat(e.target.value))}
           placeholder={field.placeholder}
-          className="w-full px-4 py-3 text-[15px]"
+          style={inputStyle}
         />
       );
     case "date":
-      return <input type="date" {...(commonProps as any)} />;
+      return (
+        <input
+          type="date"
+          value={(value as any) ?? ""}
+          onChange={(e) => onChange(e.target.value)}
+          style={inputStyle}
+        />
+      );
     case "datetime":
-      return <input type="datetime-local" {...(commonProps as any)} />;
+      return (
+        <input
+          type="datetime-local"
+          value={(value as any) ?? ""}
+          onChange={(e) => onChange(e.target.value)}
+          style={inputStyle}
+        />
+      );
     case "checkbox":
       return (
-        <label className="flex items-center gap-2 text-[15px] cursor-pointer">
+        <label
+          style={{
+            display: "inline-flex",
+            alignItems: "center",
+            gap: 8,
+            fontSize: RAMP.sm,
+            cursor: "pointer",
+          }}
+        >
           <input
             type="checkbox"
             checked={!!value}
             onChange={(e) => onChange(e.target.checked)}
-            className="w-5 h-5"
+            style={{ width: 18, height: 18 }}
           />
-          <span className="opacity-70">Yes</span>
+          <span style={{ opacity: 0.75 }}>Yes</span>
         </label>
       );
     case "rating": {
       const n = typeof value === "number" ? value : 0;
       return (
-        <div className="flex gap-1.5">
+        <div style={{ display: "flex", gap: 6 }}>
           {[1, 2, 3, 4, 5].map((r) => (
             <button
               key={r}
               onClick={() => onChange(r)}
-              className={`w-10 h-10 text-[14px] rounded-[10px] transition-colors ${n === r ? "bg-black/20 font-bold" : "bg-black/5"}`}
+              aria-pressed={n === r}
+              style={{
+                width: 36,
+                height: 36,
+                fontSize: RAMP.sm,
+                fontWeight: n === r ? 700 : 500,
+                border: `1px solid ${COLORS.blue}`,
+                background: n === r ? COLORS.blue : "transparent",
+                color: n === r ? COLORS.bg : COLORS.blue,
+                cursor: "pointer",
+                borderRadius: 0,
+                fontVariantNumeric: "tabular-nums",
+              }}
             >
               {r}
             </button>
@@ -169,13 +244,19 @@ function renderFieldInput(
       return (
         <input
           type="url"
-          {...(commonProps as any)}
+          value={(value as any) ?? ""}
+          onChange={(e) => onChange(e.target.value)}
           placeholder={field.placeholder || "https://..."}
+          style={inputStyle}
         />
       );
     case "select":
       return (
-        <select {...(commonProps as any)}>
+        <select
+          value={(value as any) ?? ""}
+          onChange={(e) => onChange(e.target.value)}
+          style={inputStyle}
+        >
           <option value="">Select...</option>
           {(field.options || []).map((opt) => (
             <option key={opt} value={opt}>{opt}</option>
@@ -184,7 +265,15 @@ function renderFieldInput(
       );
     case "text":
     default:
-      return <input type="text" {...(commonProps as any)} />;
+      return (
+        <input
+          type="text"
+          value={(value as any) ?? ""}
+          onChange={(e) => onChange(e.target.value)}
+          placeholder={field.placeholder}
+          style={inputStyle}
+        />
+      );
   }
 }
 
@@ -251,7 +340,6 @@ export function CustomCardDetail({
   }
 
   async function addEntry() {
-    // Validate required
     for (const f of card.fields) {
       if (f.required && (form[f.key] === "" || form[f.key] === null || form[f.key] === undefined)) {
         return;
@@ -295,12 +383,35 @@ export function CustomCardDetail({
 
   return (
     <div>
-      {/* Actions */}
-      <div className="flex justify-end gap-2 mb-4">
+      {/* Card color accent + edit action */}
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          marginBottom: 20,
+        }}
+      >
+        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+          <GoalColorRule color={card.color} height={RAMP.sm} />
+          <span style={{ fontSize: RAMP.xs, opacity: 0.65 }}>Card color</span>
+        </div>
         <button
           onClick={onEdit}
-          className="w-9 h-9 flex items-center justify-center rounded-full bg-black/8"
           aria-label="Edit card"
+          style={{
+            width: 32,
+            height: 32,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            background: "transparent",
+            color: COLORS.blue,
+            border: `1px solid ${COLORS.blue}`,
+            cursor: "pointer",
+            borderRadius: 0,
+          }}
+          className="hover:opacity-70 transition-opacity"
         >
           <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
             <path d="M10 1.5l2.5 2.5L4.5 12H2v-2.5L10 1.5z" />
@@ -308,34 +419,57 @@ export function CustomCardDetail({
         </button>
       </div>
 
-      {/* Add form */}
       {!showForm && card.fields.length > 0 && (
         <button
           onClick={() => {
             resetForm();
             setShowForm(true);
           }}
-          className="w-full py-3 mb-4 text-[14px] font-medium rounded-[14px] bg-black/15 hover:bg-black/22 transition-colors"
+          style={{
+            width: "100%",
+            padding: "12px 16px",
+            marginBottom: 20,
+            fontSize: RAMP.sm,
+            fontWeight: 500,
+            background: "transparent",
+            color: COLORS.blue,
+            border: `1px solid ${COLORS.blue}`,
+            cursor: "pointer",
+          }}
         >
           + Add entry
         </button>
       )}
 
       {card.fields.length === 0 && (
-        <div className="p-4 rounded-[14px] bg-black/5 mb-4">
-          <p className="text-[13px] opacity-60">
+        <div
+          style={{
+            padding: 16,
+            marginBottom: 20,
+            border: `1px solid ${COLORS.blue}`,
+          }}
+        >
+          <p style={{ fontSize: RAMP.xs, opacity: 0.7, margin: 0, lineHeight: 1.4 }}>
             This card has no fields yet. Tap the edit icon to add fields.
           </p>
         </div>
       )}
 
       {showForm && (
-        <div className="mb-5 p-4 rounded-[14px] bg-black/5">
+        <div style={{ marginBottom: 24, padding: 16, border: `1px solid ${COLORS.blue}` }}>
           {card.fields.map((field) => (
-            <div key={field.key} className="mb-3">
-              <label className="text-[12px] opacity-55 block mb-1.5">
+            <div key={field.key} style={{ marginBottom: 12 }}>
+              <label
+                style={{
+                  display: "block",
+                  fontSize: RAMP.xs,
+                  fontWeight: 500,
+                  color: COLORS.blue,
+                  marginBottom: 6,
+                }}
+              >
                 {field.label}
-                {field.required && <span className="text-red-500 ml-1">*</span>}
+                {field.required && <span style={{ marginLeft: 4 }}>*</span>}
               </label>
               {renderFieldInput(field, form[field.key], (v) =>
                 setForm((prev) => ({ ...prev, [field.key]: v }))
@@ -343,66 +477,90 @@ export function CustomCardDetail({
             </div>
           ))}
 
-          <div className="mb-3">
-            <label className="text-[12px] opacity-55 block mb-1.5">Entry date</label>
+          <div style={{ marginBottom: 12 }}>
+            <label
+              style={{
+                display: "block",
+                fontSize: RAMP.xs,
+                fontWeight: 500,
+                color: COLORS.blue,
+                marginBottom: 6,
+              }}
+            >
+              Entry date
+            </label>
             <input
               type="date"
               value={entryDate}
               onChange={(e) => setEntryDate(e.target.value)}
-              className="w-full px-4 py-3 text-[14px]"
+              style={inputStyle}
             />
           </div>
 
-          <div className="flex gap-2">
-            <button
-              onClick={addEntry}
-              className="label-pill bg-black/12 cursor-pointer"
-            >
-              Save entry
-            </button>
-            <button
-              onClick={() => setShowForm(false)}
-              className="label-pill bg-black/5 cursor-pointer"
-            >
-              Cancel
-            </button>
+          <div style={{ display: "flex", gap: 8 }}>
+            <button onClick={addEntry} style={primaryButton}>Save entry</button>
+            <button onClick={() => setShowForm(false)} style={pillButton(false)}>Cancel</button>
           </div>
         </div>
       )}
 
       {/* Entry list */}
-      <div className="space-y-2">
-        {entries.map((entry) => (
-          <div key={entry.id} className="p-4 rounded-[14px] bg-black/10">
-            <div className="flex items-start justify-between gap-2 mb-2">
-              <p className="text-[11px] opacity-45">
+      <div>
+        {entries.map((entry, i) => (
+          <div
+            key={entry.id}
+            style={{
+              padding: "16px 0",
+              borderBottom: i === entries.length - 1 ? "none" : `1px solid ${COLORS.blue}`,
+            }}
+          >
+            <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 8, marginBottom: 8 }}>
+              <p style={{ fontSize: RAMP.xs, opacity: 0.55, margin: 0, fontVariantNumeric: "tabular-nums" }}>
                 {formatDateHuman(entry.entry_date)} · {formatTime(entry.created_at)}
               </p>
               <button
                 onClick={() => deleteEntry(entry.id)}
-                className="w-8 h-8 flex items-center justify-center text-[14px] opacity-25 hover:opacity-60 rounded-[8px] hover:bg-black/8 flex-shrink-0"
+                aria-label="Delete"
+                style={{
+                  width: 28,
+                  height: 28,
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  fontSize: RAMP.sm,
+                  background: "transparent",
+                  color: COLORS.blue,
+                  border: "none",
+                  cursor: "pointer",
+                  opacity: 0.35,
+                  flexShrink: 0,
+                }}
+                className="hover:opacity-100 transition-opacity"
               >
-                x
+                ×
               </button>
             </div>
-            <div className="space-y-1.5">
+            <div>
               {card.fields.map((field) => {
                 const val = renderFieldValue(field, entry.values?.[field.key]);
                 if (val === null) return null;
                 return (
-                  <div key={field.key} className="flex gap-2 text-[14px]">
-                    <span className="opacity-45 min-w-[90px]">{field.label}:</span>
+                  <div
+                    key={field.key}
+                    style={{ display: "flex", gap: 8, fontSize: RAMP.sm, padding: "2px 0" }}
+                  >
+                    <span style={{ opacity: 0.55, minWidth: 90 }}>{field.label}:</span>
                     {field.type === "url" ? (
                       <a
                         href={String(val)}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="underline opacity-80 break-all"
+                        style={{ flex: 1, opacity: 0.85, textDecoration: "underline", wordBreak: "break-all" }}
                       >
                         {val}
                       </a>
                     ) : (
-                      <span className="flex-1">{val}</span>
+                      <span style={{ flex: 1 }}>{val}</span>
                     )}
                   </div>
                 );
@@ -411,27 +569,43 @@ export function CustomCardDetail({
           </div>
         ))}
         {entries.length === 0 && (
-          <p className="text-[14px] opacity-35 text-center mt-6">No entries yet.</p>
+          <p style={{ fontSize: RAMP.sm, opacity: 0.45, textAlign: "center", marginTop: 24 }}>
+            No entries yet.
+          </p>
         )}
       </div>
 
       {/* Delete card */}
-      <div className="pt-6 mt-8 border-t border-black/10">
+      <div
+        style={{
+          paddingTop: 24,
+          marginTop: 32,
+          borderTop: `1px solid rgba(0,55,255,0.3)`,
+        }}
+      >
         {confirmDelete ? (
           <div>
-            <p className="text-[13px] opacity-60 mb-3">
+            <p style={{ fontSize: RAMP.xs, opacity: 0.75, margin: "0 0 12px" }}>
               Delete this card and all its entries? This cannot be undone.
             </p>
-            <div className="flex gap-2">
+            <div style={{ display: "flex", gap: 8 }}>
               <button
                 onClick={deleteCard}
-                className="px-4 py-2 text-[13px] rounded-[10px] bg-black/15"
+                style={{
+                  padding: "8px 16px",
+                  fontSize: RAMP.xs,
+                  fontWeight: 700,
+                  background: COLORS.blue,
+                  color: COLORS.bg,
+                  border: "none",
+                  cursor: "pointer",
+                }}
               >
                 Yes, delete
               </button>
               <button
                 onClick={() => setConfirmDelete(false)}
-                className="px-4 py-2 text-[13px] opacity-45"
+                style={pillButton(false)}
               >
                 Cancel
               </button>
@@ -440,7 +614,16 @@ export function CustomCardDetail({
         ) : (
           <button
             onClick={() => setConfirmDelete(true)}
-            className="text-[11px] opacity-30 hover:opacity-50 transition-opacity"
+            style={{
+              fontSize: RAMP.xs,
+              opacity: 0.4,
+              background: "transparent",
+              color: COLORS.blue,
+              border: "none",
+              padding: 0,
+              cursor: "pointer",
+            }}
+            className="hover:opacity-100 transition-opacity"
           >
             Delete this card
           </button>
