@@ -9,10 +9,38 @@ import {
   computeStreak,
   getDateFields,
 } from "@/lib/dates";
+import { COLORS, RAMP } from "@/lib/type-scale";
+import EditorialLabel from "./editorial/EditorialLabel";
 import type { DailyProof as DailyProofType, Goal } from "@/lib/types";
 import AnimatedNumber from "./AnimatedNumber";
-import { CardLabel } from "./BentoCard";
 import { getSetting } from "@/lib/card-settings";
+
+const heroStat: React.CSSProperties = {
+  fontSize: RAMP["4xl"],
+  fontWeight: 700,
+  color: COLORS.blue,
+  lineHeight: 1,
+  letterSpacing: "-0.02em",
+  fontVariantNumeric: "tabular-nums",
+  display: "inline-block",
+};
+
+const summaryStat: React.CSSProperties = {
+  fontSize: RAMP.xl,
+  fontWeight: 700,
+  color: COLORS.blue,
+  lineHeight: 1,
+  letterSpacing: "-0.02em",
+  fontVariantNumeric: "tabular-nums",
+  display: "inline-block",
+};
+
+const inputStyle: React.CSSProperties = {
+  width: "100%",
+  padding: "10px 12px",
+  fontSize: RAMP.sm,
+  lineHeight: 1.3,
+};
 
 export function DailyProofCard({
   streak,
@@ -28,18 +56,20 @@ export function DailyProofCard({
   const weeklyTarget = goal ? getSetting<number>(goal, "daily_proof", "weekly_target", 7) : 7;
   return (
     <div>
-      <CardLabel variant="daily">Daily Proof</CardLabel>
-      <AnimatedNumber value={streak} className="stat-hero" />
-      <p className="card-subtitle">
+      <EditorialLabel>Daily Proof</EditorialLabel>
+      <div style={{ marginTop: 8 }}>
+        <AnimatedNumber value={streak} className="" style={summaryStat} />
+      </div>
+      <p style={{ fontSize: RAMP.xs, color: COLORS.blue, opacity: 0.6, margin: "6px 0 0" }}>
         {streak === 0 ? "Start your streak" : "day streak"}
       </p>
       {goal && weekCount !== undefined && (
-        <p className="text-[11px] opacity-35 mt-1">
+        <p style={{ fontSize: RAMP.xs, color: COLORS.blue, opacity: 0.45, margin: "6px 0 0", fontVariantNumeric: "tabular-nums" }}>
           {weekCount}/{weeklyTarget} this week
         </p>
       )}
       {!goal && todayCount > 0 && (
-        <p className="text-[11px] opacity-35 mt-1">
+        <p style={{ fontSize: RAMP.xs, color: COLORS.blue, opacity: 0.45, margin: "6px 0 0", fontVariantNumeric: "tabular-nums" }}>
           {todayCount} logged today
         </p>
       )}
@@ -147,7 +177,6 @@ export function DailyProofDetail({
     await supabase.from("daily_proofs").delete().eq("id", id);
   }
 
-  // Group history proofs by date
   const groupedHistory: Record<string, DailyProofType[]> = {};
   for (const proof of allProofs) {
     if (!groupedHistory[proof.entry_date]) {
@@ -159,14 +188,14 @@ export function DailyProofDetail({
 
   return (
     <div>
-      <div className="text-center mb-8">
-        <AnimatedNumber value={streak} className="stat-hero" />
-        <p className="text-[15px] opacity-50 mt-3">
+      <div style={{ textAlign: "center", marginBottom: 32 }}>
+        <AnimatedNumber value={streak} className="" style={heroStat} />
+        <p style={{ fontSize: RAMP.sm, color: COLORS.blue, opacity: 0.6, margin: "12px 0 0" }}>
           {streak === 0 ? "Start your streak" : "day streak"}
         </p>
       </div>
 
-      <div className="mb-6">
+      <div style={{ marginBottom: 24 }}>
         <input
           ref={inputRef}
           type="text"
@@ -176,40 +205,70 @@ export function DailyProofDetail({
             if (e.key === "Enter" && input.trim()) submit();
           }}
           placeholder="What did you do today?"
-          className="w-full px-4 py-3 text-[15px]"
+          style={inputStyle}
         />
         <button
           onClick={submit}
           disabled={!input.trim()}
-          className="detail-primary-btn w-full mt-3 py-3 text-[15px] rounded-[14px] disabled:opacity-30 transition-colors"
+          style={{
+            width: "100%",
+            marginTop: 12,
+            padding: "12px 16px",
+            fontSize: RAMP.sm,
+            fontWeight: 700,
+            background: COLORS.blue,
+            color: COLORS.bg,
+            border: "none",
+            cursor: input.trim() ? "pointer" : "not-allowed",
+            opacity: input.trim() ? 1 : 0.3,
+          }}
         >
           Log proof
         </button>
       </div>
 
-      {/* Today's proofs */}
       {todayProofs.length > 0 && (
-        <div className="mb-6">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.08em] opacity-40 mb-3">
-            Today
-          </p>
-          <div className="space-y-2">
-            {todayProofs.map((proof) => (
+        <div style={{ marginBottom: 24 }}>
+          <EditorialLabel>Today</EditorialLabel>
+          <div style={{ marginTop: 8 }}>
+            {todayProofs.map((proof, i) => (
               <div
                 key={proof.id}
-                className="flex items-start gap-2 p-4 rounded-[14px] bg-black/5"
+                style={{
+                  display: "flex",
+                  alignItems: "flex-start",
+                  gap: 8,
+                  padding: "14px 0",
+                  borderBottom:
+                    i === todayProofs.length - 1 ? "none" : `1px solid ${COLORS.blue}`,
+                }}
               >
-                <div className="flex-1 min-w-0">
-                  <p className="text-[15px]">{proof.text}</p>
-                  <p className="text-[11px] opacity-35 mt-1.5">
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <p style={{ fontSize: RAMP.sm, margin: 0, lineHeight: 1.4 }}>{proof.text}</p>
+                  <p style={{ fontSize: RAMP.xs, opacity: 0.45, margin: "6px 0 0", fontVariantNumeric: "tabular-nums" }}>
                     {formatTime(proof.created_at)}
                   </p>
                 </div>
                 <button
                   onClick={() => deleteProof(proof.id)}
-                  className="w-8 h-8 flex items-center justify-center text-[16px] opacity-25 hover:opacity-60 transition-opacity flex-shrink-0 rounded-[8px] hover:bg-black/8"
+                  aria-label="Delete"
+                  style={{
+                    width: 28,
+                    height: 28,
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    fontSize: RAMP.sm,
+                    background: "transparent",
+                    color: COLORS.blue,
+                    border: "none",
+                    cursor: "pointer",
+                    opacity: 0.35,
+                    flexShrink: 0,
+                  }}
+                  className="hover:opacity-100 transition-opacity"
                 >
-                  x
+                  ×
                 </button>
               </div>
             ))}
@@ -217,52 +276,85 @@ export function DailyProofDetail({
         </div>
       )}
 
-      {/* History */}
       {!showHistory ? (
         <button
           onClick={loadHistory}
-          className="w-full py-3 text-[13px] opacity-40 hover:opacity-60 transition-opacity text-center"
+          style={{
+            width: "100%",
+            padding: "12px 0",
+            fontSize: RAMP.xs,
+            color: COLORS.blue,
+            opacity: 0.6,
+            background: "transparent",
+            border: "none",
+            cursor: "pointer",
+            textAlign: "center",
+          }}
+          className="hover:opacity-100 transition-opacity"
         >
           View history
         </button>
       ) : (
         <div>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.08em] opacity-40 mb-3">
-            History
-          </p>
-          {historyDates.map((date) => (
-            <div key={date} className="mb-5">
-              <p className="text-[13px] font-medium opacity-55 mb-2">
-                {formatDateHuman(date)}
-              </p>
-              <div className="space-y-2">
-                {groupedHistory[date].map((proof) => (
-                  <div
-                    key={proof.id}
-                    className="flex items-start gap-2 p-3 rounded-[14px] bg-black/4"
-                  >
-                    <div className="flex-1 min-w-0">
-                      <p className="text-[14px] opacity-70">{proof.text}</p>
-                      <p className="text-[10px] opacity-25 mt-1">
-                        {formatTime(proof.created_at)}
-                      </p>
-                    </div>
-                    <button
-                      onClick={() => deleteProof(proof.id)}
-                      className="w-8 h-8 flex items-center justify-center text-[16px] opacity-20 hover:opacity-50 transition-opacity flex-shrink-0 rounded-[8px] hover:bg-black/8"
+          <EditorialLabel>History</EditorialLabel>
+          <div style={{ marginTop: 12 }}>
+            {historyDates.map((date) => (
+              <div key={date} style={{ marginBottom: 20 }}>
+                <p style={{ fontSize: RAMP.xs, fontWeight: 500, color: COLORS.blue, opacity: 0.7, margin: "0 0 8px" }}>
+                  {formatDateHuman(date)}
+                </p>
+                <div>
+                  {groupedHistory[date].map((proof, i) => (
+                    <div
+                      key={proof.id}
+                      style={{
+                        display: "flex",
+                        alignItems: "flex-start",
+                        gap: 8,
+                        padding: "10px 0",
+                        borderBottom:
+                          i === groupedHistory[date].length - 1 ? "none" : `1px solid ${COLORS.blue}`,
+                        opacity: 0.85,
+                      }}
                     >
-                      x
-                    </button>
-                  </div>
-                ))}
+                      <div style={{ flex: 1, minWidth: 0 }}>
+                        <p style={{ fontSize: RAMP.sm, margin: 0, lineHeight: 1.4 }}>{proof.text}</p>
+                        <p style={{ fontSize: RAMP.xs, opacity: 0.4, margin: "4px 0 0", fontVariantNumeric: "tabular-nums" }}>
+                          {formatTime(proof.created_at)}
+                        </p>
+                      </div>
+                      <button
+                        onClick={() => deleteProof(proof.id)}
+                        aria-label="Delete"
+                        style={{
+                          width: 28,
+                          height: 28,
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "center",
+                          fontSize: RAMP.sm,
+                          background: "transparent",
+                          color: COLORS.blue,
+                          border: "none",
+                          cursor: "pointer",
+                          opacity: 0.3,
+                          flexShrink: 0,
+                        }}
+                        className="hover:opacity-100 transition-opacity"
+                      >
+                        ×
+                      </button>
+                    </div>
+                  ))}
+                </div>
               </div>
-            </div>
-          ))}
-          {historyDates.length === 0 && (
-            <p className="text-[14px] opacity-30 text-center">
-              No past entries yet.
-            </p>
-          )}
+            ))}
+            {historyDates.length === 0 && (
+              <p style={{ fontSize: RAMP.sm, opacity: 0.45, textAlign: "center" }}>
+                No past entries yet.
+              </p>
+            )}
+          </div>
         </div>
       )}
     </div>

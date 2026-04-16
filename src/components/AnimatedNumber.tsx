@@ -7,12 +7,14 @@ interface AnimatedNumberProps {
   value: number;
   className?: string;
   duration?: number;
+  style?: React.CSSProperties;
 }
 
 export default function AnimatedNumber({
   value,
   className = "stat-number",
   duration = 0.8,
+  style,
 }: AnimatedNumberProps) {
   const ref = useRef<HTMLSpanElement>(null);
   // Start motion value at 0 so there's a nice entrance animation from 0 → value
@@ -43,7 +45,7 @@ export default function AnimatedNumber({
   // Render "0" as initial fallback so first paint isn't blank if JS is slow.
   // The spring will animate 0 → value once mounted.
   return (
-    <motion.span ref={ref} className={className}>
+    <motion.span ref={ref} className={className} style={style}>
       0
     </motion.span>
   );
