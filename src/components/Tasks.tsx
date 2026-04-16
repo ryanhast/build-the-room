@@ -4,9 +4,48 @@ import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { createClient } from "@/lib/supabase";
 import { getDateFields } from "@/lib/dates";
+import { COLORS, RAMP } from "@/lib/type-scale";
+import EditorialLabel from "./editorial/EditorialLabel";
 import type { Task } from "@/lib/types";
 import AnimatedNumber from "./AnimatedNumber";
-import { CardLabel } from "./BentoCard";
+
+const summaryStat: React.CSSProperties = {
+  fontSize: RAMP.xl,
+  fontWeight: 700,
+  color: COLORS.blue,
+  lineHeight: 1,
+  letterSpacing: "-0.02em",
+  fontVariantNumeric: "tabular-nums",
+  display: "inline-block",
+};
+
+const inputStyle: React.CSSProperties = {
+  width: "100%",
+  padding: "10px 12px",
+  fontSize: RAMP.sm,
+  lineHeight: 1.3,
+};
+
+function Checkbox({ checked, onClick }: { checked: boolean; onClick: () => void }) {
+  return (
+    <button
+      onClick={onClick}
+      aria-label={checked ? "Mark incomplete" : "Mark complete"}
+      aria-pressed={checked}
+      style={{
+        marginTop: 2,
+        width: 18,
+        height: 18,
+        flexShrink: 0,
+        border: `1.5px solid ${COLORS.blue}`,
+        background: checked ? COLORS.blue : "transparent",
+        cursor: "pointer",
+        padding: 0,
+        borderRadius: 0,
+      }}
+    />
+  );
+}
 
 export function TasksCard({
   pendingCount,
@@ -17,11 +56,15 @@ export function TasksCard({
 }) {
   return (
     <div>
-      <CardLabel variant="weekly">Tasks</CardLabel>
-      <AnimatedNumber value={pendingCount} className="stat-number" />
-      <p className="card-subtitle">to do</p>
+      <EditorialLabel>Tasks</EditorialLabel>
+      <div style={{ marginTop: 8 }}>
+        <AnimatedNumber value={pendingCount} className="" style={summaryStat} />
+      </div>
+      <p style={{ fontSize: RAMP.xs, color: COLORS.blue, opacity: 0.6, margin: "6px 0 0" }}>
+        to do
+      </p>
       {completedToday > 0 && (
-        <p className="text-[11px] opacity-35 mt-1">
+        <p style={{ fontSize: RAMP.xs, color: COLORS.blue, opacity: 0.45, margin: "6px 0 0", fontVariantNumeric: "tabular-nums" }}>
           {completedToday} done today
         </p>
       )}
@@ -82,7 +125,6 @@ export function TasksDetail({
     const newCompleted = !task.completed;
     const now = new Date();
 
-    // Optimistic update
     setTasks((prev) =>
       prev.map((t) =>
         t.id === task.id
@@ -95,7 +137,6 @@ export function TasksDetail({
       )
     );
 
-    // Update the task
     await supabase
       .from("tasks")
       .update({
@@ -104,7 +145,6 @@ export function TasksDetail({
       })
       .eq("id", task.id);
 
-    // Auto-log as daily proof when completing
     if (newCompleted) {
       const { entry_date, week_year, month, quarter, year } = getDateFields(now);
       await supabase.from("daily_proofs").insert({
@@ -130,8 +170,7 @@ export function TasksDetail({
 
   return (
     <div>
-      {/* Add task */}
-      <div className="mb-6">
+      <div style={{ marginBottom: 24 }}>
         <input
           value={input}
           onChange={(e) => setInput(e.target.value)}
@@ -139,76 +178,142 @@ export function TasksDetail({
             if (e.key === "Enter") addTask();
           }}
           placeholder="Add a task..."
-          className="w-full px-4 py-3 text-[15px]"
+          style={inputStyle}
           autoFocus
         />
         <button
           onClick={addTask}
           disabled={!input.trim()}
-          className="detail-primary-btn w-full mt-3 py-3 text-[15px] rounded-[14px] disabled:opacity-30 transition-colors"
+          style={{
+            width: "100%",
+            marginTop: 12,
+            padding: "12px 16px",
+            fontSize: RAMP.sm,
+            fontWeight: 700,
+            background: COLORS.blue,
+            color: COLORS.bg,
+            border: "none",
+            cursor: input.trim() ? "pointer" : "not-allowed",
+            opacity: input.trim() ? 1 : 0.3,
+          }}
         >
           Add task
         </button>
       </div>
 
-      {/* Pending tasks */}
-      <div className="space-y-2">
-        {pending.map((task) => (
+      <div>
+        {pending.map((task, i) => (
           <motion.div
             key={task.id}
             layout
-            className="flex items-start gap-3 p-4 rounded-[14px] bg-black/10"
+            style={{
+              display: "flex",
+              alignItems: "flex-start",
+              gap: 12,
+              padding: "14px 0",
+              borderBottom: i === pending.length - 1 ? "none" : `1px solid ${COLORS.blue}`,
+            }}
           >
-            <button
-              onClick={() => toggleTask(task)}
-              className="mt-0.5 w-6 h-6 flex-shrink-0 rounded-[5px] border-2 border-black/35 transition-all duration-200 hover:border-black/55"
-            />
-            <p className="flex-1 text-[15px] min-w-0">{task.text}</p>
+            <Checkbox checked={false} onClick={() => toggleTask(task)} />
+            <p style={{ flex: 1, fontSize: RAMP.sm, margin: 0, lineHeight: 1.4, minWidth: 0 }}>
+              {task.text}
+            </p>
             <button
               onClick={() => deleteTask(task.id)}
-              className="w-8 h-8 flex items-center justify-center text-[16px] opacity-40 hover:opacity-80 transition-opacity flex-shrink-0 rounded-[8px] hover:bg-black/10"
+              aria-label="Delete"
+              style={{
+                width: 28,
+                height: 28,
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                fontSize: RAMP.sm,
+                background: "transparent",
+                color: COLORS.blue,
+                border: "none",
+                cursor: "pointer",
+                opacity: 0.4,
+                flexShrink: 0,
+              }}
+              className="hover:opacity-100 transition-opacity"
             >
-              x
+              ×
             </button>
           </motion.div>
         ))}
       </div>
 
       {pending.length === 0 && completed.length === 0 && (
-        <p className="text-[14px] opacity-35 text-center mt-4">
+        <p style={{ fontSize: RAMP.sm, opacity: 0.45, textAlign: "center", marginTop: 16 }}>
           No tasks yet. Add something to work on.
         </p>
       )}
 
-      {/* Completed tasks */}
       {completed.length > 0 && (
-        <div className="mt-6">
+        <div style={{ marginTop: 24 }}>
           <button
             onClick={() => setShowCompleted(!showCompleted)}
-            className="text-[12px] opacity-40 hover:opacity-60 transition-opacity"
+            style={{
+              fontSize: RAMP.xs,
+              opacity: 0.55,
+              background: "transparent",
+              color: COLORS.blue,
+              border: "none",
+              padding: 0,
+              cursor: "pointer",
+            }}
+            className="hover:opacity-100 transition-opacity"
           >
             {showCompleted ? "Hide" : "Show"} completed ({completed.length})
           </button>
           {showCompleted && (
-            <div className="space-y-2 mt-2">
-              {completed.map((task) => (
+            <div style={{ marginTop: 12 }}>
+              {completed.map((task, i) => (
                 <motion.div
                   key={task.id}
                   layout
-                  className="flex items-start gap-3 p-4 rounded-[14px] bg-black/5 opacity-55"
+                  style={{
+                    display: "flex",
+                    alignItems: "flex-start",
+                    gap: 12,
+                    padding: "12px 0",
+                    borderBottom: i === completed.length - 1 ? "none" : `1px solid ${COLORS.blue}`,
+                    opacity: 0.55,
+                  }}
                 >
-                  <button
-                    onClick={() => toggleTask(task)}
-                    className="mt-0.5 w-6 h-6 flex-shrink-0 rounded-[5px] border-2 bg-[#1a1a1a] border-[#1a1a1a] transition-all duration-200"
-                  />
-                  <p className="flex-1 text-[14px] line-through min-w-0">
+                  <Checkbox checked={true} onClick={() => toggleTask(task)} />
+                  <p
+                    style={{
+                      flex: 1,
+                      fontSize: RAMP.sm,
+                      margin: 0,
+                      lineHeight: 1.4,
+                      minWidth: 0,
+                      textDecoration: "line-through",
+                    }}
+                  >
                     {task.text}
                   </p>
                   <button
                     onClick={() => deleteTask(task.id)}
-                    className="w-8 h-8 flex items-center justify-center text-[16px] opacity-40 hover:opacity-80 transition-opacity flex-shrink-0 rounded-[8px] hover:bg-black/10"
+                    aria-label="Delete"
+                    style={{
+                      width: 28,
+                      height: 28,
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      fontSize: RAMP.sm,
+                      background: "transparent",
+                      color: COLORS.blue,
+                      border: "none",
+                      cursor: "pointer",
+                      opacity: 0.4,
+                      flexShrink: 0,
+                    }}
+                    className="hover:opacity-100 transition-opacity"
                   >
-                    x
+                    ×
                   </button>
                 </motion.div>
               ))}
