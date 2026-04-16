@@ -1,5 +1,8 @@
 "use client";
 
+import { COLORS, RAMP } from "@/lib/type-scale";
+import EditorialLabel from "@/components/editorial/EditorialLabel";
+
 export default function ConnectAccountCard({
   service,
   description,
@@ -8,21 +11,27 @@ export default function ConnectAccountCard({
   description?: string;
 }) {
   const label = service === "gmail" ? "Gmail" : "Calendar";
-  const accent = service === "gmail" ? "#EA4335" : "#4285F4";
 
   return (
-    <div className="rounded-[20px] p-5 bg-[#1a1a1a]">
-      <p className="text-[11px] font-semibold uppercase tracking-[0.1em] mb-3" style={{ color: accent }}>
-        {label}
-      </p>
-      <p className="text-[14px] text-text mb-1">Not connected</p>
-      <p className="text-[12px] opacity-45 text-text mb-4">
+    <div style={{ padding: "24px 0", color: COLORS.blue }}>
+      <EditorialLabel>{label}</EditorialLabel>
+      <p style={{ fontSize: RAMP.md, margin: "8px 0 4px" }}>Not connected</p>
+      <p style={{ fontSize: RAMP.xs, opacity: 0.6, margin: "0 0 12px", maxWidth: 320 }}>
         {description || `Connect ${label} to see unread emails and events here.`}
       </p>
       <button
         disabled
-        className="px-4 py-2 text-[12px] font-medium rounded-[10px] border border-white/15 text-text opacity-40 cursor-not-allowed"
         title="OAuth setup coming soon"
+        style={{
+          fontSize: RAMP.xs,
+          fontWeight: 500,
+          padding: "8px 14px",
+          border: `1px solid ${COLORS.blue}`,
+          color: COLORS.blue,
+          background: "transparent",
+          opacity: 0.4,
+          cursor: "not-allowed",
+        }}
       >
         Connect {label}
       </button>

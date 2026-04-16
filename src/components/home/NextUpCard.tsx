@@ -5,6 +5,8 @@ import type {
   UpcomingCalendarResponse,
   CalendarEvent,
 } from "@/app/api/calendar/upcoming/route";
+import { COLORS, RAMP, CLAMP } from "@/lib/type-scale";
+import EditorialLabel from "@/components/editorial/EditorialLabel";
 
 function sameYMD(a: Date, b: Date): boolean {
   return (
@@ -40,9 +42,7 @@ function formatSubtitle(ev: CalendarEvent, labelByEmail: Map<string, string>): s
   const account = labelByEmail.get(ev.calendarEmail) || ev.calendarEmail;
 
   if (ev.allDay) return `All day · ${account}`;
-  if (isToday) {
-    return account;
-  }
+  if (isToday) return account;
   const time = d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
   return `${time} · ${account}`;
 }
@@ -61,40 +61,43 @@ export default function NextUpCard() {
       .catch(() => setLoading(false));
   }, []);
 
-  // The events array returned by /api/calendar/upcoming is already sorted
-  // by start time across all accounts — the first entry is "next up".
   const ev = data?.events?.[0];
   const labelByEmail = new Map((data?.accounts || []).map((a) => [a.email, a.label]));
 
+  const wrapper: React.CSSProperties = { padding: "24px 0", color: COLORS.blue };
+
   return (
-    <div className="rounded-[20px] p-5 bg-[#1a1a1a]">
-      <p className="text-[11px] font-semibold uppercase tracking-[0.1em] opacity-45 text-text mb-3">
-        Next Up
-      </p>
+    <div style={wrapper}>
+      <EditorialLabel>Next up</EditorialLabel>
       {loading ? (
-        <p className="text-[14px] opacity-45 text-text">Loading...</p>
+        <p style={{ fontSize: RAMP.md, opacity: 0.5, margin: "8px 0 0" }}>Loading…</p>
       ) : ev ? (
         <a
           href={ev.htmlLink || "#"}
           target="_blank"
           rel="noopener noreferrer"
-          className="block group"
+          style={{ color: COLORS.blue, textDecoration: "none", display: "block" }}
         >
           <p
-            className="text-[24px] font-bold leading-none group-hover:opacity-80 transition-opacity"
-            style={{ fontFamily: "var(--font-display)", color: "#6AA0F7" }}
+            style={{
+              fontSize: CLAMP.secondary,
+              fontWeight: 700,
+              lineHeight: 1,
+              letterSpacing: "-0.02em",
+              margin: "12px 0 0",
+            }}
           >
             {formatBigDate(ev.start, ev.allDay)}
           </p>
-          <p className="text-[14px] font-medium text-text mt-2 truncate">{ev.title}</p>
-          <p className="text-[12px] opacity-45 text-text mt-0.5 truncate">
+          <p style={{ fontSize: RAMP.md, fontWeight: 500, margin: "10px 0 0" }}>{ev.title}</p>
+          <p style={{ fontSize: RAMP.xs, opacity: 0.6, margin: "4px 0 0" }}>
             {formatSubtitle(ev, labelByEmail)}
           </p>
         </a>
       ) : (
         <>
-          <p className="text-[16px] font-medium text-text">All clear</p>
-          <p className="text-[12px] opacity-45 text-text mt-0.5">Nothing on your calendar</p>
+          <p style={{ fontSize: RAMP.md, fontWeight: 500, margin: "8px 0 0" }}>All clear</p>
+          <p style={{ fontSize: RAMP.xs, opacity: 0.6, margin: "4px 0 0" }}>Nothing on your calendar</p>
         </>
       )}
     </div>

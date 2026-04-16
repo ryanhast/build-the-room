@@ -2,42 +2,82 @@
 
 import Link from "next/link";
 import { daysUntil } from "@/lib/dates";
-import { getTextColor } from "@/lib/contrast";
+import { COLORS, RAMP, CLAMP } from "@/lib/type-scale";
+import GoalColorRule from "@/components/editorial/GoalColorRule";
 import type { Goal } from "@/lib/types";
 
+/**
+ * Editorial-style goal row. No background fill — the goal color rides as
+ * a 2px accent rule beside the name. Days-left countdown right-aligned.
+ * Whole row is clickable to the goal detail.
+ */
 export default function PinnedGoalCard({ goal }: { goal: Goal }) {
   const days = goal.deadline ? Math.max(0, daysUntil(goal.deadline)) : null;
-  const text = getTextColor(goal.color);
-  const labelColor = text === "#FFFFFF" ? "rgba(255,255,255,0.55)" : "rgba(0,0,0,0.5)";
 
   return (
     <Link
       href={`/goal/${goal.id}`}
-      className="rounded-[20px] p-5 block transition-transform duration-150 active:scale-[0.97]"
-      style={{ backgroundColor: goal.color, color: text }}
+      className="block transition-opacity duration-150 hover:opacity-80"
+      style={{
+        display: "grid",
+        gridTemplateColumns: "1fr auto",
+        alignItems: "baseline",
+        gap: 16,
+        padding: "20px 0",
+        color: COLORS.blue,
+        textDecoration: "none",
+        borderBottom: `1px solid ${COLORS.blue}`,
+      }}
     >
-      <p
-        className="text-[10px] font-semibold uppercase tracking-[0.12em] mb-2"
-        style={{ color: labelColor }}
-      >
-        {goal.short_name || "Goal"}
-      </p>
-      <p className="text-[14px] font-medium leading-snug line-clamp-2 mb-3">
-        {goal.title}
-      </p>
-      {days !== null ? (
-        <div className="flex items-baseline gap-1">
-          <span
-            className="text-[28px] font-bold leading-none"
-            style={{ fontFamily: "var(--font-display)" }}
+      <div style={{ display: "flex", alignItems: "baseline", gap: 12, minWidth: 0 }}>
+        <GoalColorRule color={goal.color} height={CLAMP.goalRow} />
+        <div style={{ minWidth: 0 }}>
+          <h3
+            style={{
+              fontSize: CLAMP.goalRow,
+              fontWeight: 700,
+              lineHeight: 0.95,
+              letterSpacing: "-0.02em",
+              color: COLORS.blue,
+              margin: 0,
+            }}
           >
-            {days}
-          </span>
-          <span className="text-[11px] opacity-60">days left</span>
+            {goal.short_name || "Goal"}
+          </h3>
+          <p
+            style={{
+              fontSize: RAMP.sm,
+              margin: "6px 0 0",
+              maxWidth: 520,
+              color: COLORS.blue,
+              lineHeight: 1.3,
+            }}
+          >
+            {goal.title}
+          </p>
         </div>
-      ) : (
-        <span className="text-[11px] opacity-50">No deadline</span>
-      )}
+      </div>
+      <div style={{ textAlign: "right" }}>
+        {days !== null ? (
+          <>
+            <p
+              style={{
+                fontSize: RAMP.xl,
+                fontWeight: 700,
+                fontVariantNumeric: "tabular-nums",
+                lineHeight: 1,
+                margin: 0,
+                letterSpacing: "-0.02em",
+              }}
+            >
+              {days}
+            </p>
+            <p style={{ fontSize: RAMP.xs, margin: "6px 0 0" }}>days left</p>
+          </>
+        ) : (
+          <p style={{ fontSize: RAMP.xs, margin: 0 }}>No deadline</p>
+        )}
+      </div>
     </Link>
   );
 }

@@ -1,9 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
 import { createClient } from "@/lib/supabase";
+import { COLORS, RAMP } from "@/lib/type-scale";
+import EditorialModal from "@/components/editorial/EditorialModal";
+import EditorialLabel from "@/components/editorial/EditorialLabel";
+import GoalColorRule from "@/components/editorial/GoalColorRule";
 import type { Goal, CardModule } from "@/lib/types";
+
+const FAINT = `1px solid rgba(0,55,255,0.2)`;
 
 const CARD_OPTIONS: {
   id: CardModule;
@@ -129,170 +134,178 @@ export default function GoalCreator({
   }
 
   return (
-    <AnimatePresence>
-      {isOpen && (
-        <motion.div
-          initial={{ opacity: 0, y: "100%" }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: "100%" }}
-          transition={{ type: "spring", damping: 28, stiffness: 300 }}
-          className="fixed inset-0 z-50 overflow-y-auto bg-[#000000]"
-        >
-          <div className="max-w-[640px] mx-auto px-5 pb-12 dark-form">
-            {/* Header */}
-            <div className="flex items-center justify-between pt-6 pb-6 sticky top-0 z-10 bg-[#000000]">
-              <h2
-                className="text-xl font-bold text-text"
-                style={{ fontFamily: "var(--font-display)" }}
-              >
-                New Goal
-              </h2>
+    <EditorialModal isOpen={isOpen} onClose={onClose} title="New goal" maxWidth={640} variant="sheet">
+      {/* Step 1: Define the goal */}
+      <div style={{ marginBottom: 28 }}>
+        <EditorialLabel>Define your goal</EditorialLabel>
+        <input
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+          placeholder="What are you building toward?"
+          autoFocus
+          style={{ width: "100%", padding: "10px 12px", fontSize: RAMP.md, marginTop: 10 }}
+        />
+        <input
+          value={shortName}
+          onChange={(e) => setShortName(e.target.value)}
+          placeholder="Short name for tab (e.g. Career, Donkey)"
+          maxLength={20}
+          style={{ width: "100%", padding: "10px 12px", fontSize: RAMP.sm, marginTop: 8 }}
+        />
+        <textarea
+          value={measurement}
+          onChange={(e) => setMeasurement(e.target.value)}
+          placeholder="How will you measure it? (optional)"
+          style={{
+            width: "100%",
+            padding: "10px 12px",
+            fontSize: RAMP.sm,
+            marginTop: 8,
+            minHeight: 88,
+            resize: "none",
+            fontFamily: "inherit",
+          }}
+        />
+        <input
+          type="date"
+          value={deadline}
+          onChange={(e) => setDeadline(e.target.value)}
+          style={{ width: "100%", padding: "10px 12px", fontSize: RAMP.sm, marginTop: 8 }}
+        />
+      </div>
+
+      {/* Color picker */}
+      <div style={{ marginBottom: 28 }}>
+        <EditorialLabel>Accent color</EditorialLabel>
+        <div style={{ display: "flex", gap: 10, marginTop: 10, flexWrap: "wrap" }}>
+          {COLOR_OPTIONS.map((c) => {
+            const selected = color === c;
+            return (
               <button
-                onClick={onClose}
-                className="w-10 h-10 flex items-center justify-center rounded-full bg-white/8"
+                key={c}
+                onClick={() => setColor(c)}
+                aria-label={`Pick color ${c}`}
+                style={{
+                  width: 28,
+                  height: 28,
+                  padding: 0,
+                  background: c,
+                  border: selected ? `2px solid ${COLORS.blue}` : `1px solid rgba(0,55,255,0.3)`,
+                  borderRadius: 999,
+                  cursor: "pointer",
+                  outline: selected ? `2px solid ${COLORS.bg}` : "none",
+                  outlineOffset: selected ? -4 : 0,
+                  transform: selected ? "scale(1.1)" : "scale(1)",
+                  transition: "transform 150ms",
+                }}
+              />
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Step 2: Choose cards */}
+      <div style={{ marginBottom: 28 }}>
+        <EditorialLabel>Choose your cards</EditorialLabel>
+        <div style={{ marginTop: 10 }}>
+          {CARD_OPTIONS.map((card, i) => {
+            const isOn = enabledCards.includes(card.id);
+            return (
+              <button
+                key={card.id}
+                onClick={() => toggleCard(card.id)}
+                style={{
+                  display: "flex",
+                  alignItems: "flex-start",
+                  gap: 12,
+                  width: "100%",
+                  padding: "12px 0",
+                  background: "transparent",
+                  border: "none",
+                  borderBottom: i === CARD_OPTIONS.length - 1 ? "none" : FAINT,
+                  cursor: "pointer",
+                  textAlign: "left",
+                  opacity: isOn ? 1 : 0.55,
+                  color: COLORS.blue,
+                }}
               >
-                <svg
-                  width="16"
-                  height="16"
-                  viewBox="0 0 16 16"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
+                <span
+                  aria-hidden
+                  style={{
+                    width: 18,
+                    height: 18,
+                    marginTop: 2,
+                    flexShrink: 0,
+                    border: `2px solid ${COLORS.blue}`,
+                    borderRadius: 3,
+                    background: isOn ? COLORS.blue : "transparent",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    color: COLORS.bg,
+                  }}
                 >
-                  <line x1="3" y1="3" x2="13" y2="13" />
-                  <line x1="13" y1="3" x2="3" y2="13" />
-                </svg>
+                  {isOn && (
+                    <svg width="10" height="10" viewBox="0 0 10 10" fill="none">
+                      <polyline points="2 5 4 7 8 3" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                  )}
+                </span>
+                <div>
+                  <p style={{ fontSize: RAMP.md, fontWeight: 500, margin: 0 }}>{card.label}</p>
+                  <p style={{ fontSize: RAMP.xs, opacity: 0.7, margin: "2px 0 0" }}>{card.description}</p>
+                </div>
               </button>
-            </div>
+            );
+          })}
+        </div>
+        <p style={{ fontSize: RAMP.xs, opacity: 0.6, marginTop: 10 }}>
+          Weekly Review always appears regardless.
+        </p>
+      </div>
 
-            {/* Step 1: Define the goal */}
-            <div className="mb-8">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-dim mb-4">
-                Define your goal
-              </p>
-              <input
-                value={title}
-                onChange={(e) => setTitle(e.target.value)}
-                placeholder="What are you building toward?"
-                className="w-full px-4 py-3 text-[16px] mb-3"
-                autoFocus
-              />
-              <input
-                value={shortName}
-                onChange={(e) => setShortName(e.target.value)}
-                placeholder="Short name for tab (e.g. Career, Donkey)"
-                className="w-full px-4 py-3 text-[14px] mb-3"
-                maxLength={20}
-              />
-              <textarea
-                value={measurement}
-                onChange={(e) => setMeasurement(e.target.value)}
-                placeholder="How will you measure it? (optional)"
-                className="w-full px-4 py-3 text-[15px] min-h-[100px] resize-none mb-3"
-              />
-              <input
-                type="date"
-                value={deadline}
-                onChange={(e) => setDeadline(e.target.value)}
-                className="w-full px-4 py-3 text-[15px]"
-                placeholder="Deadline (optional)"
-              />
-            </div>
+      {/* Preview */}
+      <div
+        style={{
+          display: "flex",
+          alignItems: "baseline",
+          gap: 12,
+          padding: "20px 0",
+          marginBottom: 20,
+          borderTop: FAINT,
+          borderBottom: FAINT,
+        }}
+      >
+        <GoalColorRule color={color} height={RAMP.lg} />
+        <div style={{ minWidth: 0 }}>
+          <p style={{ fontSize: RAMP.lg, fontWeight: 700, margin: 0, letterSpacing: "-0.01em" }}>
+            {title || "Your goal title"}
+          </p>
+          {measurement && (
+            <p style={{ fontSize: RAMP.sm, opacity: 0.7, margin: "4px 0 0", lineHeight: 1.3 }}>
+              {measurement}
+            </p>
+          )}
+        </div>
+      </div>
 
-            {/* Color picker */}
-            <div className="mb-8">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-dim mb-4">
-                Color
-              </p>
-              <div className="flex gap-3">
-                {COLOR_OPTIONS.map((c) => (
-                  <button
-                    key={c}
-                    onClick={() => setColor(c)}
-                    className={`w-10 h-10 rounded-full transition-transform duration-150 ${
-                      color === c ? "scale-125 ring-2 ring-white ring-offset-2 ring-offset-black" : ""
-                    }`}
-                    style={{ backgroundColor: c }}
-                  />
-                ))}
-              </div>
-            </div>
-
-            {/* Step 2: Choose cards */}
-            <div className="mb-8">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-dim mb-4">
-                Choose your cards
-              </p>
-              <div className="space-y-2">
-                {CARD_OPTIONS.map((card) => {
-                  const isOn = enabledCards.includes(card.id);
-                  return (
-                    <button
-                      key={card.id}
-                      onClick={() => toggleCard(card.id)}
-                      className={`w-full flex items-center gap-3 p-4 rounded-[14px] text-left transition-colors duration-150 ${
-                        isOn
-                          ? "bg-white/12"
-                          : "bg-white/4 opacity-50"
-                      }`}
-                    >
-                      <div
-                        className={`w-5 h-5 rounded-[4px] border-2 flex-shrink-0 transition-all duration-150 ${
-                          isOn
-                            ? "bg-white border-white"
-                            : "border-white/30"
-                        }`}
-                      />
-                      <div>
-                        <p className="text-[15px] font-medium text-text">
-                          {card.label}
-                        </p>
-                        <p className="text-[12px] text-dim">
-                          {card.description}
-                        </p>
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
-              <p className="text-[11px] text-dim mt-3">
-                Weekly Review always appears regardless.
-              </p>
-            </div>
-
-            {/* Preview + Create */}
-            <div
-              className="bento-card mb-4"
-              style={{ backgroundColor: color, color: "#1a1a1a" }}
-            >
-              <p className="text-[11px] font-semibold uppercase tracking-[0.08em] opacity-50 mb-2">
-                Preview
-              </p>
-              <p
-                className="text-[20px] font-bold leading-tight"
-                style={{ fontFamily: "var(--font-display)" }}
-              >
-                {title || "Your goal title"}
-              </p>
-              {measurement && (
-                <p className="text-[14px] opacity-60 mt-2 line-clamp-2">
-                  {measurement}
-                </p>
-              )}
-            </div>
-
-            <button
-              onClick={create}
-              disabled={!title.trim() || saving}
-              className="w-full py-4 text-[16px] font-bold rounded-[14px] transition-all duration-150 disabled:opacity-30"
-              style={{ backgroundColor: color, color: "#1a1a1a" }}
-            >
-              {saving ? "Creating..." : "Create Goal"}
-            </button>
-          </div>
-        </motion.div>
-      )}
-    </AnimatePresence>
+      <button
+        onClick={create}
+        disabled={!title.trim() || saving}
+        style={{
+          width: "100%",
+          padding: "14px",
+          fontSize: RAMP.md,
+          fontWeight: 500,
+          background: COLORS.blue,
+          color: COLORS.bg,
+          border: "none",
+          cursor: !title.trim() || saving ? "not-allowed" : "pointer",
+          opacity: !title.trim() || saving ? 0.4 : 1,
+        }}
+      >
+        {saving ? "Creating…" : "Create goal"}
+      </button>
+    </EditorialModal>
   );
 }

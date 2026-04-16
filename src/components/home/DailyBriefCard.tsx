@@ -10,6 +10,15 @@ import type {
   BriefGoalDeadline,
 } from "@/app/api/daily-brief/route";
 import { createClient } from "@/lib/supabase";
+import { COLORS, RAMP, CLAMP } from "@/lib/type-scale";
+import EditorialLabel from "@/components/editorial/EditorialLabel";
+import GoalColorRule from "@/components/editorial/GoalColorRule";
+
+// After a task is checked, keep the line-through visible for this long before
+// rotating it out and pulling the next queued task into its slot. Long enough
+// to undo a mis-click; short enough that the list stays useful.
+const ROTATE_OUT_MS = 5000;
+const FAINT_RULE = `1px solid rgba(0,55,255,0.2)`;
 
 function formatDate(now: Date): string {
   return now.toLocaleDateString("en-US", {
@@ -41,14 +50,6 @@ function daysSince(dateStr: string): number {
   return Math.floor((now.getTime() - d.getTime()) / 86400000);
 }
 
-function SectionHeader({ label }: { label: string }) {
-  return (
-    <p className="text-[10px] font-semibold uppercase tracking-[0.12em] opacity-40 text-text mb-1.5">
-      {label}
-    </p>
-  );
-}
-
 function TaskRow({
   task,
   completed,
@@ -67,38 +68,71 @@ function TaskRow({
   const href = task.goal ? `/goal/${task.goal.id}` : "#";
   const disabled = !task.goal;
 
-  const textClass = `flex-1 text-[13px] text-text min-w-0 break-words transition-opacity ${
-    completed ? "line-through opacity-40" : ""
-  }`;
+  const textStyle: React.CSSProperties = {
+    flex: 1,
+    fontSize: RAMP.sm,
+    color: COLORS.blue,
+    minWidth: 0,
+    lineHeight: 1.35,
+    textDecoration: completed ? "line-through" : "none",
+    opacity: completed ? 0.4 : 1,
+    transition: "opacity 150ms",
+    textDecorationColor: COLORS.blue,
+  };
 
   return (
-    <div className="flex items-start gap-2.5">
+    <div style={{ display: "flex", alignItems: "flex-start", gap: 12 }}>
       <button
         onClick={handleCheck}
         aria-label={completed ? "Mark task incomplete" : "Complete task"}
-        className={`w-4 h-4 mt-0.5 rounded-[4px] border flex-shrink-0 flex items-center justify-center transition-colors ${
-          completed
-            ? "bg-white/80 border-white/80 text-[#1a1a1a]"
-            : "border-white/30 hover:border-white/70"
-        }`}
+        style={{
+          width: 18,
+          height: 18,
+          marginTop: 2,
+          border: `2px solid ${COLORS.blue}`,
+          borderRadius: 3,
+          background: completed ? COLORS.blue : "transparent",
+          color: COLORS.bg,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          flexShrink: 0,
+          cursor: "pointer",
+          padding: 0,
+          transition: "background-color 150ms",
+        }}
       >
         {completed && (
-          <svg width="10" height="10" viewBox="0 0 10 10" fill="none">
-            <polyline points="2 5 4 7 8 3" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+            <polyline
+              points="2 6 5 9 10 3"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
           </svg>
         )}
       </button>
       {disabled ? (
-        <p className={textClass}>{task.text}</p>
+        <span style={textStyle}>{task.text}</span>
       ) : (
-        <a href={href} className={`${textClass} hover:opacity-80`}>
+        <a href={href} style={{ ...textStyle, color: COLORS.blue, textDecoration: completed ? "line-through" : "none" }}>
           {task.text}
           {task.goal && (
-            <span className="ml-2 inline-flex items-center gap-1 text-[10px] uppercase tracking-[0.08em] opacity-50">
-              <span
-                className="w-1 h-1 rounded-full"
-                style={{ backgroundColor: task.goal.color }}
-              />
+            <span
+              style={{
+                marginLeft: 10,
+                display: "inline-flex",
+                alignItems: "baseline",
+                gap: 6,
+                fontSize: RAMP.xs,
+                color: COLORS.blue,
+                opacity: 0.7,
+                verticalAlign: "baseline",
+              }}
+            >
+              <GoalColorRule color={task.goal.color} height={10} width={2} />
               {task.goal.shortName}
             </span>
           )}
@@ -112,39 +146,41 @@ function OverdueRow({
   label,
   subtitle,
   goalHref,
-  dotColor,
+  accent,
 }: {
   label: string;
   subtitle: string;
   goalHref: string | null;
-  dotColor: string;
+  accent: string;
 }) {
-  const content = (
+  const inner = (
     <>
-      <span
-        className="w-1.5 h-1.5 rounded-full mt-[7px] flex-shrink-0"
-        style={{ backgroundColor: dotColor }}
-      />
-      <div className="flex-1 min-w-0">
-        <p className="text-[13px] text-text truncate">{label}</p>
-        <p className="text-[11px] opacity-45 text-text">{subtitle}</p>
+      <GoalColorRule color={accent} height={RAMP.md} width={2} />
+      <div style={{ flex: 1, minWidth: 0 }}>
+        <p style={{ fontSize: RAMP.md, color: COLORS.blue, margin: 0, fontWeight: 500 }}>{label}</p>
+        <p style={{ fontSize: RAMP.xs, color: COLORS.blue, opacity: 0.6, margin: "2px 0 0" }}>{subtitle}</p>
       </div>
     </>
   );
+
+  const style: React.CSSProperties = {
+    display: "flex",
+    alignItems: "flex-start",
+    gap: 12,
+    padding: "8px 0",
+    color: COLORS.blue,
+    textDecoration: "none",
+  };
+
   if (goalHref) {
     return (
-      <a href={goalHref} className="flex items-start gap-2.5 hover:opacity-80 transition-opacity">
-        {content}
+      <a href={goalHref} style={{ ...style, transition: "opacity 150ms" }}>
+        {inner}
       </a>
     );
   }
-  return <div className="flex items-start gap-2.5">{content}</div>;
+  return <div style={style}>{inner}</div>;
 }
-
-// After a task is marked done, keep it line-through for this long before
-// rotating it out and pulling in the next pending task. Long enough to
-// undo a mis-click; short enough that the list stays useful.
-const ROTATE_OUT_MS = 5000;
 
 export default function DailyBriefCard() {
   const [brief, setBrief] = useState<DailyBrief | null>(null);
@@ -164,7 +200,6 @@ export default function DailyBriefCard() {
       .catch(() => setLoading(false));
   }, []);
 
-  // Clear any pending rotate-out timers on unmount.
   useEffect(() => {
     const timers = rotateTimers.current;
     return () => {
@@ -174,7 +209,6 @@ export default function DailyBriefCard() {
   }, []);
 
   async function toggleTask(id: string, next: boolean) {
-    // Optimistic — flip in local set, write to DB. Revert on failure.
     setCompletedIds((prev) => {
       const out = new Set(prev);
       if (next) out.add(id);
@@ -182,8 +216,6 @@ export default function DailyBriefCard() {
       return out;
     });
 
-    // Cancel any pending rotate-out for this id — both when un-checking a
-    // done task and when re-checking one that was about to rotate out.
     const existing = rotateTimers.current.get(id);
     if (existing) {
       clearTimeout(existing);
@@ -211,7 +243,6 @@ export default function DailyBriefCard() {
         else out.add(id);
         return out;
       });
-      // Also roll back the rotate-out schedule if the write failed.
       const pending = rotateTimers.current.get(id);
       if (pending) {
         clearTimeout(pending);
@@ -220,8 +251,6 @@ export default function DailyBriefCard() {
     }
   }
 
-  // Show the first 5 non-hidden open tasks. The server sends up to 15,
-  // so rotating out reveals queued ones below.
   const tasks = (brief?.tasks || []).filter((t) => !hiddenIds.has(t.id)).slice(0, 5);
   const overdueMoments = brief?.overdueMomentsList || [];
   const overdueContacts = brief?.overdueContactsList || [];
@@ -236,49 +265,64 @@ export default function DailyBriefCard() {
     events.length > 0;
 
   return (
-    <div className="rounded-[20px] p-5 bg-[#1a1a1a]">
-      <p
-        className="text-[11px] font-semibold uppercase tracking-[0.12em] mb-3"
-        style={{ color: "#c4a46c" }}
-      >
-        Today · {formatDate(new Date())}
-      </p>
+    <section style={{ padding: "32px 0", borderBottom: `1px solid ${COLORS.blue}` }}>
+      <EditorialLabel>Today · {formatDate(new Date())}</EditorialLabel>
 
       {loading ? (
-        <p className="text-[15px] opacity-45 text-text">Gathering your day...</p>
+        <p style={{ fontSize: RAMP.md, color: COLORS.blue, opacity: 0.5, margin: "12px 0 0" }}>
+          Gathering your day…
+        </p>
       ) : !brief ? (
-        <p className="text-[14px] opacity-45 text-text">Brief unavailable.</p>
+        <p style={{ fontSize: RAMP.md, color: COLORS.blue, opacity: 0.5, margin: "12px 0 0" }}>
+          Brief unavailable.
+        </p>
       ) : !hasContent ? (
-        <p className="text-[15px] text-text opacity-80">
+        <p style={{ fontSize: CLAMP.synthesis, color: COLORS.blue, margin: "16px 0 0", lineHeight: 1.3, maxWidth: 720 }}>
           Clean slate today. Nothing overdue, no fires.
         </p>
       ) : (
-        <div className="space-y-4">
+        <>
           {brief.synthesis && (
-            <p className="text-[15px] leading-relaxed text-text">
+            <p
+              style={{
+                fontSize: CLAMP.synthesis,
+                color: COLORS.blue,
+                lineHeight: 1.35,
+                margin: "16px 0 32px",
+                maxWidth: 780,
+              }}
+            >
               {brief.synthesis}
             </p>
           )}
+
           {tasks.length > 0 && (
-            <div>
-              <SectionHeader label="Tasks" />
-              <div className="space-y-1.5">
-                {tasks.map((t) => (
-                  <TaskRow
+            <div style={{ marginBottom: 24 }}>
+              <EditorialLabel>Tasks</EditorialLabel>
+              <div style={{ marginTop: 10 }}>
+                {tasks.map((t, i) => (
+                  <div
                     key={t.id}
-                    task={t}
-                    completed={completedIds.has(t.id)}
-                    onToggle={toggleTask}
-                  />
+                    style={{
+                      padding: "4px 0",
+                      borderBottom: i === tasks.length - 1 ? "none" : FAINT_RULE,
+                    }}
+                  >
+                    <TaskRow
+                      task={t}
+                      completed={completedIds.has(t.id)}
+                      onToggle={toggleTask}
+                    />
+                  </div>
                 ))}
               </div>
             </div>
           )}
 
           {(overdueMoments.length > 0 || overdueContacts.length > 0) && (
-            <div>
-              <SectionHeader label="Overdue" />
-              <div className="space-y-1.5">
+            <div style={{ marginBottom: 24 }}>
+              <EditorialLabel>Overdue</EditorialLabel>
+              <div style={{ marginTop: 8 }}>
                 {overdueMoments.map((m: BriefOverdueMoment) => {
                   const days = daysSince(m.plannedDate);
                   return (
@@ -287,7 +331,7 @@ export default function DailyBriefCard() {
                       label={m.personName}
                       subtitle={`${days}d late · ${m.goal?.shortName || "moment"}`}
                       goalHref={m.goal ? `/goal/${m.goal.id}` : null}
-                      dotColor="#E85D3A"
+                      accent={m.goal?.color || COLORS.blue}
                     />
                   );
                 })}
@@ -299,7 +343,7 @@ export default function DailyBriefCard() {
                       label={c.name}
                       subtitle={`${days}d late · reach-out${c.goal ? ` · ${c.goal.shortName}` : ""}`}
                       goalHref={c.goal ? `/goal/${c.goal.id}` : null}
-                      dotColor="#E85D3A"
+                      accent={c.goal?.color || COLORS.blue}
                     />
                   );
                 })}
@@ -308,22 +352,26 @@ export default function DailyBriefCard() {
           )}
 
           {deadlines.length > 0 && (
-            <div>
-              <SectionHeader label="Deadlines" />
-              <div className="space-y-1.5">
+            <div style={{ marginBottom: 24 }}>
+              <EditorialLabel>Deadlines</EditorialLabel>
+              <div style={{ marginTop: 8 }}>
                 {deadlines.map((d: BriefGoalDeadline) => (
                   <a
                     key={d.id}
                     href={`/goal/${d.id}`}
-                    className="flex items-start gap-2.5 hover:opacity-80 transition-opacity"
+                    style={{
+                      display: "flex",
+                      alignItems: "flex-start",
+                      gap: 12,
+                      padding: "8px 0",
+                      color: COLORS.blue,
+                      textDecoration: "none",
+                    }}
                   >
-                    <span
-                      className="w-1.5 h-1.5 rounded-full mt-[7px] flex-shrink-0"
-                      style={{ backgroundColor: d.color }}
-                    />
-                    <div className="flex-1 min-w-0">
-                      <p className="text-[13px] text-text truncate">{d.title}</p>
-                      <p className="text-[11px] opacity-45 text-text">
+                    <GoalColorRule color={d.color} height={RAMP.md} width={2} />
+                    <div style={{ flex: 1, minWidth: 0 }}>
+                      <p style={{ fontSize: RAMP.md, color: COLORS.blue, margin: 0, fontWeight: 500 }}>{d.title}</p>
+                      <p style={{ fontSize: RAMP.xs, color: COLORS.blue, opacity: 0.6, margin: "2px 0 0" }}>
                         {d.daysLeft === 0
                           ? "due today"
                           : d.daysLeft === 1
@@ -339,30 +387,42 @@ export default function DailyBriefCard() {
 
           {events.length > 0 && (
             <div>
-              <SectionHeader label="On your calendar" />
-              <div className="space-y-1.5">
+              <EditorialLabel>On your calendar</EditorialLabel>
+              <div style={{ marginTop: 8 }}>
                 {events.map((ev, i) => (
-                  <div key={i} className="flex items-baseline gap-2 text-[13px]">
-                    <span className="opacity-45 text-text tabular-nums whitespace-nowrap">
+                  <div
+                    key={i}
+                    style={{
+                      display: "grid",
+                      gridTemplateColumns: "80px 1fr auto",
+                      gap: 12,
+                      padding: "8px 0",
+                      borderBottom: i === events.length - 1 ? "none" : FAINT_RULE,
+                      alignItems: "baseline",
+                      fontSize: RAMP.sm,
+                      color: COLORS.blue,
+                    }}
+                  >
+                    <span style={{ fontVariantNumeric: "tabular-nums", fontWeight: 500, whiteSpace: "nowrap" }}>
                       {formatEventClock(ev)}
                     </span>
-                    <span className="text-text flex-1 truncate">{ev.title}</span>
-                    <span className="text-[10px] opacity-30 text-text uppercase tracking-[0.08em]">
-                      {ev.accountLabel}
+                    <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                      {ev.title}
                     </span>
+                    <span style={{ fontSize: RAMP.xs, opacity: 0.6 }}>{ev.accountLabel}</span>
                   </div>
                 ))}
               </div>
             </div>
           )}
-        </div>
+        </>
       )}
 
       {brief && (
-        <p className="text-[10px] opacity-25 text-text mt-3">
+        <p style={{ fontSize: RAMP.xs, color: COLORS.blue, opacity: 0.4, margin: "20px 0 0" }}>
           Updated {formatRelativeTime(brief.generatedAt)}
         </p>
       )}
-    </div>
+    </section>
   );
 }

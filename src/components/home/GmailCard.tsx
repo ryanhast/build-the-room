@@ -2,14 +2,10 @@
 
 import { useEffect, useState } from "react";
 import type { GmailInboxResponse, GmailMessage } from "@/app/api/gmail/inbox/route";
+import { COLORS, RAMP } from "@/lib/type-scale";
+import EditorialLabel from "@/components/editorial/EditorialLabel";
 
-// Account color assignment is deterministic by email, ordered as they appear.
-// Uses the same palette as CalendarCard so a given account has the same color
-// across both cards.
-const ACCOUNT_COLORS = ["#4285F4", "#F59E0B", "#E85D3A", "#34A853", "#A78BFA"];
-function colorFor(idx: number): string {
-  return ACCOUNT_COLORS[idx % ACCOUNT_COLORS.length];
-}
+const FAINT = `1px solid rgba(0,55,255,0.2)`;
 
 function formatRelativeDate(iso: string): string {
   const d = new Date(iso);
@@ -28,11 +24,11 @@ function formatRelativeDate(iso: string): string {
 function MessageRow({
   msg,
   labelByEmail,
-  colorByEmail,
+  isLast,
 }: {
   msg: GmailMessage;
   labelByEmail: Map<string, string>;
-  colorByEmail: Map<string, string>;
+  isLast: boolean;
 }) {
   const sender = msg.fromName || msg.from;
   return (
@@ -40,25 +36,42 @@ function MessageRow({
       href={msg.permalink}
       target="_blank"
       rel="noopener noreferrer"
-      className="flex items-start gap-2.5 group"
+      style={{
+        display: "block",
+        padding: "10px 0",
+        borderBottom: isLast ? "none" : FAINT,
+        color: COLORS.blue,
+        textDecoration: "none",
+      }}
     >
-      <span
-        className="w-1.5 h-1.5 rounded-full mt-[7px] flex-shrink-0"
-        style={{ backgroundColor: colorByEmail.get(msg.accountEmail) || "#F08060" }}
-      />
-      <div className="flex-1 min-w-0">
-        <p className="text-[13px] text-text truncate group-hover:opacity-100 opacity-90">
-          <span className="font-medium">{sender}</span>
-          <span className="opacity-60"> · {msg.subject}</span>
-        </p>
-        <p className="text-[11px] opacity-45 text-text truncate">
-          {formatRelativeDate(msg.date)}
-          <span className="opacity-60">
-            {" · "}
-            {labelByEmail.get(msg.accountEmail) || msg.accountEmail}
-          </span>
-        </p>
-      </div>
+      <p
+        style={{
+          fontSize: RAMP.sm,
+          margin: 0,
+          overflow: "hidden",
+          textOverflow: "ellipsis",
+          whiteSpace: "nowrap",
+          color: COLORS.blue,
+        }}
+      >
+        <span style={{ fontWeight: 500 }}>{sender}</span>
+        <span style={{ opacity: 0.7 }}> · {msg.subject}</span>
+      </p>
+      <p
+        style={{
+          fontSize: RAMP.xs,
+          opacity: 0.6,
+          margin: "2px 0 0",
+          overflow: "hidden",
+          textOverflow: "ellipsis",
+          whiteSpace: "nowrap",
+          color: COLORS.blue,
+        }}
+      >
+        {formatRelativeDate(msg.date)}
+        {" · "}
+        {labelByEmail.get(msg.accountEmail) || msg.accountEmail}
+      </p>
     </a>
   );
 }
@@ -86,26 +99,29 @@ export default function GmailCard() {
 
   const accounts = data?.accounts || [];
   const messages = data?.messages || [];
-  const colorByEmail = new Map(accounts.map((a, i) => [a.email, colorFor(i)]));
   const labelByEmail = new Map(accounts.map((a) => [a.email, a.label]));
 
-  // Not-connected state
+  const wrap: React.CSSProperties = { padding: "24px 0", color: COLORS.blue };
+
   if (!loading && accounts.length === 0) {
     return (
-      <div className="rounded-[20px] p-5 bg-[#1a1a1a]">
-        <p
-          className="text-[11px] font-semibold uppercase tracking-[0.1em] mb-3"
-          style={{ color: "#F08060" }}
-        >
-          Gmail
-        </p>
-        <p className="text-[14px] text-text mb-1">Not connected</p>
-        <p className="text-[12px] opacity-45 text-text mb-4">
+      <div style={wrap}>
+        <EditorialLabel>Gmail</EditorialLabel>
+        <p style={{ fontSize: RAMP.md, margin: "8px 0 4px" }}>Not connected</p>
+        <p style={{ fontSize: RAMP.xs, opacity: 0.6, margin: "0 0 12px", maxWidth: 320 }}>
           Connect a Google account to see unread inbox here.
         </p>
         <a
           href="/api/auth/google/start"
-          className="inline-block px-4 py-2 text-[12px] font-medium rounded-[10px] border border-white/20 text-text hover:bg-white/5 transition-colors"
+          style={{
+            display: "inline-block",
+            padding: "8px 14px",
+            fontSize: RAMP.xs,
+            fontWeight: 500,
+            border: `1px solid ${COLORS.blue}`,
+            color: COLORS.blue,
+            textDecoration: "none",
+          }}
         >
           Connect Gmail
         </a>
@@ -113,39 +129,48 @@ export default function GmailCard() {
     );
   }
 
-  // Reconnect prompt: at least one account needs the new gmail scope.
   const anyNeedsReconnect = accounts.some((a) => a.needsReconnect);
-
   const totalUnread = accounts.reduce((s, a) => s + (a.totalUnread || 0), 0);
   const visibleMessages = expanded ? messages : messages.slice(0, 4);
 
   return (
-    <div className="rounded-[20px] p-5 bg-[#1a1a1a]">
-      <div className="flex items-center justify-between mb-3">
-        <p
-          className="text-[11px] font-semibold uppercase tracking-[0.1em]"
-          style={{ color: "#F08060" }}
-        >
+    <div style={wrap}>
+      <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between" }}>
+        <EditorialLabel>
           Gmail{totalUnread > 0 ? ` · ${totalUnread} unread` : ""}
-        </p>
+        </EditorialLabel>
         <a
           href="https://mail.google.com"
           target="_blank"
           rel="noopener noreferrer"
-          className="text-[10px] uppercase tracking-[0.1em] opacity-40 hover:opacity-70 transition-opacity"
+          style={{ fontSize: RAMP.xs, color: COLORS.blue, opacity: 0.7, textDecoration: "none" }}
         >
           Open
         </a>
       </div>
 
       {anyNeedsReconnect && (
-        <div className="mb-3 p-2.5 rounded-[10px] bg-white/5 border border-white/8">
-          <p className="text-[11px] text-text opacity-70 mb-2">
-            Gmail access needs to be re-granted. Reconnect your Google account:
-          </p>
+        <div
+          style={{
+            marginTop: 12,
+            padding: "10px 12px",
+            border: `1px solid ${COLORS.blue}`,
+            fontSize: RAMP.xs,
+            color: COLORS.blue,
+          }}
+        >
+          <p style={{ margin: "0 0 8px" }}>Gmail access needs to be re-granted. Reconnect your Google account:</p>
           <a
             href="/api/auth/google/start"
-            className="inline-block px-3 py-1.5 text-[11px] font-medium rounded-[8px] border border-white/20 text-text hover:bg-white/10 transition-colors"
+            style={{
+              display: "inline-block",
+              padding: "6px 12px",
+              fontSize: RAMP.xs,
+              fontWeight: 500,
+              border: `1px solid ${COLORS.blue}`,
+              color: COLORS.blue,
+              textDecoration: "none",
+            }}
           >
             Reconnect Google
           </a>
@@ -153,19 +178,19 @@ export default function GmailCard() {
       )}
 
       {loading ? (
-        <p className="text-[14px] opacity-45 text-text">Loading...</p>
+        <p style={{ fontSize: RAMP.md, opacity: 0.5, margin: "8px 0 0" }}>Loading…</p>
       ) : messages.length === 0 ? (
-        <p className="text-[14px] opacity-60 text-text">
+        <p style={{ fontSize: RAMP.md, opacity: 0.7, margin: "8px 0 0" }}>
           {anyNeedsReconnect ? "Waiting for access." : "Inbox zero."}
         </p>
       ) : (
-        <div className="space-y-3">
-          {visibleMessages.map((msg) => (
+        <div style={{ marginTop: 8 }}>
+          {visibleMessages.map((msg, i) => (
             <MessageRow
               key={`${msg.accountEmail}-${msg.id}`}
               msg={msg}
               labelByEmail={labelByEmail}
-              colorByEmail={colorByEmail}
+              isLast={i === visibleMessages.length - 1}
             />
           ))}
         </div>
@@ -174,7 +199,16 @@ export default function GmailCard() {
       {!loading && messages.length > 4 && (
         <button
           onClick={() => setExpanded((v) => !v)}
-          className="mt-3 text-[11px] uppercase tracking-[0.1em] opacity-45 hover:opacity-80 transition-opacity"
+          style={{
+            marginTop: 12,
+            fontSize: RAMP.xs,
+            color: COLORS.blue,
+            opacity: 0.7,
+            background: "transparent",
+            border: "none",
+            padding: 0,
+            cursor: "pointer",
+          }}
         >
           {expanded ? "Show fewer" : `Show all (${messages.length})`}
         </button>

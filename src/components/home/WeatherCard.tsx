@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react";
 import type { WeatherResponse } from "@/app/api/weather/route";
+import { COLORS, RAMP, CLAMP } from "@/lib/type-scale";
+import EditorialLabel from "@/components/editorial/EditorialLabel";
 
 export default function WeatherCard() {
   const [weather, setWeather] = useState<WeatherResponse | null>(null);
@@ -13,39 +15,47 @@ export default function WeatherCard() {
       .catch(() => {});
   }, []);
 
+  const wrapperStyle: React.CSSProperties = {
+    padding: "24px 0",
+    color: COLORS.blue,
+  };
+
   if (!weather) {
     return (
-      <div className="rounded-[20px] p-5 bg-[#1a1a1a]">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.1em] opacity-45 text-text mb-2">
-          Weather
-        </p>
-        <p className="text-[14px] opacity-45 text-text">Loading...</p>
+      <div style={wrapperStyle}>
+        <EditorialLabel>Weather</EditorialLabel>
+        <p style={{ fontSize: RAMP.md, opacity: 0.5, margin: "8px 0 0" }}>Loading…</p>
       </div>
     );
   }
 
   if (weather.error) {
     return (
-      <div className="rounded-[20px] p-5 bg-[#1a1a1a]">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.1em] opacity-45 text-text mb-2">
-          Weather
-        </p>
-        <p className="text-[14px] opacity-60 text-text">Add WEATHER_API_KEY</p>
-        <p className="text-[11px] opacity-30 text-text mt-1">openweathermap.org</p>
+      <div style={wrapperStyle}>
+        <EditorialLabel>Weather</EditorialLabel>
+        <p style={{ fontSize: RAMP.md, margin: "8px 0 0" }}>Add WEATHER_API_KEY</p>
+        <p style={{ fontSize: RAMP.xs, opacity: 0.5, margin: "4px 0 0" }}>openweathermap.org</p>
       </div>
     );
   }
 
   return (
-    <div className="rounded-[20px] p-5 bg-[#1a1a1a]">
-      <p className="text-[11px] font-semibold uppercase tracking-[0.1em] opacity-45 text-text mb-3">
-        Weather · {weather.location}
-      </p>
-      <p className="text-[44px] font-bold leading-none text-text" style={{ fontFamily: "var(--font-display)" }}>
+    <div style={wrapperStyle}>
+      <EditorialLabel>Weather · {weather.location}</EditorialLabel>
+      <p
+        style={{
+          fontSize: CLAMP.secondary,
+          fontWeight: 700,
+          lineHeight: 1,
+          letterSpacing: "-0.02em",
+          margin: "12px 0 0",
+          fontVariantNumeric: "tabular-nums",
+        }}
+      >
         {weather.temp}°
       </p>
-      <p className="text-[14px] opacity-70 text-text mt-1">{weather.condition}</p>
-      <p className="text-[12px] opacity-40 text-text mt-0.5">
+      <p style={{ fontSize: RAMP.md, margin: "8px 0 0" }}>{weather.condition}</p>
+      <p style={{ fontSize: RAMP.xs, opacity: 0.6, margin: "4px 0 0" }}>
         H {weather.tempHigh}° · L {weather.tempLow}°
       </p>
     </div>

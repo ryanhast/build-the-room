@@ -6,7 +6,7 @@ const spaceGrotesk = Space_Grotesk({
   subsets: ["latin"],
   variable: "--font-space-grotesk",
   display: "swap",
-  weight: ["700"],
+  weight: ["400", "500", "700"],
 });
 
 const dmSans = DM_Sans({
@@ -21,7 +21,11 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#000000",
+  // Home is the dominant surface; white theme-color matches the Editorial
+  // canvas. Goal detail pages still render dark during the phased migration
+  // — they'll sit with a slight mismatch in mobile Safari's address bar
+  // until Phase 4 converts them too.
+  themeColor: "#FFFFFF",
   width: "device-width",
   initialScale: 1,
   maximumScale: 1,

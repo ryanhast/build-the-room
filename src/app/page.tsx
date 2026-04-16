@@ -10,10 +10,15 @@ import NextUpCard from "@/components/home/NextUpCard";
 import PinnedGoalCard from "@/components/home/PinnedGoalCard";
 import CalendarCard from "@/components/home/CalendarCard";
 import GmailCard from "@/components/home/GmailCard";
+import EditorialLabel from "@/components/editorial/EditorialLabel";
+import GoalColorRule from "@/components/editorial/GoalColorRule";
 import { createClient } from "@/lib/supabase";
 import { seedGoalsIfNeeded } from "@/lib/seed-goals";
+import { COLORS, RAMP } from "@/lib/type-scale";
 import type { Goal } from "@/lib/types";
 import type { User } from "@supabase/supabase-js";
+
+const RULE = `1px solid ${COLORS.blue}`;
 
 function HomeContent({ user }: { user: User }) {
   const [goals, setGoals] = useState<Goal[]>([]);
@@ -36,157 +41,191 @@ function HomeContent({ user }: { user: User }) {
     setShowCreator(false);
   }
 
-  if (!ready) return <HomeNav />;
+  if (!ready) {
+    return (
+      <main className="editorial-canvas min-h-screen">
+        <HomeNav />
+      </main>
+    );
+  }
 
   if (goals.length === 0) {
     return (
-      <>
+      <main className="editorial-canvas min-h-screen">
         <HomeNav />
-        <div className="flex items-center justify-center min-h-[60vh] px-5">
-          <div className="text-center">
-            <h1
-              className="text-[28px] font-bold text-text mb-4"
-              style={{ fontFamily: "var(--font-display)" }}
-            >
-              Build the Room
-            </h1>
-            <p className="text-dim text-[15px] mb-8">Create your first goal to get started.</p>
-            <button
-              onClick={() => setShowCreator(true)}
-              className="px-6 py-3 text-[16px] font-bold rounded-[14px]"
-              style={{ backgroundColor: "#FFE500", color: "#1a1a1a" }}
-            >
-              Create a goal
-            </button>
-            <GoalCreator
-              isOpen={showCreator}
-              onClose={() => setShowCreator(false)}
-              onCreated={handleGoalCreated}
-              userId={user.id}
-            />
-          </div>
+        <div className="max-w-[880px] mx-auto px-6 pb-16" style={{ paddingTop: 80 }}>
+          <h1
+            style={{
+              fontSize: "clamp(51px, 10vw, 90px)",
+              fontWeight: 700,
+              letterSpacing: "-0.03em",
+              lineHeight: 0.95,
+              color: COLORS.blue,
+              margin: 0,
+            }}
+          >
+            Build the Room.
+          </h1>
+          <p style={{ fontSize: RAMP.lg, color: COLORS.blue, margin: "24px 0 40px", maxWidth: 640, lineHeight: 1.3 }}>
+            Create your first goal to get started.
+          </p>
+          <button
+            onClick={() => setShowCreator(true)}
+            style={{
+              padding: "14px 20px",
+              fontSize: RAMP.md,
+              fontWeight: 500,
+              background: COLORS.blue,
+              color: COLORS.bg,
+              border: "none",
+              cursor: "pointer",
+            }}
+          >
+            Create a goal
+          </button>
+          <GoalCreator
+            isOpen={showCreator}
+            onClose={() => setShowCreator(false)}
+            onCreated={handleGoalCreated}
+            userId={user.id}
+          />
         </div>
-      </>
+      </main>
     );
   }
 
   const pinnedGoals = goals.filter((g) => g.pinned_to_home !== false);
   const unpinnedGoals = goals.filter((g) => g.pinned_to_home === false);
 
-  // Grid columns match PinnedGoalCard's parent: 1-col for 1 goal,
-  // 1→2-col for 2, 2→3-col for 3+. We add a "+ New goal" button to the end
-  // of the grid; compute the col-span so it fills whatever slots remain on
-  // the last row at each breakpoint. Classes are literal so Tailwind's JIT
-  // picks them up.
-  function newGoalButtonClass(n: number): string {
-    // mobile cols
-    const mCols = n === 1 ? 1 : n === 2 ? 1 : 2;
-    // sm cols
-    const smCols = n === 1 ? 1 : n === 2 ? 2 : 3;
-    const mSpan = n % mCols === 0 ? mCols : mCols - (n % mCols);
-    const smSpan = n % smCols === 0 ? smCols : smCols - (n % smCols);
-    const mobile =
-      mSpan === 1 ? "col-span-1" : mSpan === 2 ? "col-span-2" : "col-span-3";
-    const sm =
-      smSpan === 1
-        ? "sm:col-span-1"
-        : smSpan === 2
-          ? "sm:col-span-2"
-          : "sm:col-span-3";
-    return `${mobile} ${sm}`;
-  }
-
   return (
-    <>
+    <main className="editorial-canvas min-h-screen">
       <HomeNav />
-      <main className="max-w-[720px] mx-auto px-4 pt-4 pb-8">
-        {/* Pinned goals - top of home, easiest to reach */}
+      <div className="max-w-[880px] mx-auto px-6 pb-16">
+        {/* Pinned goals — editorial row list, tap-through to each goal. */}
         {pinnedGoals.length > 0 && (
-          <div className="mb-3">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.1em] opacity-40 text-text mb-2 px-1">
-              Your goals
-            </p>
-            <div
-              className={`grid gap-3 ${
-                pinnedGoals.length === 1
-                  ? "grid-cols-1"
-                  : pinnedGoals.length === 2
-                    ? "grid-cols-1 sm:grid-cols-2"
-                    : "grid-cols-2 sm:grid-cols-3"
-              }`}
-            >
+          <section style={{ paddingTop: 32, borderBottom: RULE }}>
+            <EditorialLabel>Your goals</EditorialLabel>
+            <div style={{ marginTop: 8 }}>
               {pinnedGoals.map((goal) => (
                 <PinnedGoalCard key={goal.id} goal={goal} />
               ))}
+              {/* + New goal row — matches the goal-row treatment but dashed */}
               <button
                 onClick={() => setShowCreator(true)}
-                className={`${newGoalButtonClass(pinnedGoals.length)} rounded-[20px] p-5 border-2 border-dashed border-white/15 bg-transparent text-dim opacity-55 hover:opacity-85 hover:border-white/25 transition-all duration-150 flex items-center justify-center gap-2`}
+                style={{
+                  display: "flex",
+                  alignItems: "baseline",
+                  gap: 12,
+                  width: "100%",
+                  padding: "20px 0",
+                  background: "transparent",
+                  border: "none",
+                  color: COLORS.blue,
+                  cursor: "pointer",
+                  textAlign: "left",
+                }}
               >
-                <span className="text-[20px] font-light">+</span>
-                <span className="text-[14px] font-medium">New goal</span>
+                <span
+                  aria-hidden
+                  style={{
+                    width: 2,
+                    height: RAMP.xl,
+                    backgroundColor: COLORS.blue,
+                    opacity: 0.35,
+                  }}
+                />
+                <div>
+                  <h3
+                    style={{
+                      fontSize: RAMP.xl,
+                      fontWeight: 700,
+                      color: COLORS.blue,
+                      opacity: 0.55,
+                      letterSpacing: "-0.02em",
+                      lineHeight: 1,
+                      margin: 0,
+                    }}
+                  >
+                    + New goal
+                  </h3>
+                </div>
               </button>
             </div>
-          </div>
+          </section>
         )}
 
-        {/* Unpinned goals (still accessible) */}
+        {/* Unpinned goals — compact row list, no countdown */}
         {unpinnedGoals.length > 0 && (
-          <div className="mb-3">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.1em] opacity-30 text-text mb-2 px-1">
-              More goals
-            </p>
-            <div className="space-y-2">
-              {unpinnedGoals.map((goal) => (
+          <section style={{ paddingTop: 28, paddingBottom: 28, borderBottom: RULE }}>
+            <EditorialLabel>More goals</EditorialLabel>
+            <div style={{ marginTop: 8 }}>
+              {unpinnedGoals.map((goal, i) => (
                 <a
                   key={goal.id}
                   href={`/goal/${goal.id}`}
-                  className="flex items-center gap-3 p-3 rounded-[12px] bg-white/4 hover:bg-white/8 transition-colors"
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 12,
+                    padding: "12px 0",
+                    color: COLORS.blue,
+                    textDecoration: "none",
+                    borderBottom: i === unpinnedGoals.length - 1 ? "none" : `1px solid rgba(0,55,255,0.2)`,
+                  }}
                 >
-                  <span
-                    className="w-2.5 h-2.5 rounded-full flex-shrink-0"
-                    style={{ backgroundColor: goal.color }}
-                  />
-                  <span className="text-[14px] text-text flex-1">
+                  <GoalColorRule color={goal.color} height={RAMP.sm} />
+                  <span style={{ fontSize: RAMP.sm, flex: 1 }}>
                     {goal.short_name || goal.title}
                   </span>
-                  <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="opacity-40">
+                  <svg width="12" height="12" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" style={{ opacity: 0.6 }}>
                     <polyline points="5 2 10 7 5 12" />
                   </svg>
                 </a>
               ))}
             </div>
-          </div>
+          </section>
         )}
 
-        {/* Standalone New goal button — only shown when there's no pinned
-            goals grid to join. When pinned goals exist, the button is the
-            last cell of that grid. */}
+        {/* Standalone New goal — only when there's no pinned-goals section */}
         {pinnedGoals.length === 0 && (
-          <button
-            onClick={() => setShowCreator(true)}
-            className="w-full p-5 rounded-[20px] border-2 border-dashed border-white/15 bg-transparent text-dim opacity-55 hover:opacity-85 hover:border-white/25 transition-all duration-150 flex items-center justify-center gap-2 mb-3"
-          >
-            <span className="text-[20px] font-light">+</span>
-            <span className="text-[14px] font-medium">New goal</span>
-          </button>
+          <section style={{ paddingTop: 32 }}>
+            <button
+              onClick={() => setShowCreator(true)}
+              style={{
+                fontSize: RAMP.md,
+                fontWeight: 500,
+                padding: "14px 20px",
+                background: COLORS.blue,
+                color: COLORS.bg,
+                border: "none",
+                cursor: "pointer",
+              }}
+            >
+              + New goal
+            </button>
+          </section>
         )}
 
-        {/* Daily Brief - full width */}
-        <div className="mb-3">
-          <DailyBriefCard />
-        </div>
+        {/* Daily Brief — hero section, full width */}
+        <DailyBriefCard />
 
-        {/* Weather + Next Up - always 2 column */}
-        <div className="grid grid-cols-2 gap-3 mb-3">
+        {/* Weather + Next Up — always 2 column */}
+        <section
+          className="grid grid-cols-2"
+          style={{ gap: 32, borderBottom: RULE, padding: "8px 0" }}
+        >
           <WeatherCard />
           <NextUpCard />
-        </div>
+        </section>
 
-        {/* Gmail + Calendar */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
+        {/* Gmail + Calendar — stacked on mobile, 2-col on sm+ */}
+        <section
+          className="grid grid-cols-1 sm:grid-cols-2"
+          style={{ gap: 32, borderBottom: RULE, padding: "8px 0" }}
+        >
           <GmailCard />
           <CalendarCard />
-        </div>
+        </section>
 
         <GoalCreator
           isOpen={showCreator}
@@ -196,19 +235,27 @@ function HomeContent({ user }: { user: User }) {
         />
 
         {/* Sign out */}
-        <div className="pt-8 text-center">
+        <div style={{ paddingTop: 48, textAlign: "center" }}>
           <button
             onClick={async () => {
               await supabase.auth.signOut();
               window.location.href = "/login";
             }}
-            className="text-[12px] text-dim opacity-30 hover:opacity-60 transition-opacity"
+            style={{
+              fontSize: RAMP.xs,
+              color: COLORS.blue,
+              opacity: 0.5,
+              background: "transparent",
+              border: "none",
+              padding: 0,
+              cursor: "pointer",
+            }}
           >
             Sign out
           </button>
         </div>
-      </main>
-    </>
+      </div>
+    </main>
   );
 }
 

@@ -2,12 +2,10 @@
 
 import { useEffect, useState } from "react";
 import type { CalendarEvent, UpcomingCalendarResponse } from "@/app/api/calendar/upcoming/route";
+import { COLORS, RAMP } from "@/lib/type-scale";
+import EditorialLabel from "@/components/editorial/EditorialLabel";
 
-// Account color assignment is deterministic by email, ordered as they appear.
-const ACCOUNT_COLORS = ["#6AA0F7", "#F59E0B", "#E85D3A", "#34A853", "#A78BFA"];
-function colorFor(idx: number): string {
-  return ACCOUNT_COLORS[idx % ACCOUNT_COLORS.length];
-}
+const FAINT = `1px solid rgba(0,55,255,0.2)`;
 
 function sameYMD(a: Date, b: Date): boolean {
   return (
@@ -39,35 +37,42 @@ function formatEventTime(ev: CalendarEvent): string {
 function EventRow({
   ev,
   labelByEmail,
-  colorByEmail,
+  isLast,
 }: {
   ev: CalendarEvent;
   labelByEmail: Map<string, string>;
-  colorByEmail: Map<string, string>;
+  isLast: boolean;
 }) {
   return (
     <a
       href={ev.htmlLink || "#"}
       target="_blank"
       rel="noopener noreferrer"
-      className="flex items-start gap-2.5 group"
+      style={{
+        display: "block",
+        padding: "10px 0",
+        borderBottom: isLast ? "none" : FAINT,
+        color: COLORS.blue,
+        textDecoration: "none",
+      }}
     >
-      <span
-        className="w-1.5 h-1.5 rounded-full mt-[7px] flex-shrink-0"
-        style={{ backgroundColor: colorByEmail.get(ev.calendarEmail) || "#6AA0F7" }}
-      />
-      <div className="flex-1 min-w-0">
-        <p className="text-[13px] text-text truncate group-hover:opacity-100 opacity-90">
-          {ev.title}
-        </p>
-        <p className="text-[11px] opacity-45 text-text">
-          {formatEventTime(ev)}
-          <span className="opacity-60">
-            {" · "}
-            {labelByEmail.get(ev.calendarEmail) || ev.calendarEmail}
-          </span>
-        </p>
-      </div>
+      <p
+        style={{
+          fontSize: RAMP.sm,
+          margin: 0,
+          overflow: "hidden",
+          textOverflow: "ellipsis",
+          whiteSpace: "nowrap",
+          color: COLORS.blue,
+        }}
+      >
+        {ev.title}
+      </p>
+      <p style={{ fontSize: RAMP.xs, opacity: 0.6, margin: "2px 0 0", color: COLORS.blue }}>
+        {formatEventTime(ev)}
+        {" · "}
+        {labelByEmail.get(ev.calendarEmail) || ev.calendarEmail}
+      </p>
     </a>
   );
 }
@@ -105,10 +110,8 @@ export default function CalendarCard() {
 
   const accounts = data?.accounts || [];
   const events = data?.events || [];
-  const colorByEmail = new Map(accounts.map((a, i) => [a.email, colorFor(i)]));
   const labelByEmail = new Map(accounts.map((a) => [a.email, a.label]));
 
-  // Split events into today vs the rest of the week (based on local date).
   const now = new Date();
   const todayEvents: CalendarEvent[] = [];
   const laterEvents: CalendarEvent[] = [];
@@ -117,23 +120,27 @@ export default function CalendarCard() {
     else laterEvents.push(ev);
   }
 
-  // Not-connected state
+  const wrap: React.CSSProperties = { padding: "24px 0", color: COLORS.blue };
+
   if (!loading && accounts.length === 0) {
     return (
-      <div className="rounded-[20px] p-5 bg-[#1a1a1a]">
-        <p
-          className="text-[11px] font-semibold uppercase tracking-[0.1em] mb-3"
-          style={{ color: "#6AA0F7" }}
-        >
-          Calendar
-        </p>
-        <p className="text-[14px] text-text mb-1">Not connected</p>
-        <p className="text-[12px] opacity-45 text-text mb-4">
+      <div style={wrap}>
+        <EditorialLabel>Calendar</EditorialLabel>
+        <p style={{ fontSize: RAMP.md, margin: "8px 0 4px" }}>Not connected</p>
+        <p style={{ fontSize: RAMP.xs, opacity: 0.6, margin: "0 0 12px", maxWidth: 320 }}>
           Connect a Google account to see upcoming events here.
         </p>
         <a
           href="/api/auth/google/start"
-          className="inline-block px-4 py-2 text-[12px] font-medium rounded-[10px] border border-white/20 text-text hover:bg-white/5 transition-colors"
+          style={{
+            display: "inline-block",
+            padding: "8px 14px",
+            fontSize: RAMP.xs,
+            fontWeight: 500,
+            border: `1px solid ${COLORS.blue}`,
+            color: COLORS.blue,
+            textDecoration: "none",
+          }}
         >
           Connect Google Calendar
         </a>
@@ -142,39 +149,43 @@ export default function CalendarCard() {
   }
 
   const visibleEvents = expanded ? events : todayEvents;
+  const sliced = visibleEvents.slice(0, expanded ? 20 : 6);
   const laterCount = laterEvents.length;
 
   return (
-    <div className="rounded-[20px] p-5 bg-[#1a1a1a]">
-      <div className="flex items-center justify-between mb-3">
-        <p
-          className="text-[11px] font-semibold uppercase tracking-[0.1em]"
-          style={{ color: "#6AA0F7" }}
-        >
-          Calendar
-        </p>
+    <div style={wrap}>
+      <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between" }}>
+        <EditorialLabel>Calendar</EditorialLabel>
         <button
           onClick={() => setShowManage((v) => !v)}
-          className="text-[10px] uppercase tracking-[0.1em] opacity-40 hover:opacity-70 transition-opacity"
+          style={{
+            fontSize: RAMP.xs,
+            color: COLORS.blue,
+            opacity: 0.7,
+            background: "transparent",
+            border: "none",
+            padding: 0,
+            cursor: "pointer",
+          }}
         >
           {showManage ? "Done" : "Manage"}
         </button>
       </div>
 
       {loading ? (
-        <p className="text-[14px] opacity-45 text-text">Loading...</p>
-      ) : visibleEvents.length === 0 ? (
-        <p className="text-[14px] opacity-60 text-text">
+        <p style={{ fontSize: RAMP.md, opacity: 0.5, margin: "8px 0 0" }}>Loading…</p>
+      ) : sliced.length === 0 ? (
+        <p style={{ fontSize: RAMP.md, opacity: 0.7, margin: "8px 0 0" }}>
           {expanded ? "Nothing in the next 7 days." : "Nothing today."}
         </p>
       ) : (
-        <div className="space-y-3">
-          {visibleEvents.slice(0, expanded ? 20 : 6).map((ev) => (
+        <div style={{ marginTop: 8 }}>
+          {sliced.map((ev, i) => (
             <EventRow
               key={`${ev.calendarEmail}-${ev.id}`}
               ev={ev}
               labelByEmail={labelByEmail}
-              colorByEmail={colorByEmail}
+              isLast={i === sliced.length - 1}
             />
           ))}
         </div>
@@ -183,36 +194,47 @@ export default function CalendarCard() {
       {!loading && (expanded || laterCount > 0) && (
         <button
           onClick={() => setExpanded((v) => !v)}
-          className="mt-3 text-[11px] uppercase tracking-[0.1em] opacity-45 hover:opacity-80 transition-opacity"
+          style={{
+            marginTop: 12,
+            fontSize: RAMP.xs,
+            color: COLORS.blue,
+            opacity: 0.7,
+            background: "transparent",
+            border: "none",
+            padding: 0,
+            cursor: "pointer",
+          }}
         >
           {expanded ? "Show today only" : `Show rest of week (${laterCount})`}
         </button>
       )}
 
       {showManage && (
-        <div className="mt-4 pt-3 border-t border-white/8 space-y-1.5">
+        <div style={{ marginTop: 16, paddingTop: 12, borderTop: FAINT }}>
           {accounts.map((a) => (
-            <div key={a.email}>
-              <div className="flex items-center justify-between">
-                <span className="flex items-center gap-2 min-w-0">
-                  <span
-                    className="w-1.5 h-1.5 rounded-full flex-shrink-0"
-                    style={{ backgroundColor: colorByEmail.get(a.email) }}
-                  />
-                  <span className="text-[12px] text-text opacity-80 truncate">
-                    {a.email}{" "}
-                    <span className="opacity-50">({a.label})</span>
-                  </span>
+            <div key={a.email} style={{ marginBottom: 8 }}>
+              <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 12 }}>
+                <span style={{ fontSize: RAMP.xs, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                  {a.email} <span style={{ opacity: 0.6 }}>({a.label})</span>
                 </span>
                 <button
                   onClick={() => disconnect(a.email)}
-                  className="text-[10px] uppercase tracking-[0.1em] opacity-40 hover:opacity-80 hover:text-[#E85D3A] transition"
+                  style={{
+                    fontSize: RAMP.xs,
+                    color: COLORS.blue,
+                    opacity: 0.7,
+                    background: "transparent",
+                    border: "none",
+                    padding: 0,
+                    cursor: "pointer",
+                    flexShrink: 0,
+                  }}
                 >
                   Disconnect
                 </button>
               </div>
               {a.error && (
-                <p className="text-[10px] text-[#E85D3A] opacity-70 ml-3.5 mt-0.5 break-all whitespace-pre-wrap">
+                <p style={{ fontSize: RAMP.xs, opacity: 0.6, marginTop: 4, wordBreak: "break-all" }}>
                   {a.error}
                 </p>
               )}
@@ -220,7 +242,14 @@ export default function CalendarCard() {
           ))}
           <a
             href="/api/auth/google/start"
-            className="block mt-2 text-[11px] uppercase tracking-[0.1em] opacity-50 hover:opacity-80 transition-opacity"
+            style={{
+              display: "inline-block",
+              marginTop: 8,
+              fontSize: RAMP.xs,
+              color: COLORS.blue,
+              opacity: 0.7,
+              textDecoration: "none",
+            }}
           >
             + Add another account
           </a>
