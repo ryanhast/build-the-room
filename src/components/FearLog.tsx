@@ -3,10 +3,28 @@
 import { useState, useEffect } from "react";
 import { createClient } from "@/lib/supabase";
 import { getDateFields, formatDateHuman } from "@/lib/dates";
+import { COLORS, RAMP } from "@/lib/type-scale";
+import EditorialLabel from "./editorial/EditorialLabel";
 import type { FearEntry, Goal } from "@/lib/types";
 import AnimatedNumber from "./AnimatedNumber";
-import { CardLabel } from "./BentoCard";
 import { getSetting } from "@/lib/card-settings";
+
+const summaryStat: React.CSSProperties = {
+  fontSize: RAMP.xl,
+  fontWeight: 700,
+  color: COLORS.blue,
+  lineHeight: 1,
+  letterSpacing: "-0.02em",
+  fontVariantNumeric: "tabular-nums",
+  display: "inline-block",
+};
+
+const inputStyle: React.CSSProperties = {
+  width: "100%",
+  padding: "10px 12px",
+  fontSize: RAMP.sm,
+  lineHeight: 1.3,
+};
 
 export function FearLogCard({
   logged,
@@ -22,19 +40,23 @@ export function FearLogCard({
   const weeklyTarget = goal ? getSetting<number>(goal, "fear_log", "weekly_target", 0) : 0;
   return (
     <div>
-      <CardLabel variant="fear">Fear Log</CardLabel>
-      <div className="flex items-end gap-4">
+      <EditorialLabel>Fear Log</EditorialLabel>
+      <div style={{ display: "flex", alignItems: "flex-end", gap: 24, marginTop: 8 }}>
         <div>
-          <AnimatedNumber value={logged} className="stat-number" />
-          <p className="text-[11px] opacity-60 mt-1">logged</p>
+          <AnimatedNumber value={logged} className="" style={summaryStat} />
+          <p style={{ fontSize: RAMP.xs, color: COLORS.blue, opacity: 0.6, margin: "6px 0 0" }}>
+            logged
+          </p>
         </div>
         <div>
-          <AnimatedNumber value={survived} className="stat-number" />
-          <p className="text-[11px] opacity-60 mt-1">survived</p>
+          <AnimatedNumber value={survived} className="" style={summaryStat} />
+          <p style={{ fontSize: RAMP.xs, color: COLORS.blue, opacity: 0.6, margin: "6px 0 0" }}>
+            survived
+          </p>
         </div>
       </div>
       {weeklyTarget > 0 && weekCount !== undefined && (
-        <p className="text-[11px] opacity-60 mt-2">
+        <p style={{ fontSize: RAMP.xs, color: COLORS.blue, opacity: 0.55, margin: "10px 0 0", fontVariantNumeric: "tabular-nums" }}>
           {weekCount}/{weeklyTarget} this week
         </p>
       )}
@@ -94,47 +116,163 @@ export function FearLogDetail({ userId, goalId }: { userId: string; goalId: stri
 
   return (
     <div>
-      <div className="mb-6">
-        <input type="text" value={input} onChange={(e) => setInput(e.target.value)}
+      <div style={{ marginBottom: 24 }}>
+        <input
+          type="text"
+          value={input}
+          onChange={(e) => setInput(e.target.value)}
           onKeyDown={(e) => { if (e.key === "Enter" && input.trim()) submit(); }}
           placeholder="What are you afraid of?"
-          className="w-full px-4 py-3 text-[15px] bg-white/10 border-white/15 text-white placeholder:text-white/40 rounded-[14px]" autoFocus />
-        <button onClick={submit} disabled={!input.trim()}
-          className="w-full mt-3 py-3 text-[15px] font-medium rounded-[14px] bg-white/15 text-white disabled:opacity-30 transition-colors hover:bg-white/20">
+          style={inputStyle}
+          autoFocus
+        />
+        <button
+          onClick={submit}
+          disabled={!input.trim()}
+          style={{
+            width: "100%",
+            marginTop: 12,
+            padding: "12px 16px",
+            fontSize: RAMP.sm,
+            fontWeight: 700,
+            background: COLORS.blue,
+            color: COLORS.bg,
+            border: "none",
+            cursor: input.trim() ? "pointer" : "not-allowed",
+            opacity: input.trim() ? 1 : 0.3,
+          }}
+        >
           Log fear
         </button>
       </div>
-      <div className="space-y-3">
-        {fears.map((fear) => (
-          <div key={fear.id} className="p-4 rounded-[14px] bg-white/12">
-            <div className="flex items-start gap-2">
-              <div className="flex-1 min-w-0">
-                <p className="text-[15px]">{fear.text}</p>
-                <p className="text-[11px] opacity-65 mt-1">{formatDateHuman(fear.entry_date)}</p>
+
+      <div>
+        {fears.map((fear, i) => (
+          <div
+            key={fear.id}
+            style={{
+              padding: "16px 0",
+              borderBottom: i === fears.length - 1 ? "none" : `1px solid ${COLORS.blue}`,
+            }}
+          >
+            <div style={{ display: "flex", alignItems: "flex-start", gap: 8 }}>
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <p style={{ fontSize: RAMP.sm, margin: 0, lineHeight: 1.4 }}>{fear.text}</p>
+                <p style={{ fontSize: RAMP.xs, opacity: 0.55, margin: "4px 0 0", fontVariantNumeric: "tabular-nums" }}>
+                  {formatDateHuman(fear.entry_date)}
+                </p>
               </div>
-              <button onClick={() => deleteFear(fear.id)} className="w-8 h-8 flex items-center justify-center text-[16px] opacity-40 hover:opacity-80 transition-opacity flex-shrink-0 rounded-[8px] hover:bg-white/10">x</button>
+              <button
+                onClick={() => deleteFear(fear.id)}
+                aria-label="Delete"
+                style={{
+                  width: 28,
+                  height: 28,
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  fontSize: RAMP.sm,
+                  background: "transparent",
+                  color: COLORS.blue,
+                  border: "none",
+                  cursor: "pointer",
+                  opacity: 0.35,
+                  flexShrink: 0,
+                }}
+                className="hover:opacity-100 transition-opacity"
+              >
+                ×
+              </button>
             </div>
             {fear.survived ? (
-              <div className="mt-2">
-                <span className="label-pill bg-white/20 text-[10px]">Survived</span>
-                {fear.survived_note && <p className="text-[12px] opacity-80 mt-1">{fear.survived_note}</p>}
+              <div style={{ marginTop: 10 }}>
+                <span
+                  style={{
+                    display: "inline-block",
+                    padding: "4px 10px",
+                    border: `1px solid ${COLORS.blue}`,
+                    background: COLORS.blue,
+                    color: COLORS.bg,
+                    fontSize: RAMP.xs,
+                    fontWeight: 500,
+                  }}
+                >
+                  Survived
+                </span>
+                {fear.survived_note && (
+                  <p style={{ fontSize: RAMP.xs, opacity: 0.85, margin: "8px 0 0", lineHeight: 1.4 }}>
+                    {fear.survived_note}
+                  </p>
+                )}
               </div>
             ) : survivingId === fear.id ? (
-              <div className="mt-2">
-                <input type="text" value={survivalNote} onChange={(e) => setSurvivalNote(e.target.value)}
+              <div style={{ marginTop: 10 }}>
+                <input
+                  type="text"
+                  value={survivalNote}
+                  onChange={(e) => setSurvivalNote(e.target.value)}
                   onKeyDown={(e) => { if (e.key === "Enter") markSurvived(fear.id); }}
                   placeholder="What actually happened?"
-                  className="w-full px-3 py-2 text-[13px] bg-white/10 border-white/15 text-white placeholder:text-white/40 rounded-[10px]" autoFocus />
-                <div className="flex gap-2 mt-2">
-                  <button onClick={() => markSurvived(fear.id)} className="label-pill bg-white/20 cursor-pointer">Confirm</button>
-                  <button onClick={() => { setSurvivingId(null); setSurvivalNote(""); }} className="label-pill bg-white/10 cursor-pointer">Cancel</button>
+                  style={inputStyle}
+                  autoFocus
+                />
+                <div style={{ display: "flex", gap: 8, marginTop: 8 }}>
+                  <button
+                    onClick={() => markSurvived(fear.id)}
+                    style={{
+                      padding: "6px 14px",
+                      fontSize: RAMP.xs,
+                      fontWeight: 700,
+                      background: COLORS.blue,
+                      color: COLORS.bg,
+                      border: "none",
+                      cursor: "pointer",
+                    }}
+                  >
+                    Confirm
+                  </button>
+                  <button
+                    onClick={() => { setSurvivingId(null); setSurvivalNote(""); }}
+                    style={{
+                      padding: "6px 14px",
+                      fontSize: RAMP.xs,
+                      fontWeight: 500,
+                      background: "transparent",
+                      color: COLORS.blue,
+                      border: `1px solid ${COLORS.blue}`,
+                      cursor: "pointer",
+                    }}
+                  >
+                    Cancel
+                  </button>
                 </div>
               </div>
             ) : (
-              <button onClick={() => setSurvivingId(fear.id)} className="mt-2 text-[12px] opacity-80 hover:opacity-100 transition-opacity">I survived this</button>
+              <button
+                onClick={() => setSurvivingId(fear.id)}
+                style={{
+                  marginTop: 8,
+                  fontSize: RAMP.xs,
+                  color: COLORS.blue,
+                  opacity: 0.75,
+                  background: "transparent",
+                  border: "none",
+                  padding: 0,
+                  cursor: "pointer",
+                  textDecoration: "underline",
+                }}
+                className="hover:opacity-100 transition-opacity"
+              >
+                I survived this
+              </button>
             )}
           </div>
         ))}
+        {fears.length === 0 && (
+          <p style={{ fontSize: RAMP.sm, opacity: 0.45, textAlign: "center", marginTop: 16 }}>
+            No fears logged yet.
+          </p>
+        )}
       </div>
     </div>
   );
