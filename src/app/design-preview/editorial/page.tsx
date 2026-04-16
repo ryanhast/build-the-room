@@ -9,26 +9,16 @@ import {
   MOCK_OVERDUE,
   MOCK_NEXT_UP,
 } from "../_mock";
+import { RAMP, CLAMP } from "./_type";
 
-// Space Grotesk has the angular neo-grotesque feel of the reference image
-// — cut-angle terminals on C/G/S, distinctive two-story a, a little quirk
-// while still reading as Swiss. Tops at 700 which is plenty.
 const grotesk = Space_Grotesk({ subsets: ["latin"], weight: ["400", "500", "700"] });
 
 const BLUE = "#0037FF";
 const RULE = `1px solid ${BLUE}`;
-const DIM = "#0037FF"; // softer blue for captions
 
 function Label({ children }: { children: React.ReactNode }) {
   return (
-    <p
-      style={{
-        fontSize: 12,
-        fontWeight: 500,
-        color: DIM,
-        margin: 0,
-      }}
-    >
+    <p style={{ fontSize: RAMP.xs, fontWeight: 500, color: BLUE, lineHeight: 1.2, margin: 0 }}>
       {children}
     </p>
   );
@@ -48,10 +38,8 @@ export default function EditorialHome() {
       <div style={{ maxWidth: 880, margin: "0 auto" }}>
         {/* Masthead */}
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", paddingBottom: 14, borderBottom: RULE }}>
-          <p style={{ fontSize: 13, fontWeight: 500, margin: 0 }}>
-            Build the Room · Vol. 1
-          </p>
-          <Link href="/design-preview" style={{ fontSize: 13, color: DIM, textDecoration: "none" }}>
+          <p style={{ fontSize: RAMP.xs, fontWeight: 500, margin: 0 }}>Build the Room · Vol. 1</p>
+          <Link href="/design-preview" style={{ fontSize: RAMP.xs, color: BLUE, textDecoration: "none" }}>
             ← all previews
           </Link>
         </div>
@@ -61,7 +49,7 @@ export default function EditorialHome() {
           <Label>Today</Label>
           <h1
             style={{
-              fontSize: "clamp(56px, 11vw, 120px)",
+              fontSize: CLAMP.heroDate,
               fontWeight: 700,
               lineHeight: 0.95,
               letterSpacing: "-0.02em",
@@ -71,15 +59,7 @@ export default function EditorialHome() {
           >
             {MOCK_DATE_LABEL}
           </h1>
-          <p
-            style={{
-              fontSize: "clamp(22px, 3vw, 28px)",
-              lineHeight: 1.3,
-              fontWeight: 400,
-              maxWidth: 720,
-              margin: 0,
-            }}
-          >
+          <p style={{ fontSize: CLAMP.synthesis, lineHeight: 1.3, fontWeight: 400, maxWidth: 720, margin: 0 }}>
             {MOCK_SYNTHESIS}
           </p>
         </section>
@@ -97,17 +77,15 @@ export default function EditorialHome() {
                     gridTemplateColumns: "32px 1fr auto",
                     gap: 16,
                     padding: "14px 0",
-                    borderBottom: i === MOCK_TASKS.length - 1 ? "none" : `1px solid #0037FF`,
+                    borderBottom: i === MOCK_TASKS.length - 1 ? "none" : `1px solid ${BLUE}`,
                     alignItems: "baseline",
                   }}
                 >
-                  <span style={{ fontSize: 13, fontWeight: 400, color: DIM, fontVariantNumeric: "tabular-nums" }}>
+                  <span style={{ fontSize: RAMP.xs, fontWeight: 400, color: BLUE, fontVariantNumeric: "tabular-nums" }}>
                     {String(i + 1).padStart(2, "0")}
                   </span>
-                  <span style={{ fontSize: 17, lineHeight: 1.3 }}>{t.text}</span>
-                  <span style={{ fontSize: 13, fontWeight: 500, color: DIM }}>
-                    {t.goalShortName}
-                  </span>
+                  <span style={{ fontSize: RAMP.sm, lineHeight: 1.35 }}>{t.text}</span>
+                  <span style={{ fontSize: RAMP.xs, fontWeight: 500, color: BLUE }}>{t.goalShortName}</span>
                 </li>
               ))}
             </ol>
@@ -126,11 +104,11 @@ export default function EditorialHome() {
                     display: "flex",
                     justifyContent: "space-between",
                     padding: "12px 0",
-                    borderBottom: i === MOCK_OVERDUE.length - 1 ? "none" : `1px solid #0037FF`,
+                    borderBottom: i === MOCK_OVERDUE.length - 1 ? "none" : `1px solid ${BLUE}`,
                   }}
                 >
-                  <span style={{ fontSize: 22, fontWeight: 500 }}>{o.label}</span>
-                  <span style={{ fontSize: 13, fontVariantNumeric: "tabular-nums", color: DIM }}>
+                  <span style={{ fontSize: RAMP.md, fontWeight: 500 }}>{o.label}</span>
+                  <span style={{ fontSize: RAMP.xs, fontVariantNumeric: "tabular-nums", color: BLUE }}>
                     {o.days} days late
                   </span>
                 </div>
@@ -145,7 +123,7 @@ export default function EditorialHome() {
             <Label>Next up</Label>
             <p
               style={{
-                fontSize: "clamp(36px, 5vw, 56px)",
+                fontSize: CLAMP.secondary,
                 fontWeight: 700,
                 color: BLUE,
                 lineHeight: 1,
@@ -155,8 +133,8 @@ export default function EditorialHome() {
             >
               {MOCK_NEXT_UP.when}
             </p>
-            <p style={{ fontSize: 18, fontWeight: 500, margin: "0 0 4px" }}>{MOCK_NEXT_UP.title}</p>
-            <p style={{ fontSize: 13, color: DIM, margin: 0 }}>{MOCK_NEXT_UP.detail}</p>
+            <p style={{ fontSize: RAMP.md, fontWeight: 500, margin: "0 0 4px" }}>{MOCK_NEXT_UP.title}</p>
+            <p style={{ fontSize: RAMP.xs, color: BLUE, margin: 0 }}>{MOCK_NEXT_UP.detail}</p>
           </div>
           <div>
             <Label>On your calendar</Label>
@@ -169,13 +147,13 @@ export default function EditorialHome() {
                     gridTemplateColumns: "80px 1fr auto",
                     gap: 12,
                     padding: "10px 0",
-                    borderBottom: i === MOCK_EVENTS.length - 1 ? "none" : `1px solid #0037FF`,
+                    borderBottom: i === MOCK_EVENTS.length - 1 ? "none" : `1px solid ${BLUE}`,
                     alignItems: "baseline",
                   }}
                 >
-                  <span style={{ fontSize: 13, fontVariantNumeric: "tabular-nums", fontWeight: 500 }}>{ev.time}</span>
-                  <span style={{ fontSize: 15 }}>{ev.title}</span>
-                  <span style={{ fontSize: 12, color: DIM }}>{ev.account}</span>
+                  <span style={{ fontSize: RAMP.xs, fontVariantNumeric: "tabular-nums", fontWeight: 500 }}>{ev.time}</span>
+                  <span style={{ fontSize: RAMP.sm }}>{ev.title}</span>
+                  <span style={{ fontSize: RAMP.xs, color: BLUE }}>{ev.account}</span>
                 </div>
               ))}
             </div>
@@ -193,7 +171,7 @@ export default function EditorialHome() {
                 gridTemplateColumns: "1fr auto",
                 alignItems: "baseline",
                 padding: "24px 0",
-                borderBottom: i === MOCK_GOALS.length - 1 ? "none" : `1px solid #0037FF`,
+                borderBottom: i === MOCK_GOALS.length - 1 ? "none" : `1px solid ${BLUE}`,
                 color: BLUE,
                 textDecoration: "none",
                 cursor: isCareer ? "pointer" : "default",
@@ -203,7 +181,7 @@ export default function EditorialHome() {
                   <div>
                     <h3
                       style={{
-                        fontSize: "clamp(36px, 6vw, 56px)",
+                        fontSize: CLAMP.goalRow,
                         fontWeight: 700,
                         lineHeight: 0.95,
                         letterSpacing: "-0.02em",
@@ -213,13 +191,21 @@ export default function EditorialHome() {
                     >
                       {g.shortName}
                     </h3>
-                    <p style={{ fontSize: 14, margin: 0, maxWidth: 520, color: DIM }}>{g.title}</p>
+                    <p style={{ fontSize: RAMP.sm, margin: 0, maxWidth: 520, color: BLUE }}>{g.title}</p>
                   </div>
                   <div style={{ textAlign: "right" }}>
-                    <p style={{ fontSize: "clamp(24px, 3vw, 32px)", fontWeight: 700, margin: 0, fontVariantNumeric: "tabular-nums" }}>
+                    <p
+                      style={{
+                        fontSize: RAMP.xl,
+                        fontWeight: 700,
+                        margin: 0,
+                        fontVariantNumeric: "tabular-nums",
+                        lineHeight: 1,
+                      }}
+                    >
                       {g.daysLeft}
                     </p>
-                    <p style={{ fontSize: 12, color: DIM, margin: 0 }}>days left</p>
+                    <p style={{ fontSize: RAMP.xs, color: BLUE, margin: "6px 0 0" }}>days left</p>
                   </div>
                 </>
               );
@@ -234,7 +220,7 @@ export default function EditorialHome() {
               );
             })}
           </div>
-          <p style={{ marginTop: 32, fontSize: 13, color: DIM }}>
+          <p style={{ marginTop: 32, fontSize: RAMP.xs, color: BLUE }}>
             Tap <span style={{ textDecoration: "underline" }}>Career</span> to see a goal detail in this style →
           </p>
         </section>

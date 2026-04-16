@@ -6,16 +6,15 @@ import {
   MOCK_CAREER_MILESTONES,
   MOCK_CAREER_STATS,
 } from "../../_mock";
+import { RAMP, CLAMP } from "../_type";
 
 const grotesk = Space_Grotesk({ subsets: ["latin"], weight: ["400", "500", "700"] });
 
 const BLUE = "#0037FF";
 const RULE = `1px solid ${BLUE}`;
-const DIM = "#0037FF";
-const FAINT = "#0037FF";
 
 function Label({ children }: { children: React.ReactNode }) {
-  return <p style={{ fontSize: 12, fontWeight: 500, color: DIM, margin: 0 }}>{children}</p>;
+  return <p style={{ fontSize: RAMP.xs, fontWeight: 500, color: BLUE, lineHeight: 1.2, margin: 0 }}>{children}</p>;
 }
 
 export default function EditorialCareerDetail() {
@@ -29,12 +28,10 @@ export default function EditorialCareerDetail() {
       <div style={{ maxWidth: 880, margin: "0 auto" }}>
         {/* Masthead */}
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", paddingBottom: 14, borderBottom: RULE }}>
-          <Link href="/design-preview/editorial" style={{ fontSize: 13, fontWeight: 500, color: BLUE, textDecoration: "none" }}>
+          <Link href="/design-preview/editorial" style={{ fontSize: RAMP.xs, fontWeight: 500, color: BLUE, textDecoration: "none" }}>
             ← Home
           </Link>
-          <p style={{ fontSize: 13, color: DIM, margin: 0 }}>
-            Goal · Editorial
-          </p>
+          <p style={{ fontSize: RAMP.xs, color: BLUE, margin: 0 }}>Goal · Editorial</p>
         </div>
 
         {/* Hero */}
@@ -42,7 +39,7 @@ export default function EditorialCareerDetail() {
           <Label>Goal name:</Label>
           <h1
             style={{
-              fontSize: "clamp(72px, 14vw, 160px)",
+              fontSize: CLAMP.heroGoal,
               fontWeight: 700,
               lineHeight: 0.85,
               letterSpacing: "-0.03em",
@@ -55,11 +52,11 @@ export default function EditorialCareerDetail() {
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 48, maxWidth: 640 }}>
             <div>
               <Label>Full title</Label>
-              <p style={{ fontSize: 18, lineHeight: 1.3, margin: "6px 0 0" }}>{goal.title}</p>
+              <p style={{ fontSize: RAMP.md, lineHeight: 1.3, margin: "6px 0 0" }}>{goal.title}</p>
             </div>
             <div>
               <Label>Deadline</Label>
-              <p style={{ fontSize: 18, fontVariantNumeric: "tabular-nums", margin: "6px 0 0" }}>
+              <p style={{ fontSize: RAMP.md, fontVariantNumeric: "tabular-nums", margin: "6px 0 0" }}>
                 {new Date(goal.deadline).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}
               </p>
             </div>
@@ -69,23 +66,53 @@ export default function EditorialCareerDetail() {
         {/* Stats */}
         <section style={{ padding: "40px 0", borderBottom: RULE, display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 24 }}>
           <div>
-            <p style={{ fontSize: "clamp(56px, 8vw, 80px)", fontWeight: 700, color: BLUE, lineHeight: 1, margin: 0, fontVariantNumeric: "tabular-nums", letterSpacing: "-0.02em" }}>
+            <p
+              style={{
+                fontSize: CLAMP.stat,
+                fontWeight: 700,
+                color: BLUE,
+                lineHeight: 1,
+                margin: 0,
+                fontVariantNumeric: "tabular-nums",
+                letterSpacing: "-0.02em",
+              }}
+            >
               {goal.daysLeft}
             </p>
-            <p style={{ fontSize: 13, color: DIM, margin: "6px 0 0" }}>Days left</p>
+            <p style={{ fontSize: RAMP.xs, color: BLUE, margin: "6px 0 0" }}>Days left</p>
           </div>
           <div>
-            <p style={{ fontSize: "clamp(56px, 8vw, 80px)", fontWeight: 700, color: BLUE, lineHeight: 1, margin: 0, fontVariantNumeric: "tabular-nums", letterSpacing: "-0.02em" }}>
+            <p
+              style={{
+                fontSize: CLAMP.stat,
+                fontWeight: 700,
+                color: BLUE,
+                lineHeight: 1,
+                margin: 0,
+                fontVariantNumeric: "tabular-nums",
+                letterSpacing: "-0.02em",
+              }}
+            >
               {MOCK_CAREER_STATS.applications}
-              <span style={{ fontSize: "0.45em", color: DIM, fontWeight: 400 }}>/{MOCK_CAREER_STATS.target}</span>
+              <span style={{ fontSize: "0.45em", color: BLUE, fontWeight: 400 }}>/{MOCK_CAREER_STATS.target}</span>
             </p>
-            <p style={{ fontSize: 13, color: DIM, margin: "6px 0 0" }}>Applications</p>
+            <p style={{ fontSize: RAMP.xs, color: BLUE, margin: "6px 0 0" }}>Applications</p>
           </div>
           <div>
-            <p style={{ fontSize: "clamp(56px, 8vw, 80px)", fontWeight: 700, color: BLUE, lineHeight: 1, margin: 0, fontVariantNumeric: "tabular-nums", letterSpacing: "-0.02em" }}>
+            <p
+              style={{
+                fontSize: CLAMP.stat,
+                fontWeight: 700,
+                color: BLUE,
+                lineHeight: 1,
+                margin: 0,
+                fontVariantNumeric: "tabular-nums",
+                letterSpacing: "-0.02em",
+              }}
+            >
               {MOCK_CAREER_STATS.streakDays}
             </p>
-            <p style={{ fontSize: 13, color: DIM, margin: "6px 0 0" }}>Day streak</p>
+            <p style={{ fontSize: RAMP.xs, color: BLUE, margin: "6px 0 0" }}>Day streak</p>
           </div>
         </section>
 
@@ -102,7 +129,7 @@ export default function EditorialCareerDetail() {
                     gridTemplateColumns: "28px 1fr",
                     gap: 12,
                     padding: "14px 0",
-                    borderBottom: i === MOCK_CAREER_TASKS.length - 1 ? "none" : `1px solid ${FAINT}`,
+                    borderBottom: i === MOCK_CAREER_TASKS.length - 1 ? "none" : `1px solid ${BLUE}`,
                     alignItems: "baseline",
                   }}
                 >
@@ -110,7 +137,7 @@ export default function EditorialCareerDetail() {
                     aria-hidden
                     style={{ display: "inline-block", width: 18, height: 18, border: `2px solid ${BLUE}`, borderRadius: 3 }}
                   />
-                  <span style={{ fontSize: 17, lineHeight: 1.3 }}>{t.text}</span>
+                  <span style={{ fontSize: RAMP.sm, lineHeight: 1.35 }}>{t.text}</span>
                 </li>
               ))}
             </ol>
@@ -130,21 +157,21 @@ export default function EditorialCareerDetail() {
                     gridTemplateColumns: "1fr auto",
                     gap: 12,
                     padding: "16px 0",
-                    borderBottom: i === MOCK_CAREER_MILESTONES.length - 1 ? "none" : `1px solid ${FAINT}`,
+                    borderBottom: i === MOCK_CAREER_MILESTONES.length - 1 ? "none" : `1px solid ${BLUE}`,
                     alignItems: "baseline",
                     opacity: m.completed ? 0.4 : 1,
                   }}
                 >
                   <span
                     style={{
-                      fontSize: 22,
+                      fontSize: RAMP.md,
                       fontWeight: 500,
                       textDecoration: m.completed ? "line-through" : "none",
                     }}
                   >
                     {m.name}
                   </span>
-                  <span style={{ fontSize: 13, fontVariantNumeric: "tabular-nums", color: DIM }}>
+                  <span style={{ fontSize: RAMP.xs, fontVariantNumeric: "tabular-nums", color: BLUE }}>
                     {new Date(m.targetDate).toLocaleDateString("en-US", { month: "short", day: "numeric" })}
                   </span>
                 </div>
