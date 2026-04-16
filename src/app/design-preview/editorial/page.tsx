@@ -188,23 +188,19 @@ export default function EditorialHome() {
           <Label>Your goals</Label>
           <div style={{ marginTop: 16 }}>
             {MOCK_GOALS.map((g, i) => {
-              const Tag = g.shortName === "Career" ? Link : "div";
-              const tagProps = g.shortName === "Career" ? { href: "/design-preview/editorial/career" } : {};
-              return (
-                <Tag
-                  key={g.id}
-                  {...(tagProps as never)}
-                  style={{
-                    display: "grid",
-                    gridTemplateColumns: "1fr auto",
-                    alignItems: "baseline",
-                    padding: "24px 0",
-                    borderBottom: i === MOCK_GOALS.length - 1 ? "none" : "1px solid rgba(0,0,0,0.1)",
-                    color: "#111",
-                    textDecoration: "none",
-                    cursor: g.shortName === "Career" ? "pointer" : "default",
-                  }}
-                >
+              const isCareer = g.shortName === "Career";
+              const rowStyle: React.CSSProperties = {
+                display: "grid",
+                gridTemplateColumns: "1fr auto",
+                alignItems: "baseline",
+                padding: "24px 0",
+                borderBottom: i === MOCK_GOALS.length - 1 ? "none" : "1px solid rgba(0,0,0,0.1)",
+                color: "#111",
+                textDecoration: "none",
+                cursor: isCareer ? "pointer" : "default",
+              };
+              const inner = (
+                <>
                   <div>
                     <h3
                       style={{
@@ -228,7 +224,16 @@ export default function EditorialHome() {
                       days left
                     </p>
                   </div>
-                </Tag>
+                </>
+              );
+              return isCareer ? (
+                <Link key={g.id} href="/design-preview/editorial/career" style={rowStyle}>
+                  {inner}
+                </Link>
+              ) : (
+                <div key={g.id} style={rowStyle}>
+                  {inner}
+                </div>
               );
             })}
           </div>
