@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase";
+import { COLORS, RAMP } from "@/lib/type-scale";
 
 export default function AuthCallback() {
   const router = useRouter();
@@ -40,8 +41,18 @@ export default function AuthCallback() {
   }, [router, supabase]);
 
   return (
-    <div className="flex items-center justify-center min-h-screen">
-      <p className="text-dim text-[15px]">Signing in...</p>
-    </div>
+    <main
+      className="editorial-canvas"
+      style={{
+        minHeight: "100vh",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+      }}
+    >
+      <p style={{ fontSize: RAMP.sm, color: COLORS.blue, opacity: 0.6, margin: 0 }}>
+        Signing in...
+      </p>
+    </main>
   );
 }

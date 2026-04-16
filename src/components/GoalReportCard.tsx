@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { createClient } from "@/lib/supabase";
 import { formatDateHuman, type ReportPeriod } from "@/lib/dates";
+import { COLORS, RAMP } from "@/lib/type-scale";
+import EditorialLabel from "./editorial/EditorialLabel";
 import type { Goal } from "@/lib/types";
 import type { GoalMetrics } from "@/lib/metrics";
 
@@ -14,66 +15,50 @@ interface Props {
   onSynthesisGenerated: (text: string) => void;
 }
 
-type TintVariant = "mint" | "olive" | "coral" | "lavender" | "yellow" | "blue" | "peach" | "pink" | "neutral";
-
-const TINT_BG: Record<TintVariant, string> = {
-  mint: "rgba(197, 232, 213, 0.12)",
-  olive: "rgba(200, 200, 75, 0.12)",
-  coral: "rgba(232, 93, 58, 0.15)",
-  lavender: "rgba(212, 197, 226, 0.12)",
-  yellow: "rgba(255, 229, 0, 0.12)",
-  blue: "rgba(184, 212, 232, 0.12)",
-  peach: "rgba(255, 214, 165, 0.12)",
-  pink: "rgba(232, 197, 216, 0.12)",
-  neutral: "rgba(255, 255, 255, 0.05)",
-};
-
-const TINT_ACCENT: Record<TintVariant, string> = {
-  mint: "#C5E8D5",
-  olive: "#C8C84B",
-  coral: "#E85D3A",
-  lavender: "#D4C5E2",
-  yellow: "#FFE500",
-  blue: "#B8D4E8",
-  peach: "#FFD6A5",
-  pink: "#E8C5D8",
-  neutral: "rgba(255,255,255,0.55)",
-};
-
 function StatCell({
   label,
   value,
   target,
   suffix,
-  tint = "neutral",
 }: {
   label: string;
   value: string | number;
   target?: string | number | null;
   suffix?: string;
-  tint?: TintVariant;
 }) {
   return (
-    <div
-      className="p-3 rounded-[12px]"
-      style={{ backgroundColor: TINT_BG[tint] }}
-    >
+    <div style={{ padding: "12px 0" }}>
       <p
-        className="text-[10px] font-semibold uppercase tracking-[0.08em] mb-1.5"
-        style={{ color: TINT_ACCENT[tint] }}
+        style={{
+          fontSize: RAMP.xs,
+          fontWeight: 500,
+          color: COLORS.blue,
+          margin: "0 0 6px",
+        }}
       >
         {label}
       </p>
-      <div className="flex items-baseline gap-1">
+      <div style={{ display: "flex", alignItems: "baseline", gap: 6 }}>
         <span
-          className="text-[28px] font-bold text-text leading-none"
-          style={{ fontFamily: "var(--font-display)" }}
+          style={{
+            fontSize: RAMP.xl,
+            fontWeight: 700,
+            lineHeight: 1,
+            letterSpacing: "-0.02em",
+            fontVariantNumeric: "tabular-nums",
+          }}
         >
           {value}
         </span>
-        {target != null && <span className="text-[12px] opacity-50">/ {target}</span>}
+        {target != null && (
+          <span style={{ fontSize: RAMP.xs, opacity: 0.55, fontVariantNumeric: "tabular-nums" }}>
+            / {target}
+          </span>
+        )}
       </div>
-      {suffix && <p className="text-[11px] opacity-45 mt-1">{suffix}</p>}
+      {suffix && (
+        <p style={{ fontSize: RAMP.xs, opacity: 0.5, margin: "4px 0 0" }}>{suffix}</p>
+      )}
     </div>
   );
 }
@@ -87,7 +72,6 @@ export default function GoalReportCard({
 }: Props) {
   const [generating, setGenerating] = useState(false);
   const [error, setError] = useState("");
-  const supabase = createClient();
   const cards = goal.enabled_cards || [];
 
   async function generateInsights() {
@@ -119,34 +103,70 @@ export default function GoalReportCard({
   const maxTrend = Math.max(1, ...metrics.weeklyTrend.map((w) => w.proofs + w.moments));
 
   return (
-    <div className="rounded-[20px] p-5 bg-[#1a1a1a] border-l-4" style={{ borderLeftColor: goal.color }}>
+    <div
+      style={{
+        position: "relative",
+        padding: "24px 0 24px 20px",
+        borderTop: `1px solid ${COLORS.blue}`,
+      }}
+    >
+      {/* 2px goal color rule on the left, inset from the edge */}
+      <span
+        aria-hidden
+        style={{
+          position: "absolute",
+          top: 24,
+          bottom: 24,
+          left: 0,
+          width: 2,
+          backgroundColor: goal.color,
+        }}
+      />
+
       {/* Header */}
-      <div className="mb-5">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.08em] opacity-40 mb-1 text-text">
-          {goal.short_name || goal.title.split(" ").slice(0, 3).join(" ")}
-        </p>
+      <div style={{ marginBottom: 20 }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 6 }}>
+          <EditorialLabel>
+            {goal.short_name || goal.title.split(" ").slice(0, 3).join(" ")}
+          </EditorialLabel>
+        </div>
         <h3
-          className="text-[20px] font-bold text-text leading-tight"
-          style={{ fontFamily: "var(--font-display)" }}
+          style={{
+            fontSize: RAMP.md,
+            fontWeight: 700,
+            lineHeight: 1.2,
+            letterSpacing: "-0.01em",
+            color: COLORS.blue,
+            margin: "0 0 6px",
+          }}
         >
           {goal.title}
         </h3>
-        <p className="text-[11px] opacity-40 text-text mt-1">
+        <p style={{ fontSize: RAMP.xs, opacity: 0.5, margin: 0, fontVariantNumeric: "tabular-nums" }}>
           {metrics.periodStart
             ? `${formatDateHuman(metrics.periodStart)} — ${formatDateHuman(metrics.periodEnd)}`
             : `Through ${formatDateHuman(metrics.periodEnd)}`}
         </p>
       </div>
 
-      {/* Stat grid - only enabled cards */}
-      <div className="grid grid-cols-2 gap-2 mb-5">
+      {/* Stat grid — only enabled cards */}
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(2, 1fr)",
+          columnGap: 16,
+          rowGap: 0,
+          marginBottom: 20,
+          borderTop: `1px solid rgba(0,55,255,0.25)`,
+          borderBottom: `1px solid rgba(0,55,255,0.25)`,
+        }}
+      >
         {cards.includes("daily_proof") && (
           <StatCell
             label="Proofs"
             value={metrics.proofs.count}
             target={metrics.proofs.target}
             suffix={period !== "all" ? "logged" : undefined}
-            tint="mint"
           />
         )}
         {cards.includes("networking") && (
@@ -155,7 +175,6 @@ export default function GoalReportCard({
             value={metrics.networking.completed}
             target={metrics.networking.target}
             suffix="moments"
-            tint="peach"
           />
         )}
         {cards.includes("jobs") && (
@@ -164,7 +183,6 @@ export default function GoalReportCard({
             value={metrics.jobs.applied}
             target={metrics.jobs.target}
             suffix="submitted"
-            tint="blue"
           />
         )}
         {cards.includes("fear_log") && (
@@ -172,7 +190,6 @@ export default function GoalReportCard({
             label="Fears"
             value={`${metrics.fears.survived}/${metrics.fears.logged}`}
             suffix="survived"
-            tint="coral"
           />
         )}
         {cards.includes("milestones") && (
@@ -180,7 +197,6 @@ export default function GoalReportCard({
             label="Milestones"
             value={`${metrics.milestones.completed}/${metrics.milestones.total}`}
             suffix="complete"
-            tint="blue"
           />
         )}
         {cards.includes("events") && (
@@ -188,29 +204,36 @@ export default function GoalReportCard({
             label="Events"
             value={metrics.events.count}
             suffix={metrics.events.avgAttendance != null ? `${metrics.events.avgAttendance} avg` : "hosted"}
-            tint="blue"
           />
         )}
       </div>
 
-      {/* Trend bars */}
+      {/* Trend bars — blue fill, not goal color. Plan: goal color only as the 2px left rule. */}
       {metrics.weeklyTrend.length > 1 && (
-        <div className="mb-5">
-          <p className="text-[10px] font-semibold uppercase tracking-[0.08em] opacity-40 mb-2 text-text">
-            Weekly activity
-          </p>
-          <div className="flex items-end gap-1 h-16">
+        <div style={{ marginBottom: 20 }}>
+          <EditorialLabel>Weekly activity</EditorialLabel>
+          <div
+            style={{
+              display: "flex",
+              alignItems: "flex-end",
+              gap: 3,
+              height: 64,
+              marginTop: 10,
+            }}
+          >
             {metrics.weeklyTrend.map((w) => {
               const total = w.proofs + w.moments;
               const h = Math.round((total / maxTrend) * 100);
               return (
                 <div
                   key={w.week}
-                  className="flex-1 rounded-t-[3px] min-h-[2px] transition-all duration-300"
                   style={{
-                    backgroundColor: goal.color,
+                    flex: 1,
+                    minHeight: 2,
                     height: `${h}%`,
-                    opacity: total === 0 ? 0.15 : 0.8,
+                    backgroundColor: COLORS.blue,
+                    opacity: total === 0 ? 0.15 : 0.85,
+                    transition: "height 300ms",
                   }}
                   title={`${w.week}: ${w.proofs} proofs, ${w.moments} moments`}
                 />
@@ -222,32 +245,42 @@ export default function GoalReportCard({
 
       {/* Review summary */}
       {metrics.reviews.count > 0 && (
-        <div className="mb-5 p-4 rounded-[12px] bg-white/5">
-          <p className="text-[10px] font-semibold uppercase tracking-[0.08em] opacity-45 mb-2 text-text">
-            Reviews ({metrics.reviews.count})
-          </p>
-          <div className="flex gap-4 mb-3">
+        <div
+          style={{
+            marginBottom: 20,
+            padding: "14px 16px",
+            border: `1px solid rgba(0,55,255,0.3)`,
+          }}
+        >
+          <EditorialLabel>Reviews ({metrics.reviews.count})</EditorialLabel>
+          <div style={{ display: "flex", gap: 24, margin: "10px 0" }}>
             <div>
-              <span className="text-[18px] font-bold text-text">{metrics.reviews.avgEnergy ?? "—"}</span>
-              <span className="text-[10px] opacity-40 ml-1 text-text">energy</span>
+              <span style={{ fontSize: RAMP.md, fontWeight: 700, fontVariantNumeric: "tabular-nums" }}>
+                {metrics.reviews.avgEnergy ?? "—"}
+              </span>
+              <span style={{ fontSize: RAMP.xs, opacity: 0.5, marginLeft: 4 }}>energy</span>
             </div>
             <div>
-              <span className="text-[18px] font-bold text-text">{metrics.reviews.avgConfidence ?? "—"}</span>
-              <span className="text-[10px] opacity-40 ml-1 text-text">conf</span>
+              <span style={{ fontSize: RAMP.md, fontWeight: 700, fontVariantNumeric: "tabular-nums" }}>
+                {metrics.reviews.avgConfidence ?? "—"}
+              </span>
+              <span style={{ fontSize: RAMP.xs, opacity: 0.5, marginLeft: 4 }}>conf</span>
             </div>
             <div>
-              <span className="text-[18px] font-bold text-text">{metrics.reviews.avgConnection ?? "—"}</span>
-              <span className="text-[10px] opacity-40 ml-1 text-text">conn</span>
+              <span style={{ fontSize: RAMP.md, fontWeight: 700, fontVariantNumeric: "tabular-nums" }}>
+                {metrics.reviews.avgConnection ?? "—"}
+              </span>
+              <span style={{ fontSize: RAMP.xs, opacity: 0.5, marginLeft: 4 }}>conn</span>
             </div>
           </div>
           {metrics.reviews.whatMoved.length > 0 && (
-            <p className="text-[12px] opacity-70 mb-1 text-text">
-              <span className="opacity-60">Moved:</span> {metrics.reviews.whatMoved.join(" · ")}
+            <p style={{ fontSize: RAMP.xs, opacity: 0.75, margin: "0 0 4px", lineHeight: 1.4 }}>
+              <span style={{ opacity: 0.6 }}>Moved:</span> {metrics.reviews.whatMoved.join(" · ")}
             </p>
           )}
           {metrics.reviews.whatAvoided.length > 0 && (
-            <p className="text-[12px] opacity-70 text-text">
-              <span className="opacity-60">Avoided:</span> {metrics.reviews.whatAvoided.join(" · ")}
+            <p style={{ fontSize: RAMP.xs, opacity: 0.75, margin: 0, lineHeight: 1.4 }}>
+              <span style={{ opacity: 0.6 }}>Avoided:</span> {metrics.reviews.whatAvoided.join(" · ")}
             </p>
           )}
         </div>
@@ -255,22 +288,48 @@ export default function GoalReportCard({
 
       {/* AI synthesis */}
       {aiSynthesis ? (
-        <div className="p-4 rounded-[12px] bg-white/5">
-          <p className="text-[10px] font-semibold uppercase tracking-[0.08em] opacity-45 mb-2 text-text">
-            AI insights
+        <div
+          style={{
+            padding: "14px 16px",
+            border: `1px solid rgba(0,55,255,0.3)`,
+          }}
+        >
+          <EditorialLabel>AI insights</EditorialLabel>
+          <p
+            style={{
+              fontSize: RAMP.xs,
+              whiteSpace: "pre-wrap",
+              lineHeight: 1.5,
+              margin: "8px 0 0",
+            }}
+          >
+            {aiSynthesis}
           </p>
-          <p className="text-[13px] text-text whitespace-pre-wrap leading-relaxed">{aiSynthesis}</p>
         </div>
       ) : (
         <button
           onClick={generateInsights}
           disabled={generating}
-          className="w-full py-2.5 text-[13px] rounded-[12px] bg-white/5 hover:bg-white/10 transition-colors disabled:opacity-30 text-text"
+          style={{
+            width: "100%",
+            padding: "10px 16px",
+            fontSize: RAMP.xs,
+            fontWeight: 500,
+            background: "transparent",
+            color: COLORS.blue,
+            border: `1px solid ${COLORS.blue}`,
+            cursor: generating ? "not-allowed" : "pointer",
+            opacity: generating ? 0.4 : 1,
+          }}
         >
           {generating ? "Generating insights..." : "Generate insights"}
         </button>
       )}
-      {error && <p className="text-[11px] text-red-400 mt-2">{error}</p>}
+      {error && (
+        <p style={{ fontSize: RAMP.xs, opacity: 0.75, marginTop: 8 }}>
+          {error}
+        </p>
+      )}
     </div>
   );
 }

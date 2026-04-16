@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { createClient } from "@/lib/supabase";
+import { COLORS, RAMP, CLAMP } from "@/lib/type-scale";
 
 export default function LoginPage() {
   const [email, setEmail] = useState("");
@@ -29,40 +30,91 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center px-4">
-      <div className="w-full max-w-sm">
-        <h1 className="font-display text-4xl font-bold text-text mb-2 text-center">
+    <main
+      className="editorial-canvas"
+      style={{
+        minHeight: "100vh",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        padding: "24px",
+      }}
+    >
+      <div style={{ width: "100%", maxWidth: 400 }}>
+        <h1
+          style={{
+            fontSize: CLAMP.secondary,
+            fontWeight: 700,
+            letterSpacing: "-0.02em",
+            lineHeight: 1,
+            textAlign: "center",
+            margin: "0 0 8px",
+          }}
+        >
           Build the Room
         </h1>
-        <p className="text-dim text-sm text-center mb-12">
+        <p
+          style={{
+            fontSize: RAMP.xs,
+            color: COLORS.blue,
+            opacity: 0.6,
+            textAlign: "center",
+            margin: "0 0 48px",
+          }}
+        >
           Private goal tracking
         </p>
 
         {sent ? (
-          <div className="bento-card bg-daily text-card-text text-center">
-            <p className="text-sm font-medium">Check your email for the login link.</p>
+          <div
+            style={{
+              padding: "16px 18px",
+              border: `1px solid ${COLORS.blue}`,
+              textAlign: "center",
+            }}
+          >
+            <p style={{ fontSize: RAMP.sm, fontWeight: 500, margin: 0 }}>
+              Check your email for the login link.
+            </p>
           </div>
         ) : (
-          <form onSubmit={handleSubmit} className="flex flex-col gap-4 dark-form">
+          <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: 12 }}>
             <input
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="Email address"
-              className="w-full px-4 py-3 text-sm rounded-xl"
               autoFocus
+              style={{
+                width: "100%",
+                padding: "12px 14px",
+                fontSize: RAMP.sm,
+                lineHeight: 1.3,
+              }}
             />
-            {error && <p className="text-red-400 text-xs">{error}</p>}
+            {error && (
+              <p style={{ fontSize: RAMP.xs, color: COLORS.blue, margin: 0 }}>
+                {error}
+              </p>
+            )}
             <button
               type="submit"
-              className="w-full py-3 text-sm font-bold rounded-xl transition-transform duration-150 active:scale-[0.98]"
-              style={{ backgroundColor: "#FFE500", color: "#1a1a1a" }}
+              style={{
+                width: "100%",
+                padding: "12px 16px",
+                fontSize: RAMP.sm,
+                fontWeight: 700,
+                background: COLORS.blue,
+                color: COLORS.bg,
+                border: "none",
+                cursor: "pointer",
+              }}
             >
               Send magic link
             </button>
           </form>
         )}
       </div>
-    </div>
+    </main>
   );
 }

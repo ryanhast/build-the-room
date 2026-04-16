@@ -21,10 +21,9 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  // Home is the dominant surface; white theme-color matches the Editorial
-  // canvas. Goal detail pages still render dark during the phased migration
-  // — they'll sit with a slight mismatch in mobile Safari's address bar
-  // until Phase 4 converts them too.
+  // Every surface is Editorial (white canvas, blue text). Theme-color
+  // matches — mobile Safari's address bar blends in across Home, goal
+  // detail, auth, and modals.
   themeColor: "#FFFFFF",
   width: "device-width",
   initialScale: 1,
