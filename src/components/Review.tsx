@@ -8,12 +8,35 @@ import {
   getWeekStart,
   isSunday,
 } from "@/lib/dates";
+import { COLORS, RAMP } from "@/lib/type-scale";
+import EditorialLabel from "./editorial/EditorialLabel";
 import type { WeeklyReview } from "@/lib/types";
-import { CardLabel } from "./BentoCard";
 
 function daysUntilSunday(now: Date): number {
   const day = now.getDay(); // 0=Sun, 1=Mon...
   return (7 - day) % 7;
+}
+
+function Stat({ value, label }: { value: number | null; label: string }) {
+  return (
+    <div>
+      <p
+        style={{
+          fontSize: RAMP.xl,
+          fontWeight: 700,
+          lineHeight: 1,
+          letterSpacing: "-0.02em",
+          fontVariantNumeric: "tabular-nums",
+          margin: 0,
+        }}
+      >
+        {value ?? "—"}
+      </p>
+      <p style={{ fontSize: RAMP.xs, color: COLORS.blue, opacity: 0.6, margin: "6px 0 0" }}>
+        {label}
+      </p>
+    </div>
+  );
 }
 
 export function ReviewCard({ review }: { review: WeeklyReview | null }) {
@@ -24,8 +47,14 @@ export function ReviewCard({ review }: { review: WeeklyReview | null }) {
   if (!review) {
     return (
       <div>
-        <CardLabel variant="review">Weekly Review</CardLabel>
-        <p className="text-[15px]" style={{ opacity: sunday ? 1 : 0.4 }}>
+        <EditorialLabel>Weekly Review</EditorialLabel>
+        <p
+          style={{
+            fontSize: RAMP.sm,
+            opacity: sunday ? 1 : 0.5,
+            margin: "8px 0 0",
+          }}
+        >
           {sunday
             ? "Time for your weekly review"
             : daysLeft === 1
@@ -37,20 +66,11 @@ export function ReviewCard({ review }: { review: WeeklyReview | null }) {
   }
   return (
     <div>
-      <CardLabel variant="review">Weekly Review</CardLabel>
-      <div className="flex gap-6">
-        <div>
-          <p className="stat-number-sm">{review.energy_level}</p>
-          <p className="text-[11px] opacity-40 mt-1">Energy</p>
-        </div>
-        <div>
-          <p className="stat-number-sm">{review.confidence_level}</p>
-          <p className="text-[11px] opacity-40 mt-1">Confidence</p>
-        </div>
-        <div>
-          <p className="stat-number-sm">{review.connection_level}</p>
-          <p className="text-[11px] opacity-40 mt-1">Connection</p>
-        </div>
+      <EditorialLabel>Weekly Review</EditorialLabel>
+      <div style={{ display: "flex", gap: 32, marginTop: 12 }}>
+        <Stat value={review.energy_level} label="Energy" />
+        <Stat value={review.confidence_level} label="Confidence" />
+        <Stat value={review.connection_level} label="Connection" />
       </div>
     </div>
   );
@@ -66,24 +86,57 @@ function ScaleSelector({
   onChange: (v: number) => void;
 }) {
   return (
-    <div className="mb-5">
-      <label className="text-[12px] opacity-45 block mb-2">{label}</label>
-      <div className="flex gap-1.5">
-        {[1, 2, 3, 4, 5].map((n) => (
-          <button
-            key={n}
-            onClick={() => onChange(n)}
-            className={`w-11 h-11 text-[14px] rounded-[10px] transition-all duration-150 ${
-              value === n ? "bg-black/18 font-bold scale-105" : "bg-black/5"
-            }`}
-          >
-            {n}
-          </button>
-        ))}
+    <div style={{ marginBottom: 20 }}>
+      <label
+        style={{
+          display: "block",
+          fontSize: RAMP.xs,
+          color: COLORS.blue,
+          opacity: 0.7,
+          marginBottom: 8,
+        }}
+      >
+        {label}
+      </label>
+      <div style={{ display: "flex", gap: 6 }}>
+        {[1, 2, 3, 4, 5].map((n) => {
+          const active = value === n;
+          return (
+            <button
+              key={n}
+              onClick={() => onChange(n)}
+              aria-pressed={active}
+              style={{
+                width: 40,
+                height: 40,
+                fontSize: RAMP.sm,
+                fontWeight: active ? 700 : 500,
+                border: `1px solid ${COLORS.blue}`,
+                background: active ? COLORS.blue : "transparent",
+                color: active ? COLORS.bg : COLORS.blue,
+                cursor: "pointer",
+                borderRadius: 0,
+                transition: "background 150ms, color 150ms",
+                fontVariantNumeric: "tabular-nums",
+              }}
+            >
+              {n}
+            </button>
+          );
+        })}
       </div>
     </div>
   );
 }
+
+const textareaStyle: React.CSSProperties = {
+  width: "100%",
+  padding: "10px 12px",
+  fontSize: RAMP.sm,
+  lineHeight: 1.4,
+  minHeight: 80,
+  resize: "none",
+};
 
 export function ReviewDetail({
   userId,
@@ -174,19 +227,10 @@ export function ReviewDetail({
     <div>
       {!isFormMode && review ? (
         <div>
-          <div className="flex gap-6 mb-6">
-            <div>
-              <p className="stat-number-sm">{review.energy_level}</p>
-              <p className="text-[12px] opacity-45 mt-1">Energy</p>
-            </div>
-            <div>
-              <p className="stat-number-sm">{review.confidence_level}</p>
-              <p className="text-[12px] opacity-45 mt-1">Confidence</p>
-            </div>
-            <div>
-              <p className="stat-number-sm">{review.connection_level}</p>
-              <p className="text-[12px] opacity-45 mt-1">Connection</p>
-            </div>
+          <div style={{ display: "flex", gap: 32, marginBottom: 28 }}>
+            <Stat value={review.energy_level} label="Energy" />
+            <Stat value={review.confidence_level} label="Confidence" />
+            <Stat value={review.connection_level} label="Connection" />
           </div>
 
           {(
@@ -199,25 +243,34 @@ export function ReviewDetail({
           ).map(
             ([key, label]) =>
               review[key] && (
-                <div key={key} className="mb-4">
-                  <p className="text-[11px] opacity-40 mb-1 uppercase tracking-wider font-semibold">
-                    {label}
+                <div key={key} style={{ marginBottom: 20 }}>
+                  <EditorialLabel>{label}</EditorialLabel>
+                  <p style={{ fontSize: RAMP.sm, lineHeight: 1.4, margin: "6px 0 0" }}>
+                    {review[key]}
                   </p>
-                  <p className="text-[15px]">{review[key]}</p>
                 </div>
               )
           )}
 
           <button
             onClick={() => setEditing(true)}
-            className="mt-4 text-[12px] opacity-40 hover:opacity-70 transition-opacity"
+            style={{
+              marginTop: 16,
+              padding: "8px 16px",
+              fontSize: RAMP.xs,
+              fontWeight: 500,
+              background: "transparent",
+              color: COLORS.blue,
+              border: `1px solid ${COLORS.blue}`,
+              cursor: "pointer",
+            }}
           >
             Edit
           </button>
         </div>
       ) : (
         <div>
-          <div className="flex gap-4 flex-wrap">
+          <div style={{ display: "flex", gap: 16, flexWrap: "wrap" }}>
             <ScaleSelector
               label="Energy"
               value={form.energy_level}
@@ -235,7 +288,7 @@ export function ReviewDetail({
             />
           </div>
 
-          <div className="space-y-4 mt-4">
+          <div style={{ display: "flex", flexDirection: "column", gap: 16, marginTop: 8 }}>
             {(
               [
                 ["what_moved", "What moved forward?"],
@@ -251,22 +304,38 @@ export function ReviewDetail({
                   setForm((f) => ({ ...f, [key]: e.target.value }))
                 }
                 placeholder={placeholder}
-                className="w-full px-4 py-3 text-[15px] min-h-[80px] resize-none"
+                style={textareaStyle}
               />
             ))}
           </div>
 
-          <div className="flex gap-2 mt-5">
+          <div style={{ display: "flex", gap: 8, marginTop: 20 }}>
             <button
               onClick={save}
-              className="py-3 px-6 text-[15px] font-medium rounded-[14px] bg-black/10 transition-colors hover:bg-black/15"
+              style={{
+                padding: "12px 24px",
+                fontSize: RAMP.sm,
+                fontWeight: 700,
+                background: COLORS.blue,
+                color: COLORS.bg,
+                border: "none",
+                cursor: "pointer",
+              }}
             >
               Save review
             </button>
             {review && (
               <button
                 onClick={() => setEditing(false)}
-                className="py-3 px-4 text-[14px] opacity-45"
+                style={{
+                  padding: "12px 16px",
+                  fontSize: RAMP.sm,
+                  fontWeight: 500,
+                  background: "transparent",
+                  color: COLORS.blue,
+                  border: `1px solid ${COLORS.blue}`,
+                  cursor: "pointer",
+                }}
               >
                 Cancel
               </button>
