@@ -4,9 +4,10 @@ import { useState, useEffect } from "react";
 import { createClient } from "@/lib/supabase";
 import { formatDateISO, formatDateHuman } from "@/lib/dates";
 import { getSetting } from "@/lib/card-settings";
+import { COLORS, RAMP } from "@/lib/type-scale";
+import EditorialLabel from "./editorial/EditorialLabel";
 import type { Job, JobStatus, Goal } from "@/lib/types";
 import AnimatedNumber from "./AnimatedNumber";
-import { CardLabel } from "./BentoCard";
 
 const STATUS_LABELS: Record<JobStatus, string> = {
   not_started: "Not Started",
@@ -20,7 +21,6 @@ const STATUS_LABELS: Record<JobStatus, string> = {
 const STATUS_ORDER: JobStatus[] = ["not_started", "applied", "interviewing", "offer", "rejected", "withdrawn"];
 const ACTIVE_STATUSES: JobStatus[] = ["not_started", "applied", "interviewing", "offer"];
 
-// Return the date label + value to show based on status
 function getStatusDateLabel(job: Job): { label: string; date: string | null } {
   switch (job.status) {
     case "applied":
@@ -46,9 +46,6 @@ function getStatusDateLabel(job: Job): { label: string; date: string | null } {
   }
 }
 
-// Sort key: most recent meaningful date (reject > withdraw > latest interview > applied).
-// Respect current status — a job flipped back to not_started should sort as undated
-// even if applied_date is still on the row from a previous state.
 function getSortDate(job: Job): string | null {
   if (job.status === "not_started") return null;
   if (job.rejected_date) return job.rejected_date;
@@ -60,6 +57,62 @@ function getSortDate(job: Job): string | null {
   return job.applied_date;
 }
 
+const summaryStat: React.CSSProperties = {
+  fontSize: RAMP.xl,
+  fontWeight: 700,
+  color: COLORS.blue,
+  lineHeight: 1,
+  letterSpacing: "-0.02em",
+  fontVariantNumeric: "tabular-nums",
+  display: "inline-block",
+};
+
+const inputStyle: React.CSSProperties = {
+  width: "100%",
+  padding: "10px 12px",
+  fontSize: RAMP.sm,
+  lineHeight: 1.3,
+};
+
+const pillButton = (active: boolean, extra?: React.CSSProperties): React.CSSProperties => ({
+  padding: "4px 10px",
+  border: `1px solid ${COLORS.blue}`,
+  background: active ? COLORS.blue : "transparent",
+  color: active ? COLORS.bg : COLORS.blue,
+  fontSize: RAMP.xs,
+  fontWeight: 500,
+  cursor: "pointer",
+  borderRadius: 0,
+  ...extra,
+});
+
+const primaryButton: React.CSSProperties = {
+  padding: "8px 16px",
+  fontSize: RAMP.xs,
+  fontWeight: 700,
+  background: COLORS.blue,
+  color: COLORS.bg,
+  border: "none",
+  cursor: "pointer",
+};
+
+// Status chip — semi-muted for terminal states, solid for active.
+function statusChipStyle(status: JobStatus): React.CSSProperties {
+  const terminal = status === "rejected" || status === "withdrawn";
+  return {
+    padding: "4px 10px",
+    fontSize: RAMP.xs,
+    fontWeight: 500,
+    border: `1px solid ${COLORS.blue}`,
+    background: terminal ? "transparent" : COLORS.blue,
+    color: terminal ? COLORS.blue : COLORS.bg,
+    opacity: terminal ? 0.6 : 1,
+    borderRadius: 0,
+    whiteSpace: "nowrap",
+    flexShrink: 0,
+  };
+}
+
 export function JobTrackerCard({ jobs, goal }: { jobs: Job[]; goal: Goal }) {
   const applied = jobs.filter((j) => j.status !== "not_started").length;
   const target = getSetting<number>(goal, "jobs", "target", 15);
@@ -67,21 +120,44 @@ export function JobTrackerCard({ jobs, goal }: { jobs: Job[]; goal: Goal }) {
 
   return (
     <div>
-      <CardLabel variant="job">Jobs</CardLabel>
-      <div className="flex items-baseline gap-1 mb-2">
-        <AnimatedNumber value={applied} className="stat-number" />
-        <span className="text-[14px] opacity-40">of {target} applications</span>
+      <EditorialLabel>Jobs</EditorialLabel>
+      <div style={{ display: "flex", alignItems: "baseline", gap: 6, marginTop: 8, marginBottom: 10 }}>
+        <AnimatedNumber value={applied} className="" style={summaryStat} />
+        <span style={{ fontSize: RAMP.sm, opacity: 0.5, fontVariantNumeric: "tabular-nums" }}>
+          of {target} applications
+        </span>
       </div>
-      <div className="w-full h-1.5 bg-black/8 rounded-full mb-3">
+      <div
+        style={{
+          width: "100%",
+          height: 2,
+          background: `rgba(0,55,255,0.15)`,
+          marginBottom: 10,
+        }}
+      >
         <div
-          className="h-full bg-[#1a1a1a] rounded-full transition-all duration-500"
-          style={{ width: `${Math.min(100, (applied / target) * 100)}%` }}
+          style={{
+            width: `${Math.min(100, (applied / target) * 100)}%`,
+            height: "100%",
+            background: COLORS.blue,
+            transition: "width 500ms",
+          }}
         />
       </div>
-      <div className="flex gap-2 flex-wrap">
+      <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
         {STATUS_ORDER.map((s, i) =>
           counts[i] > 0 ? (
-            <span key={s} className="label-pill bg-black/7">
+            <span
+              key={s}
+              style={{
+                padding: "2px 8px",
+                fontSize: RAMP.xs,
+                border: `1px solid rgba(0,55,255,0.4)`,
+                color: COLORS.blue,
+                borderRadius: 0,
+                fontVariantNumeric: "tabular-nums",
+              }}
+            >
               {counts[i]} {STATUS_LABELS[s]}
             </span>
           ) : null
@@ -128,7 +204,6 @@ export function JobTrackerDetail({ userId, goalId }: { userId: string; goalId: s
       .order("created_at", { ascending: false });
 
     if (data) {
-      // Sort by most recent meaningful date in JS (since Supabase can't sort by coalesce multiple cols)
       const sorted = [...(data as Job[])].sort((a, b) => {
         const da = getSortDate(a);
         const db = getSortDate(b);
@@ -195,23 +270,12 @@ export function JobTrackerDetail({ userId, goalId }: { userId: string; goalId: s
     const today = formatDateISO(new Date());
     const updates: Record<string, unknown> = { status: newStatus };
 
-    // Set the relevant date based on new status, but don't clobber existing dates
-    if (newStatus === "applied" && !job.applied_date) {
-      updates.applied_date = today;
-    }
-    if (newStatus === "rejected" && !job.rejected_date) {
-      updates.rejected_date = today;
-    }
-    if (newStatus === "withdrawn" && !job.withdrawn_date) {
-      updates.withdrawn_date = today;
-    }
+    if (newStatus === "applied" && !job.applied_date) updates.applied_date = today;
+    if (newStatus === "rejected" && !job.rejected_date) updates.rejected_date = today;
+    if (newStatus === "withdrawn" && !job.withdrawn_date) updates.withdrawn_date = today;
     if (newStatus === "interviewing") {
-      // Append a new interview date if status is transitioning to interviewing and no dates yet
       const existing = job.interview_dates || [];
-      if (existing.length === 0) {
-        updates.interview_dates = [today];
-      }
-      // Also ensure applied_date is set
+      if (existing.length === 0) updates.interview_dates = [today];
       if (!job.applied_date) updates.applied_date = today;
     }
 
@@ -219,7 +283,7 @@ export function JobTrackerDetail({ userId, goalId }: { userId: string; goalId: s
       prev.map((j) => (j.id === job.id ? { ...j, ...updates } as Job : j))
     );
     await supabase.from("jobs").update(updates).eq("id", job.id);
-    loadJobs(); // re-sort
+    loadJobs();
   }
 
   async function addInterview(job: Job) {
@@ -271,21 +335,15 @@ export function JobTrackerDetail({ userId, goalId }: { userId: string; goalId: s
 
   return (
     <div>
-      <div className="flex gap-2 flex-wrap mb-4">
-        <button
-          onClick={() => setFilter("all")}
-          className={`label-pill ${filter === "all" ? "bg-black/15" : "bg-black/5"}`}
-        >
+      {/* Filters */}
+      <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 16 }}>
+        <button onClick={() => setFilter("all")} style={pillButton(filter === "all")}>
           All ({jobs.length})
         </button>
         {ACTIVE_STATUSES.map((s) => {
           const count = jobs.filter((j) => j.status === s).length;
           return count > 0 ? (
-            <button
-              key={s}
-              onClick={() => setFilter(s)}
-              className={`label-pill ${filter === s ? "bg-black/15" : "bg-black/5"}`}
-            >
+            <button key={s} onClick={() => setFilter(s)} style={pillButton(filter === s)}>
               {STATUS_LABELS[s]} ({count})
             </button>
           ) : null;
@@ -295,34 +353,44 @@ export function JobTrackerDetail({ userId, goalId }: { userId: string; goalId: s
       {!showForm && (
         <button
           onClick={() => setShowForm(true)}
-          className="w-full py-3 mb-4 text-[14px] font-medium rounded-[14px] bg-black/15 hover:bg-black/22 transition-colors"
+          style={{
+            width: "100%",
+            padding: "12px 16px",
+            marginBottom: 20,
+            fontSize: RAMP.sm,
+            fontWeight: 500,
+            background: "transparent",
+            color: COLORS.blue,
+            border: `1px solid ${COLORS.blue}`,
+            cursor: "pointer",
+          }}
         >
           + Add job
         </button>
       )}
 
       {showForm && (
-        <div className="mb-4 p-4 rounded-[14px] bg-black/5">
+        <div style={{ marginBottom: 20, padding: 16, border: `1px solid ${COLORS.blue}` }}>
           <input
             value={form.company}
             onChange={(e) => setForm((f) => ({ ...f, company: e.target.value }))}
             placeholder="Company"
-            className="w-full px-3 py-2.5 text-[15px] mb-2"
+            style={{ ...inputStyle, marginBottom: 8 }}
             autoFocus
           />
           <input
             value={form.role_title}
             onChange={(e) => setForm((f) => ({ ...f, role_title: e.target.value }))}
             placeholder="Role"
-            className="w-full px-3 py-2.5 text-[14px] mb-2"
+            style={{ ...inputStyle, marginBottom: 8 }}
           />
           <input
             value={form.url}
             onChange={(e) => setForm((f) => ({ ...f, url: e.target.value }))}
             placeholder="Job posting URL"
-            className="w-full px-3 py-2.5 text-[14px] mb-2"
+            style={{ ...inputStyle, marginBottom: 8 }}
           />
-          <div className="flex gap-2 mb-2">
+          <div style={{ display: "flex", gap: 8, marginBottom: 8 }}>
             <select
               value={form.status}
               onChange={(e) =>
@@ -335,7 +403,7 @@ export function JobTrackerDetail({ userId, goalId }: { userId: string; goalId: s
                       : f.applied_date,
                 }))
               }
-              className="flex-1 px-3 py-2.5 text-[13px]"
+              style={{ ...inputStyle, flex: 1 }}
             >
               {STATUS_ORDER.map((s) => (
                 <option key={s} value={s}>{STATUS_LABELS[s]}</option>
@@ -346,7 +414,7 @@ export function JobTrackerDetail({ userId, goalId }: { userId: string; goalId: s
                 type="date"
                 value={form.applied_date}
                 onChange={(e) => setForm((f) => ({ ...f, applied_date: e.target.value }))}
-                className="flex-1 px-3 py-2.5 text-[13px]"
+                style={{ ...inputStyle, flex: 1 }}
               />
             )}
           </div>
@@ -354,74 +422,82 @@ export function JobTrackerDetail({ userId, goalId }: { userId: string; goalId: s
             value={form.notes}
             onChange={(e) => setForm((f) => ({ ...f, notes: e.target.value }))}
             placeholder="Notes"
-            className="w-full px-3 py-2.5 text-[14px] mb-3 min-h-[60px] resize-none"
+            style={{ ...inputStyle, minHeight: 60, resize: "none", marginBottom: 12 }}
           />
-          <div className="flex gap-2">
+          <div style={{ display: "flex", gap: 8 }}>
             <button
               onClick={addJob}
               disabled={!form.company.trim()}
-              className="label-pill bg-black/22 cursor-pointer disabled:opacity-30 font-semibold"
+              style={{ ...primaryButton, opacity: form.company.trim() ? 1 : 0.3, cursor: form.company.trim() ? "pointer" : "not-allowed" }}
             >
               Save
             </button>
-            <button
-              onClick={() => setShowForm(false)}
-              className="label-pill bg-black/5 cursor-pointer"
-            >
+            <button onClick={() => setShowForm(false)} style={pillButton(false)}>
               Cancel
             </button>
           </div>
         </div>
       )}
 
-      <div className="space-y-3">
-        {filtered.map((job) => {
+      <div>
+        {filtered.map((job, i) => {
           const isEditing = editingJobId === job.id;
           const { label: dateLabel, date: primaryDate } = getStatusDateLabel(job);
           const interviews = job.interview_dates || [];
 
           return (
-            <div key={job.id} className="p-4 rounded-[14px] bg-black/10">
+            <div
+              key={job.id}
+              style={{
+                padding: "18px 0",
+                borderBottom: i === filtered.length - 1 ? "none" : `1px solid ${COLORS.blue}`,
+              }}
+            >
               {isEditing ? (
                 <div>
                   <input
                     value={editForm.company}
                     onChange={(e) => setEditForm((f) => ({ ...f, company: e.target.value }))}
                     placeholder="Company"
-                    className="w-full px-3 py-2 text-[15px] mb-2"
+                    style={{ ...inputStyle, marginBottom: 8 }}
                     autoFocus
                   />
                   <input
                     value={editForm.role_title}
                     onChange={(e) => setEditForm((f) => ({ ...f, role_title: e.target.value }))}
                     placeholder="Role"
-                    className="w-full px-3 py-2 text-[14px] mb-2"
+                    style={{ ...inputStyle, marginBottom: 8 }}
                   />
                   <input
                     value={editForm.url}
                     onChange={(e) => setEditForm((f) => ({ ...f, url: e.target.value }))}
                     placeholder="URL"
-                    className="w-full px-3 py-2 text-[14px] mb-2"
+                    style={{ ...inputStyle, marginBottom: 8 }}
                   />
                   <textarea
                     value={editForm.notes}
                     onChange={(e) => setEditForm((f) => ({ ...f, notes: e.target.value }))}
                     placeholder="Notes"
-                    className="w-full px-3 py-2 text-[14px] mb-3 min-h-[60px] resize-none"
+                    style={{ ...inputStyle, minHeight: 60, resize: "none", marginBottom: 12 }}
                   />
-                  <div className="flex gap-2">
-                    <button onClick={() => saveJobEdit(job)} className="label-pill bg-black/22 cursor-pointer">Save</button>
-                    <button onClick={() => setEditingJobId(null)} className="label-pill bg-black/5 cursor-pointer">Cancel</button>
+                  <div style={{ display: "flex", gap: 8 }}>
+                    <button onClick={() => saveJobEdit(job)} style={primaryButton}>Save</button>
+                    <button onClick={() => setEditingJobId(null)} style={pillButton(false)}>Cancel</button>
                   </div>
                 </div>
               ) : (
                 <>
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="flex-1 min-w-0">
-                      <p className="text-[15px] font-medium">{job.company}</p>
-                      {job.role_title && <p className="text-[13px] opacity-55">{job.role_title}</p>}
+                  <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 10 }}>
+                    <div style={{ flex: 1, minWidth: 0 }}>
+                      <p style={{ fontSize: RAMP.sm, fontWeight: 500, margin: 0, lineHeight: 1.35 }}>
+                        {job.company}
+                      </p>
+                      {job.role_title && (
+                        <p style={{ fontSize: RAMP.xs, opacity: 0.6, margin: "2px 0 0" }}>
+                          {job.role_title}
+                        </p>
+                      )}
 
-                      {/* Primary status date */}
                       {editingDateField && editingDateField.jobId === job.id ? (
                         <input
                           type="date"
@@ -431,19 +507,30 @@ export function JobTrackerDetail({ userId, goalId }: { userId: string; goalId: s
                             if (e.key === "Enter") updateDate(job, editingDateField.field, (e.target as HTMLInputElement).value);
                           }}
                           autoFocus
-                          className="text-[12px] mt-1 px-2 py-1"
+                          style={{ ...inputStyle, marginTop: 6, padding: "4px 8px", fontSize: RAMP.xs, width: "auto" }}
                         />
                       ) : (
                         <button
                           onClick={() => {
-                            // Determine which date field to edit based on status
                             const field =
                               job.status === "rejected" ? "rejected_date"
                                 : job.status === "withdrawn" ? "withdrawn_date"
                                   : "applied_date";
                             setEditingDateField({ jobId: job.id, field });
                           }}
-                          className="text-[12px] opacity-45 mt-1 hover:opacity-70 transition-opacity"
+                          style={{
+                            fontSize: RAMP.xs,
+                            opacity: 0.55,
+                            marginTop: 6,
+                            background: "transparent",
+                            color: COLORS.blue,
+                            border: "none",
+                            padding: 0,
+                            cursor: "pointer",
+                            textAlign: "left",
+                            fontVariantNumeric: "tabular-nums",
+                          }}
+                          className="hover:opacity-100 transition-opacity"
                         >
                           {primaryDate
                             ? `${dateLabel} ${formatDateHuman(primaryDate)}`
@@ -451,41 +538,54 @@ export function JobTrackerDetail({ userId, goalId }: { userId: string; goalId: s
                         </button>
                       )}
                     </div>
-                    <span
-                      className={`label-pill bg-black/8 ${
-                        job.status === "rejected" || job.status === "withdrawn" ? "opacity-50" : ""
-                      }`}
-                    >
+                    <span style={statusChipStyle(job.status)}>
                       {STATUS_LABELS[job.status]}
                     </span>
                   </div>
 
-                  {/* Interview timeline (when interviewing or has past interviews) */}
                   {interviews.length > 0 && job.status === "interviewing" && (
-                    <div className="mt-2 pt-2 border-t border-black/8">
-                      <p className="text-[11px] opacity-45 mb-1.5">Interviews:</p>
-                      <div className="space-y-1">
-                        {interviews.map((d, i) => {
-                          const isEdit = editingInterview?.jobId === job.id && editingInterview?.index === i;
+                    <div
+                      style={{
+                        marginTop: 10,
+                        paddingTop: 10,
+                        borderTop: `1px solid rgba(0,55,255,0.3)`,
+                      }}
+                    >
+                      <p style={{ fontSize: RAMP.xs, opacity: 0.55, margin: "0 0 8px" }}>
+                        Interviews:
+                      </p>
+                      <div>
+                        {interviews.map((d, j) => {
+                          const isEdit = editingInterview?.jobId === job.id && editingInterview?.index === j;
                           return (
-                            <div key={i} className="flex items-center gap-2">
+                            <div key={j} style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 4 }}>
                               {isEdit ? (
                                 <input
                                   type="date"
                                   defaultValue={d}
-                                  onBlur={(e) => updateInterview(job, i, e.target.value)}
+                                  onBlur={(e) => updateInterview(job, j, e.target.value)}
                                   onKeyDown={(e) => {
-                                    if (e.key === "Enter") updateInterview(job, i, (e.target as HTMLInputElement).value);
+                                    if (e.key === "Enter") updateInterview(job, j, (e.target as HTMLInputElement).value);
                                   }}
                                   autoFocus
-                                  className="text-[12px] px-2 py-1"
+                                  style={{ ...inputStyle, padding: "4px 8px", fontSize: RAMP.xs, width: "auto" }}
                                 />
                               ) : (
                                 <button
-                                  onClick={() => setEditingInterview({ jobId: job.id, index: i })}
-                                  className="text-[12px] opacity-65 hover:opacity-90"
+                                  onClick={() => setEditingInterview({ jobId: job.id, index: j })}
+                                  style={{
+                                    fontSize: RAMP.xs,
+                                    opacity: 0.75,
+                                    background: "transparent",
+                                    color: COLORS.blue,
+                                    border: "none",
+                                    padding: 0,
+                                    cursor: "pointer",
+                                    fontVariantNumeric: "tabular-nums",
+                                  }}
+                                  className="hover:opacity-100 transition-opacity"
                                 >
-                                  #{i + 1} · {formatDateHuman(d)}
+                                  #{j + 1} · {formatDateHuman(d)}
                                 </button>
                               )}
                             </div>
@@ -494,7 +594,7 @@ export function JobTrackerDetail({ userId, goalId }: { userId: string; goalId: s
                       </div>
                       <button
                         onClick={() => addInterview(job)}
-                        className="label-pill bg-black/8 cursor-pointer mt-2 text-[10px]"
+                        style={{ ...pillButton(false), marginTop: 8, padding: "3px 8px", fontSize: 10 }}
                       >
                         + Log interview
                       </button>
@@ -506,20 +606,27 @@ export function JobTrackerDetail({ userId, goalId }: { userId: string; goalId: s
                       href={job.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-[12px] underline opacity-50 mt-2 inline-block"
+                      style={{
+                        fontSize: RAMP.xs,
+                        color: COLORS.blue,
+                        opacity: 0.7,
+                        marginTop: 8,
+                        display: "inline-block",
+                        textDecoration: "underline",
+                      }}
                     >
                       View posting
                     </a>
                   )}
-                  {job.notes && <p className="text-[12px] opacity-40 mt-1">{job.notes}</p>}
+                  {job.notes && (
+                    <p style={{ fontSize: RAMP.xs, opacity: 0.55, margin: "8px 0 0", lineHeight: 1.4 }}>
+                      {job.notes}
+                    </p>
+                  )}
 
-                  <div className="flex gap-1.5 mt-3 flex-wrap">
+                  <div style={{ display: "flex", gap: 6, marginTop: 12, flexWrap: "wrap" }}>
                     {STATUS_ORDER.filter((s) => s !== job.status).map((s) => (
-                      <button
-                        key={s}
-                        onClick={() => updateStatus(job, s)}
-                        className="label-pill bg-black/15 cursor-pointer hover:bg-black/22 transition-colors"
-                      >
+                      <button key={s} onClick={() => updateStatus(job, s)} style={pillButton(false)}>
                         {STATUS_LABELS[s]}
                       </button>
                     ))}
@@ -533,13 +640,13 @@ export function JobTrackerDetail({ userId, goalId }: { userId: string; goalId: s
                           notes: job.notes || "",
                         });
                       }}
-                      className="label-pill bg-black/5 cursor-pointer hover:bg-black/10 transition-colors opacity-60"
+                      style={{ ...pillButton(false), opacity: 0.7 }}
                     >
                       Edit
                     </button>
                     <button
                       onClick={() => deleteJob(job.id)}
-                      className="label-pill bg-black/5 cursor-pointer hover:bg-black/10 transition-colors opacity-40"
+                      style={{ ...pillButton(false), opacity: 0.5 }}
                     >
                       Delete
                     </button>
@@ -549,6 +656,11 @@ export function JobTrackerDetail({ userId, goalId }: { userId: string; goalId: s
             </div>
           );
         })}
+        {filtered.length === 0 && !showForm && (
+          <p style={{ fontSize: RAMP.sm, opacity: 0.45, textAlign: "center", marginTop: 16 }}>
+            No jobs yet.
+          </p>
+        )}
       </div>
     </div>
   );
