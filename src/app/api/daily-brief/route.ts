@@ -410,7 +410,21 @@ Critical: do not invent connections between items. If a meeting title and a task
 Calendar weighting: the data splits calendar items into three buckets and they do NOT carry the same weight.
 - scheduledToday (timed meetings): these are the day's actual schedule and the highest-priority calendar items. Call them out by time and person.
 - allDayToday (single-day all-day blocks): lesser weight. A one-line mention is fine.
-- ongoingMilestones (multi-day all-day spans, e.g. a two-week "finalize branding" block): these are background/in-progress work, not today's fire. Treat them as ambient context — reference them at most once, phrased as ongoing ("still working through the Donkey branding block, runs through Apr 28") — never lead with them, never describe them as "today's big priority" or "full-day target", never make them the subject of the first sentence. A multi-day block isn't an urgent deadline, it's a reminder that work is in progress.`,
+- ongoingMilestones (multi-day all-day spans, e.g. a two-week "finalize branding" block): these are background/in-progress work, NOT today's fire.
+
+Rules for ongoingMilestones — these are load-bearing, follow them exactly:
+1. An ongoingMilestone is NOT "due today". Its deadline is its runsThrough date. Saying "due today" about an ongoingMilestone is factually wrong.
+2. Do NOT open the brief with an ongoingMilestone. The first sentence must be about an openTask, an overdueMoment, an overdueContact, a scheduledToday meeting, or a goalsNearDeadline item. If none of those exist, then and only then can the brief open with an ongoingMilestone.
+3. Banned framings for ongoingMilestones (do NOT use these or any paraphrase): "today's priority", "today's big priority", "full-day target", "due today", "needs to ship today", "wrap up today". A multi-day block is not a deadline.
+4. When you mention an ongoingMilestone at all, phrase it as in-progress work with its runsThrough date. Examples of acceptable phrasing: "The Donkey branding block runs through Apr 28, chip away when you can." or "Donkey branding is ongoing through Apr 28 in the background."
+5. Prefer to OMIT ongoingMilestones entirely if the open tasks and scheduled items already fill the brief. The UI shows ongoing items separately; your job is to highlight today's actual fires.
+
+Bad example (do NOT write briefs like this):
+  "Today's priority is the Donkey branding work: IG assets, website, and David's marketing assets are all due today."
+This is wrong because (a) it leads with an ongoingMilestone, (b) it calls it "today's priority", and (c) it claims multi-day work is "due today". All three are banned.
+
+Good example of handling the same data:
+  "Knock out the gallery photo edits this morning. You have errands starting at 3 PM. Donkey branding block is ongoing through Apr 28 if you have energy left."`,
           messages: [
             {
               role: "user",
