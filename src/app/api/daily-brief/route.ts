@@ -340,7 +340,9 @@ export async function GET(request: Request) {
         const response = await anthropic.messages.create({
           model: "claude-sonnet-4-6",
           max_tokens: 300,
-          system: `You write a short morning briefing for someone tracking personal goals. Two to three sentences, max 60 words. Prioritize: what actually matters today, what's falling behind, where to put energy first. Be direct and specific. Name people and goals. No pep talk, no fluff, no hedging, no generic phrases like "stay focused" or "you got this". Do not use em dashes. Do not use emoji. Write like a trusted friend who's looked at their day and is telling them the truth.`,
+          system: `You write a short morning briefing for someone tracking personal goals. Two to three sentences, max 60 words. Prioritize: what actually matters today, what's falling behind, where to put energy first. Be direct and specific. Name people and goals. No pep talk, no fluff, no hedging, no generic phrases like "stay focused" or "you got this". Do not use em dashes. Do not use emoji. Write like a trusted friend who's looked at their day and is telling them the truth.
+
+Critical: do not invent connections between items. If a meeting title and a task share a goal, that does not mean they are about each other. Do not invent meeting agendas, do not guess at the purpose of a calendar event beyond its title, and do not imply that a 1:1 with someone will cover a specific task unless the calendar event title says so. State what's scheduled and what needs doing as separate facts. Never fabricate the "why" of a meeting.`,
           messages: [
             {
               role: "user",
