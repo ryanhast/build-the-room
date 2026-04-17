@@ -61,7 +61,11 @@ export default function NextUpCard() {
       .catch(() => setLoading(false));
   }, []);
 
-  const ev = data?.events?.[0];
+  // "Next up" is the next *timed* event only — all-day items get their
+  // own callout in the Daily Brief section and belong in the full
+  // Calendar card, but they shouldn't hijack the one big future-facing
+  // prompt at the top of Home.
+  const ev = data?.events?.find((e) => !e.allDay);
   const labelByEmail = new Map((data?.accounts || []).map((a) => [a.email, a.label]));
 
   const wrapper: React.CSSProperties = { padding: "24px 0", color: COLORS.blue };

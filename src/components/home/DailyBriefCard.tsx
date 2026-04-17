@@ -373,36 +373,84 @@ export default function DailyBriefCard() {
             </div>
           )}
 
-          {events.length > 0 && (
-            <div>
-              <EditorialLabel>On your calendar</EditorialLabel>
-              <div style={{ marginTop: 8 }}>
-                {events.map((ev, i) => (
-                  <div
-                    key={i}
-                    style={{
-                      display: "grid",
-                      gridTemplateColumns: "80px 1fr auto",
-                      gap: 12,
-                      padding: "8px 0",
-                      borderBottom: i === events.length - 1 ? "none" : FAINT_RULE,
-                      alignItems: "baseline",
-                      fontSize: RAMP.sm,
-                      color: COLORS.blue,
-                    }}
-                  >
-                    <span style={{ fontVariantNumeric: "tabular-nums", fontWeight: 500, whiteSpace: "nowrap" }}>
-                      {formatEventClock(ev)}
-                    </span>
-                    <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                      {ev.title}
-                    </span>
-                    <span style={{ fontSize: RAMP.xs }}>{ev.accountLabel}</span>
+          {(() => {
+            const allDayEvents = events.filter((e) => e.allDay);
+            const timedEvents = events.filter((e) => !e.allDay);
+            return (
+              <>
+                {allDayEvents.length > 0 && (
+                  <div style={{ marginBottom: 24 }}>
+                    <EditorialLabel>All day</EditorialLabel>
+                    <div style={{ marginTop: 8 }}>
+                      {allDayEvents.map((ev, i) => (
+                        <div
+                          key={`allday-${i}`}
+                          style={{
+                            display: "flex",
+                            justifyContent: "space-between",
+                            gap: 12,
+                            padding: "8px 0",
+                            borderBottom:
+                              i === allDayEvents.length - 1 ? "none" : FAINT_RULE,
+                            alignItems: "baseline",
+                            fontSize: RAMP.sm,
+                            color: COLORS.blue,
+                          }}
+                        >
+                          <span
+                            style={{
+                              fontWeight: 500,
+                              overflow: "hidden",
+                              textOverflow: "ellipsis",
+                              whiteSpace: "nowrap",
+                              flex: 1,
+                            }}
+                          >
+                            {ev.title}
+                          </span>
+                          <span style={{ fontSize: RAMP.xs, whiteSpace: "nowrap" }}>
+                            {ev.accountLabel}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
                   </div>
-                ))}
-              </div>
-            </div>
-          )}
+                )}
+
+                {timedEvents.length > 0 && (
+                  <div>
+                    <EditorialLabel>On your calendar</EditorialLabel>
+                    <div style={{ marginTop: 8 }}>
+                      {timedEvents.map((ev, i) => (
+                        <div
+                          key={`timed-${i}`}
+                          style={{
+                            display: "grid",
+                            gridTemplateColumns: "80px 1fr auto",
+                            gap: 12,
+                            padding: "8px 0",
+                            borderBottom:
+                              i === timedEvents.length - 1 ? "none" : FAINT_RULE,
+                            alignItems: "baseline",
+                            fontSize: RAMP.sm,
+                            color: COLORS.blue,
+                          }}
+                        >
+                          <span style={{ fontVariantNumeric: "tabular-nums", fontWeight: 500, whiteSpace: "nowrap" }}>
+                            {formatEventClock(ev)}
+                          </span>
+                          <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                            {ev.title}
+                          </span>
+                          <span style={{ fontSize: RAMP.xs }}>{ev.accountLabel}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </>
+            );
+          })()}
         </>
       )}
 
