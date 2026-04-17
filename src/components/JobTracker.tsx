@@ -129,8 +129,8 @@ export function JobTrackerCard({ jobs, goal }: { jobs: Job[]; goal: Goal }) {
       <div
         style={{
           width: "100%",
-          height: 2,
-          background: "#0037FF",
+          height: 6,
+          border: `1px solid ${COLORS.blue}`,
           marginBottom: 10,
         }}
       >

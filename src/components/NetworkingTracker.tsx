@@ -134,8 +134,8 @@ export function NetworkingCard({
       <div
         style={{
           width: "100%",
-          height: 2,
-          background: "#0037FF",
+          height: 6,
+          border: `1px solid ${COLORS.blue}`,
           marginBottom: 10,
         }}
       >

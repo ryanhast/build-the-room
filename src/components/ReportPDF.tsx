@@ -98,9 +98,7 @@ const styles = StyleSheet.create({
     flexWrap: "wrap",
     marginBottom: 14,
     borderTopWidth: 1,
-    borderTopColor: BLUE_RULE_MUTED,
-    borderBottomWidth: 1,
-    borderBottomColor: BLUE_RULE_MUTED,
+    borderTopColor: BLUE_RULE,
   },
   stat: {
     width: "50%",

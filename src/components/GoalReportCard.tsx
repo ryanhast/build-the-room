@@ -135,7 +135,8 @@ export default function GoalReportCard({
         </p>
       </div>
 
-      {/* Stat grid — only enabled cards */}
+      {/* Stat grid — only enabled cards. Single rule above; next
+          section draws its own frame, so no bottom border here. */}
       <div
         style={{
           display: "grid",
@@ -144,7 +145,6 @@ export default function GoalReportCard({
           rowGap: 0,
           marginBottom: 20,
           borderTop: `1px solid ${COLORS.blue}`,
-          borderBottom: `1px solid ${COLORS.blue}`,
         }}
       >
         {cards.includes("daily_proof") && (

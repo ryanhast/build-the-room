@@ -109,6 +109,9 @@ function HomeContent({ user }: { user: User }) {
           <NextUpCard />
         </section>
 
+        {/* Daily Brief — hero section directly under the Weather row */}
+        <DailyBriefCard />
+
         {/* Pinned goals — editorial row list, tap-through to each goal. */}
         {pinnedGoals.length > 0 && (
           <section style={{ paddingTop: 32, borderBottom: RULE }}>
@@ -198,9 +201,6 @@ function HomeContent({ user }: { user: User }) {
             </button>
           </section>
         )}
-
-        {/* Daily Brief — hero section, full width */}
-        <DailyBriefCard />
 
         {/* Gmail + Calendar — stacked on mobile, 2-col on sm+ */}
         <section

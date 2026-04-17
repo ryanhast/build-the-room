@@ -325,7 +325,8 @@ export function GoalCardDetail({
         </div>
       )}
 
-      {/* Stats grid — single blue rule above and below the whole block */}
+      {/* Stats grid — single blue rule above; the archive section below
+          draws its own rule, so no bottom border here (avoid doubling). */}
       <div
         style={{
           display: "grid",
@@ -334,7 +335,6 @@ export function GoalCardDetail({
           padding: "16px 0",
           marginBottom: 32,
           borderTop: `1px solid ${COLORS.blue}`,
-          borderBottom: `1px solid ${COLORS.blue}`,
         }}
       >
         {[
