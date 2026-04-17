@@ -3,12 +3,11 @@
 import Link from "next/link";
 import { daysUntil } from "@/lib/dates";
 import { COLORS, RAMP, CLAMP } from "@/lib/type-scale";
-import GoalColorRule from "@/components/editorial/GoalColorRule";
 import type { Goal } from "@/lib/types";
 
 /**
- * Editorial-style goal row. No background fill — the goal color rides as
- * a 2px accent rule beside the name. Days-left countdown right-aligned.
+ * Editorial-style goal row. Blue-on-white, no color fill, no color rule —
+ * hierarchy comes from size + weight. Days-left countdown right-aligned.
  * Whole row is clickable to the goal detail.
  */
 export default function PinnedGoalCard({ goal }: { goal: Goal }) {
@@ -29,33 +28,30 @@ export default function PinnedGoalCard({ goal }: { goal: Goal }) {
         borderBottom: `1px solid ${COLORS.blue}`,
       }}
     >
-      <div style={{ display: "flex", alignItems: "baseline", gap: 12, minWidth: 0 }}>
-        <GoalColorRule color={goal.color} height={CLAMP.goalRow} />
-        <div style={{ minWidth: 0 }}>
-          <h3
-            style={{
-              fontSize: CLAMP.goalRow,
-              fontWeight: 700,
-              lineHeight: 0.95,
-              letterSpacing: "-0.02em",
-              color: COLORS.blue,
-              margin: 0,
-            }}
-          >
-            {goal.short_name || "Goal"}
-          </h3>
-          <p
-            style={{
-              fontSize: RAMP.sm,
-              margin: "6px 0 0",
-              maxWidth: 520,
-              color: COLORS.blue,
-              lineHeight: 1.3,
-            }}
-          >
-            {goal.title}
-          </p>
-        </div>
+      <div style={{ minWidth: 0 }}>
+        <h3
+          style={{
+            fontSize: CLAMP.goalRow,
+            fontWeight: 700,
+            lineHeight: 0.95,
+            letterSpacing: "-0.02em",
+            color: COLORS.blue,
+            margin: 0,
+          }}
+        >
+          {goal.short_name || "Goal"}
+        </h3>
+        <p
+          style={{
+            fontSize: RAMP.sm,
+            margin: "6px 0 0",
+            maxWidth: 520,
+            color: COLORS.blue,
+            lineHeight: 1.3,
+          }}
+        >
+          {goal.title}
+        </p>
       </div>
       <div style={{ textAlign: "right" }}>
         {days !== null ? (

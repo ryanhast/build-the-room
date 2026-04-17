@@ -42,7 +42,7 @@ export default function HomeNav() {
             margin: 0,
           }}
         >
-          Build the Room · Vol. 1
+          Ryan&apos;s Goals
         </p>
       </div>
     </div>

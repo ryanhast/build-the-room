@@ -11,10 +11,9 @@ import PinnedGoalCard from "@/components/home/PinnedGoalCard";
 import CalendarCard from "@/components/home/CalendarCard";
 import GmailCard from "@/components/home/GmailCard";
 import EditorialLabel from "@/components/editorial/EditorialLabel";
-import GoalColorRule from "@/components/editorial/GoalColorRule";
 import { createClient } from "@/lib/supabase";
 import { seedGoalsIfNeeded } from "@/lib/seed-goals";
-import { COLORS, RAMP } from "@/lib/type-scale";
+import { COLORS, RAMP, CLAMP } from "@/lib/type-scale";
 import type { Goal } from "@/lib/types";
 import type { User } from "@supabase/supabase-js";
 
@@ -101,6 +100,15 @@ function HomeContent({ user }: { user: User }) {
     <main className="editorial-canvas min-h-screen">
       <HomeNav />
       <div className="max-w-[880px] mx-auto px-6 pb-16">
+        {/* Weather + Next Up — top of home, always 2 column */}
+        <section
+          className="grid grid-cols-2"
+          style={{ gap: 32, borderBottom: RULE, padding: "24px 0 16px" }}
+        >
+          <WeatherCard />
+          <NextUpCard />
+        </section>
+
         {/* Pinned goals — editorial row list, tap-through to each goal. */}
         {pinnedGoals.length > 0 && (
           <section style={{ paddingTop: 32, borderBottom: RULE }}>
@@ -109,13 +117,11 @@ function HomeContent({ user }: { user: User }) {
               {pinnedGoals.map((goal) => (
                 <PinnedGoalCard key={goal.id} goal={goal} />
               ))}
-              {/* + New goal row — matches the goal-row treatment but dashed */}
+              {/* + New goal — same row treatment as pinned goals, just the plus */}
               <button
                 onClick={() => setShowCreator(true)}
+                aria-label="New goal"
                 style={{
-                  display: "flex",
-                  alignItems: "baseline",
-                  gap: 12,
                   width: "100%",
                   padding: "20px 0",
                   background: "transparent",
@@ -123,32 +129,22 @@ function HomeContent({ user }: { user: User }) {
                   color: COLORS.blue,
                   cursor: "pointer",
                   textAlign: "left",
+                  opacity: 0.5,
                 }}
+                className="hover:opacity-100 transition-opacity"
               >
-                <span
-                  aria-hidden
+                <h3
                   style={{
-                    width: 2,
-                    height: RAMP.xl,
-                    backgroundColor: COLORS.blue,
-                    opacity: 0.35,
+                    fontSize: CLAMP.goalRow,
+                    fontWeight: 700,
+                    lineHeight: 0.95,
+                    letterSpacing: "-0.02em",
+                    color: COLORS.blue,
+                    margin: 0,
                   }}
-                />
-                <div>
-                  <h3
-                    style={{
-                      fontSize: RAMP.xl,
-                      fontWeight: 700,
-                      color: COLORS.blue,
-                      opacity: 0.55,
-                      letterSpacing: "-0.02em",
-                      lineHeight: 1,
-                      margin: 0,
-                    }}
-                  >
-                    + New goal
-                  </h3>
-                </div>
+                >
+                  +
+                </h3>
               </button>
             </div>
           </section>
@@ -173,7 +169,6 @@ function HomeContent({ user }: { user: User }) {
                     borderBottom: i === unpinnedGoals.length - 1 ? "none" : `1px solid rgba(0,55,255,0.2)`,
                   }}
                 >
-                  <GoalColorRule color={goal.color} height={RAMP.sm} />
                   <span style={{ fontSize: RAMP.sm, flex: 1 }}>
                     {goal.short_name || goal.title}
                   </span>
@@ -208,15 +203,6 @@ function HomeContent({ user }: { user: User }) {
 
         {/* Daily Brief — hero section, full width */}
         <DailyBriefCard />
-
-        {/* Weather + Next Up — always 2 column */}
-        <section
-          className="grid grid-cols-2"
-          style={{ gap: 32, borderBottom: RULE, padding: "8px 0" }}
-        >
-          <WeatherCard />
-          <NextUpCard />
-        </section>
 
         {/* Gmail + Calendar — stacked on mobile, 2-col on sm+ */}
         <section

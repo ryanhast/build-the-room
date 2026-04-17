@@ -308,9 +308,7 @@ export function GoalCardDetail({
             display: "flex",
             alignItems: "baseline",
             gap: 12,
-            paddingBottom: 20,
             marginBottom: 24,
-            borderBottom: `1px solid rgba(0,55,255,0.3)`,
           }}
         >
           <span
@@ -330,14 +328,24 @@ export function GoalCardDetail({
         </div>
       )}
 
-      {/* Stats grid */}
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: 16, marginBottom: 32 }}>
+      {/* Stats grid — single blue rule above and below the whole block */}
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(2, 1fr)",
+          columnGap: 24,
+          padding: "16px 0",
+          marginBottom: 32,
+          borderTop: `1px solid ${COLORS.blue}`,
+          borderBottom: `1px solid ${COLORS.blue}`,
+        }}
+      >
         {[
           { label: "proofs logged", value: stats.proofsCount },
           { label: `fears (${stats.fearsSurvived} survived)`, value: stats.fearsLogged },
           { label: "follow-ups done", value: stats.followUpsDone },
         ].map((s) => (
-          <div key={s.label} style={{ padding: "16px 0", borderTop: `1px solid ${COLORS.blue}` }}>
+          <div key={s.label} style={{ padding: "4px 0" }}>
             <p
               style={{
                 fontSize: RAMP.xl,

@@ -105,24 +105,10 @@ export default function GoalReportCard({
   return (
     <div
       style={{
-        position: "relative",
-        padding: "24px 0 24px 20px",
+        padding: "24px 0",
         borderTop: `1px solid ${COLORS.blue}`,
       }}
     >
-      {/* 2px goal color rule on the left, inset from the edge */}
-      <span
-        aria-hidden
-        style={{
-          position: "absolute",
-          top: 24,
-          bottom: 24,
-          left: 0,
-          width: 2,
-          backgroundColor: goal.color,
-        }}
-      />
-
       {/* Header */}
       <div style={{ marginBottom: 20 }}>
         <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 6 }}>

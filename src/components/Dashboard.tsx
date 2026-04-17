@@ -198,7 +198,6 @@ export default function Dashboard({ userId, goal, onGoalUpdated, onGoalArchived 
       key="goal"
       index={idx++}
       onClick={() => setExpandedCard("goal")}
-      accentColor={goal.color}
     >
       <GoalCardSummary goal={goal} />
     </EditorialCard>
@@ -367,7 +366,6 @@ export default function Dashboard({ userId, goal, onGoalUpdated, onGoalArchived 
           isOpen={!!expandedCard}
           onClose={handleClose}
           title={detailTitles[expandedCard]}
-          accentColor={expandedCard === "goal" ? goal.color : undefined}
         >
           {expandedCard === "goal" && <GoalCardDetail userId={userId} goal={goal} onGoalUpdated={onGoalUpdated} onArchive={onGoalArchived} />}
           {expandedCard === "daily" && <DailyProofDetail userId={userId} goalId={goal.id} />}

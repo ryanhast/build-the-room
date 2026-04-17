@@ -69,20 +69,11 @@ const styles = StyleSheet.create({
     color: BLUE,
   },
   goalSection: {
-    position: "relative",
     marginBottom: 24,
     paddingTop: 20,
     paddingBottom: 16,
-    paddingLeft: 14,
     borderTopWidth: 1,
     borderTopColor: BLUE_RULE,
-  },
-  accent: {
-    position: "absolute",
-    top: 20,
-    bottom: 16,
-    left: 0,
-    width: 2,
   },
   shortName: {
     fontSize: RAMP.xs,
@@ -235,9 +226,6 @@ export default function ReportPDF({
 
           return (
             <View key={goal.id} style={styles.goalSection}>
-              {/* 2px goal color rule along the left edge */}
-              <View style={{ ...styles.accent, backgroundColor: goal.color }} />
-
               <Text style={styles.shortName}>
                 {goal.short_name || goal.title.split(" ").slice(0, 3).join(" ")}
               </Text>
