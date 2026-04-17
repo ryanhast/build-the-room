@@ -7,8 +7,17 @@ import { fetchEventsForUser, accountLabel } from "@/lib/google-calendar";
 export interface BriefEvent {
   title: string;
   start: string;
+  /** ISO string for the event's end, or null if the source didn't provide one. */
+  end: string | null;
   allDay: boolean;
   accountLabel: string;
+  /**
+   * Total span in days the event covers, rounded up. 1 for a normal same-day
+   * timed meeting or a single-day all-day block; >1 for multi-day all-day
+   * events like a "finalize branding" block that runs 2 weeks. Used to
+   * separate today's actual fires from ongoing milestones in the AI prompt.
+   */
+  spanDays: number;
 }
 
 export interface BriefGoalRef {
@@ -197,12 +206,24 @@ export async function GET(request: Request) {
   const perAccount = await fetchEventsForUser(supabase, user.id, now, endOfToday);
   const todayEvents: BriefEvent[] = perAccount
     .flatMap((a) =>
-      a.events.map((ev) => ({
-        title: ev.title,
-        start: ev.start,
-        allDay: ev.allDay,
-        accountLabel: accountLabel(a.email),
-      }))
+      a.events.map((ev) => {
+        // Google treats the `end` of an all-day event as exclusive. A 2-day
+        // block starting Mon has end = Wed, which is 2 full days. For a timed
+        // meeting end is the actual stop time; diff gives <1 day → round up to 1.
+        let spanDays = 1;
+        if (ev.end) {
+          const ms = new Date(ev.end).getTime() - new Date(ev.start).getTime();
+          spanDays = Math.max(1, Math.ceil(ms / 86400000));
+        }
+        return {
+          title: ev.title,
+          start: ev.start,
+          end: ev.end,
+          allDay: ev.allDay,
+          accountLabel: accountLabel(a.email),
+          spanDays,
+        };
+      })
     )
     .sort((a, b) => a.start.localeCompare(b.start))
     .slice(0, 6);
@@ -300,6 +321,54 @@ export async function GET(request: Request) {
         month: "long",
         day: "numeric",
       });
+      // Split calendar events into three buckets so the prompt can treat
+      // them with the right weight:
+      //   scheduledToday — timed meetings on the clock today
+      //   allDayToday    — single-day all-day blocks (e.g. "Vacation")
+      //   ongoingMilestones — multi-day all-day spans (e.g. a 2-week
+      //     "finalize branding" block). These should read as background
+      //     context, not today's top priority.
+      const scheduledToday = todayEvents
+        .filter((ev) => !ev.allDay)
+        .map((ev) => ({
+          title: ev.title,
+          when: new Date(ev.start).toLocaleTimeString("en-US", {
+            hour: "numeric",
+            minute: "2-digit",
+            timeZone: tz,
+          }),
+          account: ev.accountLabel,
+        }));
+
+      const allDayToday = todayEvents
+        .filter((ev) => ev.allDay && ev.spanDays === 1)
+        .map((ev) => ({
+          title: ev.title,
+          account: ev.accountLabel,
+        }));
+
+      const ongoingMilestones = todayEvents
+        .filter((ev) => ev.allDay && ev.spanDays > 1)
+        .map((ev) => {
+          // How many days until it ends (inclusive) so Claude can say
+          // "running through Apr 28" naturally.
+          const endIso = ev.end ? new Date(ev.end) : new Date(ev.start);
+          // Google's all-day end is exclusive — subtract a day for the
+          // user-facing "last day covered".
+          endIso.setDate(endIso.getDate() - 1);
+          const endLabel = endIso.toLocaleDateString("en-US", {
+            month: "short",
+            day: "numeric",
+            timeZone: tz,
+          });
+          return {
+            title: ev.title,
+            spansDays: ev.spanDays,
+            runsThrough: endLabel,
+            account: ev.accountLabel,
+          };
+        });
+
       const dataForClaude = {
         today: nowLabel,
         openTasks: tasks.map((t) => ({ text: t.text, goal: t.goal?.shortName || null })),
@@ -317,24 +386,18 @@ export async function GET(request: Request) {
           goal: g.title,
           daysLeft: g.daysLeft,
         })),
-        calendarToday: todayEvents.map((ev) => ({
-          title: ev.title,
-          when: ev.allDay
-            ? "all day"
-            : new Date(ev.start).toLocaleTimeString("en-US", {
-                hour: "numeric",
-                minute: "2-digit",
-                timeZone: tz,
-              }),
-          account: ev.accountLabel,
-        })),
+        scheduledToday,
+        allDayToday,
+        ongoingMilestones,
       };
       const hasAnything =
         dataForClaude.openTasks.length > 0 ||
         dataForClaude.overdueMoments.length > 0 ||
         dataForClaude.overdueContacts.length > 0 ||
         dataForClaude.goalsNearDeadline.length > 0 ||
-        dataForClaude.calendarToday.length > 0;
+        scheduledToday.length > 0 ||
+        allDayToday.length > 0 ||
+        ongoingMilestones.length > 0;
 
       if (hasAnything) {
         const response = await anthropic.messages.create({
@@ -342,7 +405,12 @@ export async function GET(request: Request) {
           max_tokens: 300,
           system: `You write a short morning briefing for someone tracking personal goals. Two to three sentences, max 60 words. Prioritize: what actually matters today, what's falling behind, where to put energy first. Be direct and specific. Name people and goals. No pep talk, no fluff, no hedging, no generic phrases like "stay focused" or "you got this". Do not use em dashes. Do not use emoji. Write like a trusted friend who's looked at their day and is telling them the truth.
 
-Critical: do not invent connections between items. If a meeting title and a task share a goal, that does not mean they are about each other. Do not invent meeting agendas, do not guess at the purpose of a calendar event beyond its title, and do not imply that a 1:1 with someone will cover a specific task unless the calendar event title says so. State what's scheduled and what needs doing as separate facts. Never fabricate the "why" of a meeting.`,
+Critical: do not invent connections between items. If a meeting title and a task share a goal, that does not mean they are about each other. Do not invent meeting agendas, do not guess at the purpose of a calendar event beyond its title, and do not imply that a 1:1 with someone will cover a specific task unless the calendar event title says so. State what's scheduled and what needs doing as separate facts. Never fabricate the "why" of a meeting.
+
+Calendar weighting: the data splits calendar items into three buckets and they do NOT carry the same weight.
+- scheduledToday (timed meetings): these are the day's actual schedule and the highest-priority calendar items. Call them out by time and person.
+- allDayToday (single-day all-day blocks): lesser weight. A one-line mention is fine.
+- ongoingMilestones (multi-day all-day spans, e.g. a two-week "finalize branding" block): these are background/in-progress work, not today's fire. Treat them as ambient context — reference them at most once, phrased as ongoing ("still working through the Donkey branding block, runs through Apr 28") — never lead with them, never describe them as "today's big priority" or "full-day target", never make them the subject of the first sentence. A multi-day block isn't an urgent deadline, it's a reminder that work is in progress.`,
           messages: [
             {
               role: "user",

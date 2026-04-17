@@ -374,15 +374,48 @@ export default function DailyBriefCard() {
           )}
 
           {(() => {
-            const allDayEvents = events.filter((e) => e.allDay);
             const timedEvents = events.filter((e) => !e.allDay);
+            const allDaySingle = events.filter((e) => e.allDay && (e.spanDays ?? 1) === 1);
+            const ongoing = events.filter((e) => e.allDay && (e.spanDays ?? 1) > 1);
             return (
               <>
-                {allDayEvents.length > 0 && (
+                {timedEvents.length > 0 && (
+                  <div style={{ marginBottom: 24 }}>
+                    <EditorialLabel>On your calendar</EditorialLabel>
+                    <div style={{ marginTop: 8 }}>
+                      {timedEvents.map((ev, i) => (
+                        <div
+                          key={`timed-${i}`}
+                          style={{
+                            display: "grid",
+                            gridTemplateColumns: "80px 1fr auto",
+                            gap: 12,
+                            padding: "8px 0",
+                            borderBottom:
+                              i === timedEvents.length - 1 ? "none" : FAINT_RULE,
+                            alignItems: "baseline",
+                            fontSize: RAMP.sm,
+                            color: COLORS.blue,
+                          }}
+                        >
+                          <span style={{ fontVariantNumeric: "tabular-nums", fontWeight: 500, whiteSpace: "nowrap" }}>
+                            {formatEventClock(ev)}
+                          </span>
+                          <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                            {ev.title}
+                          </span>
+                          <span style={{ fontSize: RAMP.xs }}>{ev.accountLabel}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {allDaySingle.length > 0 && (
                   <div style={{ marginBottom: 24 }}>
                     <EditorialLabel>All day</EditorialLabel>
                     <div style={{ marginTop: 8 }}>
-                      {allDayEvents.map((ev, i) => (
+                      {allDaySingle.map((ev, i) => (
                         <div
                           key={`allday-${i}`}
                           style={{
@@ -391,7 +424,7 @@ export default function DailyBriefCard() {
                             gap: 12,
                             padding: "8px 0",
                             borderBottom:
-                              i === allDayEvents.length - 1 ? "none" : FAINT_RULE,
+                              i === allDaySingle.length - 1 ? "none" : FAINT_RULE,
                             alignItems: "baseline",
                             fontSize: RAMP.sm,
                             color: COLORS.blue,
@@ -417,32 +450,39 @@ export default function DailyBriefCard() {
                   </div>
                 )}
 
-                {timedEvents.length > 0 && (
+                {ongoing.length > 0 && (
                   <div>
-                    <EditorialLabel>On your calendar</EditorialLabel>
+                    <EditorialLabel>Ongoing</EditorialLabel>
                     <div style={{ marginTop: 8 }}>
-                      {timedEvents.map((ev, i) => (
+                      {ongoing.map((ev, i) => (
                         <div
-                          key={`timed-${i}`}
+                          key={`ongoing-${i}`}
                           style={{
-                            display: "grid",
-                            gridTemplateColumns: "80px 1fr auto",
+                            display: "flex",
+                            justifyContent: "space-between",
                             gap: 12,
                             padding: "8px 0",
                             borderBottom:
-                              i === timedEvents.length - 1 ? "none" : FAINT_RULE,
+                              i === ongoing.length - 1 ? "none" : FAINT_RULE,
                             alignItems: "baseline",
                             fontSize: RAMP.sm,
                             color: COLORS.blue,
                           }}
                         >
-                          <span style={{ fontVariantNumeric: "tabular-nums", fontWeight: 500, whiteSpace: "nowrap" }}>
-                            {formatEventClock(ev)}
-                          </span>
-                          <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                          <span
+                            style={{
+                              fontWeight: 500,
+                              overflow: "hidden",
+                              textOverflow: "ellipsis",
+                              whiteSpace: "nowrap",
+                              flex: 1,
+                            }}
+                          >
                             {ev.title}
                           </span>
-                          <span style={{ fontSize: RAMP.xs }}>{ev.accountLabel}</span>
+                          <span style={{ fontSize: RAMP.xs, whiteSpace: "nowrap" }}>
+                            {ev.spanDays} days · {ev.accountLabel}
+                          </span>
                         </div>
                       ))}
                     </div>
