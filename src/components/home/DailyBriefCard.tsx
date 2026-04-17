@@ -178,7 +178,11 @@ export default function DailyBriefCard() {
   const supabase = createClient();
 
   useEffect(() => {
-    fetch("/api/daily-brief")
+    // Pass the user's IANA timezone so the server-side AI synthesis can
+    // format today's calendar times in local wall-clock, not UTC. Without
+    // this, a 1:35 PM ET meeting reads as "5:35" in the brief.
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    fetch(`/api/daily-brief?tz=${encodeURIComponent(tz)}`)
       .then((r) => r.json())
       .then((data) => {
         setBrief(data);

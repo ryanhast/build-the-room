@@ -70,12 +70,16 @@ function daysUntil(dateStr: string): number {
   return Math.ceil((target.getTime() - now.getTime()) / 86400000);
 }
 
-export async function GET() {
+export async function GET(request: Request) {
   const supabase = await createServerSupabaseClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+
+  // Client passes its IANA timezone so event times in the AI synthesis
+  // render in the user's wall-clock instead of the server's UTC.
+  const tz = new URL(request.url).searchParams.get("tz") || "UTC";
 
   const today = formatDateISO(new Date());
 
@@ -315,7 +319,13 @@ export async function GET() {
         })),
         calendarToday: todayEvents.map((ev) => ({
           title: ev.title,
-          when: ev.allDay ? "all day" : new Date(ev.start).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" }),
+          when: ev.allDay
+            ? "all day"
+            : new Date(ev.start).toLocaleTimeString("en-US", {
+                hour: "numeric",
+                minute: "2-digit",
+                timeZone: tz,
+              }),
           account: ev.accountLabel,
         })),
       };
