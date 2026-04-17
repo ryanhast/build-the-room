@@ -60,16 +60,16 @@ export function DailyProofCard({
       <div style={{ marginTop: 8 }}>
         <AnimatedNumber value={streak} className="" style={summaryStat} />
       </div>
-      <p style={{ fontSize: RAMP.xs, color: COLORS.blue, opacity: 0.6, margin: "6px 0 0" }}>
+      <p style={{ fontSize: RAMP.xs, color: COLORS.blue, margin: "6px 0 0" }}>
         {streak === 0 ? "Start your streak" : "day streak"}
       </p>
       {goal && weekCount !== undefined && (
-        <p style={{ fontSize: RAMP.xs, color: COLORS.blue, opacity: 0.45, margin: "6px 0 0", fontVariantNumeric: "tabular-nums" }}>
+        <p style={{ fontSize: RAMP.xs, color: COLORS.blue, margin: "6px 0 0", fontVariantNumeric: "tabular-nums" }}>
           {weekCount}/{weeklyTarget} this week
         </p>
       )}
       {!goal && todayCount > 0 && (
-        <p style={{ fontSize: RAMP.xs, color: COLORS.blue, opacity: 0.45, margin: "6px 0 0", fontVariantNumeric: "tabular-nums" }}>
+        <p style={{ fontSize: RAMP.xs, color: COLORS.blue, margin: "6px 0 0", fontVariantNumeric: "tabular-nums" }}>
           {todayCount} logged today
         </p>
       )}
@@ -190,7 +190,7 @@ export function DailyProofDetail({
     <div>
       <div style={{ textAlign: "center", marginBottom: 32 }}>
         <AnimatedNumber value={streak} className="" style={heroStat} />
-        <p style={{ fontSize: RAMP.sm, color: COLORS.blue, opacity: 0.6, margin: "12px 0 0" }}>
+        <p style={{ fontSize: RAMP.sm, color: COLORS.blue, margin: "12px 0 0" }}>
           {streak === 0 ? "Start your streak" : "day streak"}
         </p>
       </div>
@@ -220,7 +220,6 @@ export function DailyProofDetail({
             color: COLORS.bg,
             border: "none",
             cursor: input.trim() ? "pointer" : "not-allowed",
-            opacity: input.trim() ? 1 : 0.3,
           }}
         >
           Log proof
@@ -245,7 +244,7 @@ export function DailyProofDetail({
               >
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <p style={{ fontSize: RAMP.sm, margin: 0, lineHeight: 1.4 }}>{proof.text}</p>
-                  <p style={{ fontSize: RAMP.xs, opacity: 0.45, margin: "6px 0 0", fontVariantNumeric: "tabular-nums" }}>
+                  <p style={{ fontSize: RAMP.xs, margin: "6px 0 0", fontVariantNumeric: "tabular-nums" }}>
                     {formatTime(proof.created_at)}
                   </p>
                 </div>
@@ -263,10 +262,8 @@ export function DailyProofDetail({
                     color: COLORS.blue,
                     border: "none",
                     cursor: "pointer",
-                    opacity: 0.35,
                     flexShrink: 0,
                   }}
-                  className="hover:opacity-100 transition-opacity"
                 >
                   ×
                 </button>
@@ -284,13 +281,11 @@ export function DailyProofDetail({
             padding: "12px 0",
             fontSize: RAMP.xs,
             color: COLORS.blue,
-            opacity: 0.6,
             background: "transparent",
             border: "none",
             cursor: "pointer",
             textAlign: "center",
           }}
-          className="hover:opacity-100 transition-opacity"
         >
           View history
         </button>
@@ -300,7 +295,7 @@ export function DailyProofDetail({
           <div style={{ marginTop: 12 }}>
             {historyDates.map((date) => (
               <div key={date} style={{ marginBottom: 20 }}>
-                <p style={{ fontSize: RAMP.xs, fontWeight: 500, color: COLORS.blue, opacity: 0.7, margin: "0 0 8px" }}>
+                <p style={{ fontSize: RAMP.xs, fontWeight: 500, color: COLORS.blue, margin: "0 0 8px" }}>
                   {formatDateHuman(date)}
                 </p>
                 <div>
@@ -314,12 +309,11 @@ export function DailyProofDetail({
                         padding: "10px 0",
                         borderBottom:
                           i === groupedHistory[date].length - 1 ? "none" : `1px solid ${COLORS.blue}`,
-                        opacity: 0.85,
                       }}
                     >
                       <div style={{ flex: 1, minWidth: 0 }}>
                         <p style={{ fontSize: RAMP.sm, margin: 0, lineHeight: 1.4 }}>{proof.text}</p>
-                        <p style={{ fontSize: RAMP.xs, opacity: 0.4, margin: "4px 0 0", fontVariantNumeric: "tabular-nums" }}>
+                        <p style={{ fontSize: RAMP.xs, margin: "4px 0 0", fontVariantNumeric: "tabular-nums" }}>
                           {formatTime(proof.created_at)}
                         </p>
                       </div>
@@ -337,10 +331,8 @@ export function DailyProofDetail({
                           color: COLORS.blue,
                           border: "none",
                           cursor: "pointer",
-                          opacity: 0.3,
                           flexShrink: 0,
                         }}
-                        className="hover:opacity-100 transition-opacity"
                       >
                         ×
                       </button>
@@ -350,7 +342,7 @@ export function DailyProofDetail({
               </div>
             ))}
             {historyDates.length === 0 && (
-              <p style={{ fontSize: RAMP.sm, opacity: 0.45, textAlign: "center" }}>
+              <p style={{ fontSize: RAMP.sm, textAlign: "center" }}>
                 No past entries yet.
               </p>
             )}

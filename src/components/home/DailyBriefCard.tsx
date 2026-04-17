@@ -12,13 +12,12 @@ import type {
 import { createClient } from "@/lib/supabase";
 import { COLORS, RAMP, CLAMP } from "@/lib/type-scale";
 import EditorialLabel from "@/components/editorial/EditorialLabel";
-import GoalColorRule from "@/components/editorial/GoalColorRule";
 
 // After a task is checked, keep the line-through visible for this long before
 // rotating it out and pulling the next queued task into its slot. Long enough
 // to undo a mis-click; short enough that the list stays useful.
 const ROTATE_OUT_MS = 5000;
-const FAINT_RULE = `1px solid rgba(0,55,255,0.2)`;
+const FAINT_RULE = `1px solid ${COLORS.blue}`;
 
 function formatDate(now: Date): string {
   return now.toLocaleDateString("en-US", {
@@ -75,8 +74,6 @@ function TaskRow({
     minWidth: 0,
     lineHeight: 1.35,
     textDecoration: completed ? "line-through" : "none",
-    opacity: completed ? 0.4 : 1,
-    transition: "opacity 150ms",
     textDecorationColor: COLORS.blue,
   };
 
@@ -123,17 +120,12 @@ function TaskRow({
             <span
               style={{
                 marginLeft: 10,
-                display: "inline-flex",
-                alignItems: "baseline",
-                gap: 6,
                 fontSize: RAMP.xs,
                 color: COLORS.blue,
-                opacity: 0.7,
                 verticalAlign: "baseline",
               }}
             >
-              <GoalColorRule color={task.goal.color} height={10} width={2} />
-              {task.goal.shortName}
+              · {task.goal.shortName}
             </span>
           )}
         </a>
@@ -146,21 +138,16 @@ function OverdueRow({
   label,
   subtitle,
   goalHref,
-  accent,
 }: {
   label: string;
   subtitle: string;
   goalHref: string | null;
-  accent: string;
 }) {
   const inner = (
-    <>
-      <GoalColorRule color={accent} height={RAMP.md} width={2} />
-      <div style={{ flex: 1, minWidth: 0 }}>
-        <p style={{ fontSize: RAMP.md, color: COLORS.blue, margin: 0, fontWeight: 500 }}>{label}</p>
-        <p style={{ fontSize: RAMP.xs, color: COLORS.blue, opacity: 0.6, margin: "2px 0 0" }}>{subtitle}</p>
-      </div>
-    </>
+    <div style={{ flex: 1, minWidth: 0 }}>
+      <p style={{ fontSize: RAMP.md, color: COLORS.blue, margin: 0, fontWeight: 500 }}>{label}</p>
+      <p style={{ fontSize: RAMP.xs, color: COLORS.blue, margin: "2px 0 0" }}>{subtitle}</p>
+    </div>
   );
 
   const style: React.CSSProperties = {
@@ -174,7 +161,7 @@ function OverdueRow({
 
   if (goalHref) {
     return (
-      <a href={goalHref} style={{ ...style, transition: "opacity 150ms" }}>
+      <a href={goalHref} style={style}>
         {inner}
       </a>
     );
@@ -269,11 +256,11 @@ export default function DailyBriefCard() {
       <EditorialLabel>Today · {formatDate(new Date())}</EditorialLabel>
 
       {loading ? (
-        <p style={{ fontSize: RAMP.md, color: COLORS.blue, opacity: 0.5, margin: "12px 0 0" }}>
+        <p style={{ fontSize: RAMP.md, color: COLORS.blue, margin: "12px 0 0" }}>
           Gathering your day…
         </p>
       ) : !brief ? (
-        <p style={{ fontSize: RAMP.md, color: COLORS.blue, opacity: 0.5, margin: "12px 0 0" }}>
+        <p style={{ fontSize: RAMP.md, color: COLORS.blue, margin: "12px 0 0" }}>
           Brief unavailable.
         </p>
       ) : !hasContent ? (
@@ -331,7 +318,6 @@ export default function DailyBriefCard() {
                       label={m.personName}
                       subtitle={`${days}d late · ${m.goal?.shortName || "moment"}`}
                       goalHref={m.goal ? `/goal/${m.goal.id}` : null}
-                      accent={m.goal?.color || COLORS.blue}
                     />
                   );
                 })}
@@ -343,7 +329,6 @@ export default function DailyBriefCard() {
                       label={c.name}
                       subtitle={`${days}d late · reach-out${c.goal ? ` · ${c.goal.shortName}` : ""}`}
                       goalHref={c.goal ? `/goal/${c.goal.id}` : null}
-                      accent={c.goal?.color || COLORS.blue}
                     />
                   );
                 })}
@@ -368,10 +353,9 @@ export default function DailyBriefCard() {
                       textDecoration: "none",
                     }}
                   >
-                    <GoalColorRule color={d.color} height={RAMP.md} width={2} />
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <p style={{ fontSize: RAMP.md, color: COLORS.blue, margin: 0, fontWeight: 500 }}>{d.title}</p>
-                      <p style={{ fontSize: RAMP.xs, color: COLORS.blue, opacity: 0.6, margin: "2px 0 0" }}>
+                      <p style={{ fontSize: RAMP.xs, color: COLORS.blue, margin: "2px 0 0" }}>
                         {d.daysLeft === 0
                           ? "due today"
                           : d.daysLeft === 1
@@ -409,7 +393,7 @@ export default function DailyBriefCard() {
                     <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                       {ev.title}
                     </span>
-                    <span style={{ fontSize: RAMP.xs, opacity: 0.6 }}>{ev.accountLabel}</span>
+                    <span style={{ fontSize: RAMP.xs }}>{ev.accountLabel}</span>
                   </div>
                 ))}
               </div>
@@ -419,7 +403,7 @@ export default function DailyBriefCard() {
       )}
 
       {brief && (
-        <p style={{ fontSize: RAMP.xs, color: COLORS.blue, opacity: 0.4, margin: "20px 0 0" }}>
+        <p style={{ fontSize: RAMP.xs, color: COLORS.blue, margin: "20px 0 0" }}>
           Updated {formatRelativeTime(brief.generatedAt)}
         </p>
       )}

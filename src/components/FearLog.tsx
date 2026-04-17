@@ -44,19 +44,19 @@ export function FearLogCard({
       <div style={{ display: "flex", alignItems: "flex-end", gap: 24, marginTop: 8 }}>
         <div>
           <AnimatedNumber value={logged} className="" style={summaryStat} />
-          <p style={{ fontSize: RAMP.xs, color: COLORS.blue, opacity: 0.6, margin: "6px 0 0" }}>
+          <p style={{ fontSize: RAMP.xs, color: COLORS.blue, margin: "6px 0 0" }}>
             logged
           </p>
         </div>
         <div>
           <AnimatedNumber value={survived} className="" style={summaryStat} />
-          <p style={{ fontSize: RAMP.xs, color: COLORS.blue, opacity: 0.6, margin: "6px 0 0" }}>
+          <p style={{ fontSize: RAMP.xs, color: COLORS.blue, margin: "6px 0 0" }}>
             survived
           </p>
         </div>
       </div>
       {weeklyTarget > 0 && weekCount !== undefined && (
-        <p style={{ fontSize: RAMP.xs, color: COLORS.blue, opacity: 0.55, margin: "10px 0 0", fontVariantNumeric: "tabular-nums" }}>
+        <p style={{ fontSize: RAMP.xs, color: COLORS.blue, margin: "10px 0 0", fontVariantNumeric: "tabular-nums" }}>
           {weekCount}/{weeklyTarget} this week
         </p>
       )}
@@ -139,7 +139,6 @@ export function FearLogDetail({ userId, goalId }: { userId: string; goalId: stri
             color: COLORS.bg,
             border: "none",
             cursor: input.trim() ? "pointer" : "not-allowed",
-            opacity: input.trim() ? 1 : 0.3,
           }}
         >
           Log fear
@@ -158,7 +157,7 @@ export function FearLogDetail({ userId, goalId }: { userId: string; goalId: stri
             <div style={{ display: "flex", alignItems: "flex-start", gap: 8 }}>
               <div style={{ flex: 1, minWidth: 0 }}>
                 <p style={{ fontSize: RAMP.sm, margin: 0, lineHeight: 1.4 }}>{fear.text}</p>
-                <p style={{ fontSize: RAMP.xs, opacity: 0.55, margin: "4px 0 0", fontVariantNumeric: "tabular-nums" }}>
+                <p style={{ fontSize: RAMP.xs, margin: "4px 0 0", fontVariantNumeric: "tabular-nums" }}>
                   {formatDateHuman(fear.entry_date)}
                 </p>
               </div>
@@ -176,10 +175,8 @@ export function FearLogDetail({ userId, goalId }: { userId: string; goalId: stri
                   color: COLORS.blue,
                   border: "none",
                   cursor: "pointer",
-                  opacity: 0.35,
                   flexShrink: 0,
                 }}
-                className="hover:opacity-100 transition-opacity"
               >
                 ×
               </button>
@@ -200,7 +197,7 @@ export function FearLogDetail({ userId, goalId }: { userId: string; goalId: stri
                   Survived
                 </span>
                 {fear.survived_note && (
-                  <p style={{ fontSize: RAMP.xs, opacity: 0.85, margin: "8px 0 0", lineHeight: 1.4 }}>
+                  <p style={{ fontSize: RAMP.xs, margin: "8px 0 0", lineHeight: 1.4 }}>
                     {fear.survived_note}
                   </p>
                 )}
@@ -254,14 +251,12 @@ export function FearLogDetail({ userId, goalId }: { userId: string; goalId: stri
                   marginTop: 8,
                   fontSize: RAMP.xs,
                   color: COLORS.blue,
-                  opacity: 0.75,
                   background: "transparent",
                   border: "none",
                   padding: 0,
                   cursor: "pointer",
                   textDecoration: "underline",
                 }}
-                className="hover:opacity-100 transition-opacity"
               >
                 I survived this
               </button>
@@ -269,7 +264,7 @@ export function FearLogDetail({ userId, goalId }: { userId: string; goalId: stri
           </div>
         ))}
         {fears.length === 0 && (
-          <p style={{ fontSize: RAMP.sm, opacity: 0.45, textAlign: "center", marginTop: 16 }}>
+          <p style={{ fontSize: RAMP.sm, textAlign: "center", marginTop: 16 }}>
             No fears logged yet.
           </p>
         )}

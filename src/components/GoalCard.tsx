@@ -58,7 +58,6 @@ export function GoalCardSummary({ goal }: { goal: Goal }) {
           style={{
             fontSize: RAMP.sm,
             lineHeight: 1.45,
-            opacity: 0.7,
             margin: "0 0 12px",
             display: "-webkit-box",
             WebkitLineClamp: 3,
@@ -70,7 +69,7 @@ export function GoalCardSummary({ goal }: { goal: Goal }) {
         </p>
       )}
       {days !== null && (
-        <p style={{ fontSize: RAMP.xs, opacity: 0.55, margin: 0, fontVariantNumeric: "tabular-nums" }}>
+        <p style={{ fontSize: RAMP.xs, margin: 0, fontVariantNumeric: "tabular-nums" }}>
           {days} days left
         </p>
       )}
@@ -268,7 +267,6 @@ export function GoalCardDetail({
             cursor: "pointer",
             borderRadius: 0,
           }}
-          className="hover:opacity-70 transition-opacity"
         >
           <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
             <path d="M10 1.5l2.5 2.5L4.5 12H2v-2.5L10 1.5z" />
@@ -294,7 +292,6 @@ export function GoalCardDetail({
           style={{
             fontSize: RAMP.md,
             lineHeight: 1.45,
-            opacity: 0.75,
             margin: "0 0 24px",
           }}
         >
@@ -322,7 +319,7 @@ export function GoalCardDetail({
           >
             {days}
           </span>
-          <span style={{ fontSize: RAMP.sm, opacity: 0.55 }}>
+          <span style={{ fontSize: RAMP.sm }}>
             days left{goal.deadline ? ` (due ${formatDateHuman(goal.deadline)})` : ""}
           </span>
         </div>
@@ -358,16 +355,16 @@ export function GoalCardDetail({
             >
               {s.value}
             </p>
-            <p style={{ fontSize: RAMP.xs, opacity: 0.55, margin: "6px 0 0" }}>{s.label}</p>
+            <p style={{ fontSize: RAMP.xs, margin: "6px 0 0" }}>{s.label}</p>
           </div>
         ))}
       </div>
 
       {/* Archive */}
-      <div style={{ paddingTop: 20, borderTop: `1px solid rgba(0,55,255,0.3)` }}>
+      <div style={{ paddingTop: 20, borderTop: `1px solid ${COLORS.blue}` }}>
         {confirmArchive ? (
           <div>
-            <p style={{ fontSize: RAMP.xs, opacity: 0.75, margin: "0 0 12px" }}>
+            <p style={{ fontSize: RAMP.xs, margin: "0 0 12px" }}>
               Archive this goal? It will be hidden from the dashboard but all data is preserved.
             </p>
             <div style={{ display: "flex", gap: 8 }}>
@@ -395,14 +392,12 @@ export function GoalCardDetail({
             onClick={() => setConfirmArchive(true)}
             style={{
               fontSize: RAMP.xs,
-              opacity: 0.4,
               background: "transparent",
               color: COLORS.blue,
               border: "none",
               padding: 0,
               cursor: "pointer",
             }}
-            className="hover:opacity-100 transition-opacity"
           >
             Archive this goal
           </button>

@@ -70,7 +70,7 @@ export default function NextUpCard() {
     <div style={wrapper}>
       <EditorialLabel>Next up</EditorialLabel>
       {loading ? (
-        <p style={{ fontSize: RAMP.md, opacity: 0.5, margin: "8px 0 0" }}>Loading…</p>
+        <p style={{ fontSize: RAMP.md, margin: "8px 0 0" }}>Loading…</p>
       ) : ev ? (
         <a
           href={ev.htmlLink || "#"}
@@ -90,14 +90,14 @@ export default function NextUpCard() {
             {formatBigDate(ev.start, ev.allDay)}
           </p>
           <p style={{ fontSize: RAMP.md, fontWeight: 500, margin: "10px 0 0" }}>{ev.title}</p>
-          <p style={{ fontSize: RAMP.xs, opacity: 0.6, margin: "4px 0 0" }}>
+          <p style={{ fontSize: RAMP.xs, margin: "4px 0 0" }}>
             {formatSubtitle(ev, labelByEmail)}
           </p>
         </a>
       ) : (
         <>
           <p style={{ fontSize: RAMP.md, fontWeight: 500, margin: "8px 0 0" }}>All clear</p>
-          <p style={{ fontSize: RAMP.xs, opacity: 0.6, margin: "4px 0 0" }}>Nothing on your calendar</p>
+          <p style={{ fontSize: RAMP.xs, margin: "4px 0 0" }}>Nothing on your calendar</p>
         </>
       )}
     </div>

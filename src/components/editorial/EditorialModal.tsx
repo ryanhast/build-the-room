@@ -114,7 +114,9 @@ export default function EditorialModal({
           {...scrimAnim}
           onClick={onClose}
           className="fixed inset-0 z-50 flex items-center justify-center p-4"
-          style={{ backgroundColor: "rgba(0, 55, 255, 0.2)" }}
+          // Invisible scrim — still captures clicks so tapping outside closes the modal,
+          // but the two-color rule forbids any blue/white tint on top of content.
+          style={{ backgroundColor: "rgba(255,255,255,0.001)" }}
         >
           <motion.div
             ref={contentRef}
@@ -148,7 +150,7 @@ export default function EditorialModal({
               <button
                 onClick={onClose}
                 aria-label="Close"
-                className="w-8 h-8 flex items-center justify-center transition-opacity hover:opacity-60"
+                className="w-8 h-8 flex items-center justify-center"
                 style={{ color: COLORS.blue }}
               >
                 <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">

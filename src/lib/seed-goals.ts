@@ -8,7 +8,7 @@ const SEED_GOALS = [
     measurement:
       "By June 30, I have applied to 15 roles that genuinely excite me, had 5+ conversations with real decision-makers, and built one new portfolio piece that demonstrates the work I want to be doing.",
     deadline: "2026-06-30",
-    color: "#FFE500",
+    color: "#0037FF",
     sort_order: 0,
     enabled_cards: [
       "daily_proof",
@@ -24,7 +24,7 @@ const SEED_GOALS = [
     measurement:
       "By August 1st, Donkey has hosted 6+ events with average attendance of 25+. At least 40% of attendees at each event are people I did not personally invite. I've received 5+ unsolicited inbound requests. The Donkey Instagram has a consistent posting cadence (3x/week minimum) and is gaining followers organically.",
     deadline: "2026-08-01",
-    color: "#E85D3A",
+    color: "#0037FF",
     sort_order: 1,
     enabled_cards: ["daily_proof", "fear_log", "networking", "events"],
   },
@@ -34,7 +34,7 @@ const SEED_GOALS = [
     measurement:
       "By September 1, 2026, Casa Brulosa is listed on Airbnb with professional photography, a complete brand identity (name, visual language, tone), and has received its first booking. The space is fully furnished, designed, and guest-ready.",
     deadline: "2026-09-01",
-    color: "#C8C84B",
+    color: "#0037FF",
     sort_order: 2,
     enabled_cards: ["daily_proof", "milestones", "tasks"],
   },

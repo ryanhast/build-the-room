@@ -11,7 +11,6 @@ import {
 } from "@/lib/dates";
 import { COLORS, RAMP } from "@/lib/type-scale";
 import EditorialLabel from "./editorial/EditorialLabel";
-import GoalColorRule from "./editorial/GoalColorRule";
 import type {
   CustomCard,
   CustomCardEntry,
@@ -123,7 +122,7 @@ export function CustomCardSummary({
       <div style={{ marginTop: 8 }}>
         <AnimatedNumber value={typeof value === "number" ? value : 0} className="" style={summaryStat} />
       </div>
-      <p style={{ fontSize: RAMP.xs, color: COLORS.blue, opacity: 0.6, margin: "6px 0 0" }}>
+      <p style={{ fontSize: RAMP.xs, color: COLORS.blue, margin: "6px 0 0" }}>
         {sub}
       </p>
       {latestText && (
@@ -131,7 +130,6 @@ export function CustomCardSummary({
           style={{
             fontSize: RAMP.xs,
             color: COLORS.blue,
-            opacity: 0.7,
             margin: "8px 0 0",
             display: "-webkit-box",
             WebkitLineClamp: 2,
@@ -209,7 +207,7 @@ function renderFieldInput(
             onChange={(e) => onChange(e.target.checked)}
             style={{ width: 18, height: 18 }}
           />
-          <span style={{ opacity: 0.75 }}>Yes</span>
+          <span>Yes</span>
         </label>
       );
     case "rating": {
@@ -388,14 +386,10 @@ export function CustomCardDetail({
         style={{
           display: "flex",
           alignItems: "center",
-          justifyContent: "space-between",
+          justifyContent: "flex-end",
           marginBottom: 20,
         }}
       >
-        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-          <GoalColorRule color={card.color} height={RAMP.sm} />
-          <span style={{ fontSize: RAMP.xs, opacity: 0.65 }}>Card color</span>
-        </div>
         <button
           onClick={onEdit}
           aria-label="Edit card"
@@ -411,7 +405,6 @@ export function CustomCardDetail({
             cursor: "pointer",
             borderRadius: 0,
           }}
-          className="hover:opacity-70 transition-opacity"
         >
           <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
             <path d="M10 1.5l2.5 2.5L4.5 12H2v-2.5L10 1.5z" />
@@ -449,7 +442,7 @@ export function CustomCardDetail({
             border: `1px solid ${COLORS.blue}`,
           }}
         >
-          <p style={{ fontSize: RAMP.xs, opacity: 0.7, margin: 0, lineHeight: 1.4 }}>
+          <p style={{ fontSize: RAMP.xs, margin: 0, lineHeight: 1.4 }}>
             This card has no fields yet. Tap the edit icon to add fields.
           </p>
         </div>
@@ -515,7 +508,7 @@ export function CustomCardDetail({
             }}
           >
             <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 8, marginBottom: 8 }}>
-              <p style={{ fontSize: RAMP.xs, opacity: 0.55, margin: 0, fontVariantNumeric: "tabular-nums" }}>
+              <p style={{ fontSize: RAMP.xs, margin: 0, fontVariantNumeric: "tabular-nums" }}>
                 {formatDateHuman(entry.entry_date)} · {formatTime(entry.created_at)}
               </p>
               <button
@@ -532,10 +525,8 @@ export function CustomCardDetail({
                   color: COLORS.blue,
                   border: "none",
                   cursor: "pointer",
-                  opacity: 0.35,
                   flexShrink: 0,
                 }}
-                className="hover:opacity-100 transition-opacity"
               >
                 ×
               </button>
@@ -549,13 +540,13 @@ export function CustomCardDetail({
                     key={field.key}
                     style={{ display: "flex", gap: 8, fontSize: RAMP.sm, padding: "2px 0" }}
                   >
-                    <span style={{ opacity: 0.55, minWidth: 90 }}>{field.label}:</span>
+                    <span style={{ minWidth: 90 }}>{field.label}:</span>
                     {field.type === "url" ? (
                       <a
                         href={String(val)}
                         target="_blank"
                         rel="noopener noreferrer"
-                        style={{ flex: 1, opacity: 0.85, textDecoration: "underline", wordBreak: "break-all" }}
+                        style={{ flex: 1, textDecoration: "underline", wordBreak: "break-all" }}
                       >
                         {val}
                       </a>
@@ -569,7 +560,7 @@ export function CustomCardDetail({
           </div>
         ))}
         {entries.length === 0 && (
-          <p style={{ fontSize: RAMP.sm, opacity: 0.45, textAlign: "center", marginTop: 24 }}>
+          <p style={{ fontSize: RAMP.sm, textAlign: "center", marginTop: 24 }}>
             No entries yet.
           </p>
         )}
@@ -580,12 +571,12 @@ export function CustomCardDetail({
         style={{
           paddingTop: 24,
           marginTop: 32,
-          borderTop: `1px solid rgba(0,55,255,0.3)`,
+          borderTop: `1px solid ${COLORS.blue}`,
         }}
       >
         {confirmDelete ? (
           <div>
-            <p style={{ fontSize: RAMP.xs, opacity: 0.75, margin: "0 0 12px" }}>
+            <p style={{ fontSize: RAMP.xs, margin: "0 0 12px" }}>
               Delete this card and all its entries? This cannot be undone.
             </p>
             <div style={{ display: "flex", gap: 8 }}>
@@ -616,14 +607,12 @@ export function CustomCardDetail({
             onClick={() => setConfirmDelete(true)}
             style={{
               fontSize: RAMP.xs,
-              opacity: 0.4,
               background: "transparent",
               color: COLORS.blue,
               border: "none",
               padding: 0,
               cursor: "pointer",
             }}
-            className="hover:opacity-100 transition-opacity"
           >
             Delete this card
           </button>

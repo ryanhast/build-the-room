@@ -32,7 +32,7 @@ function Stat({ value, label }: { value: number | null; label: string }) {
       >
         {value ?? "—"}
       </p>
-      <p style={{ fontSize: RAMP.xs, color: COLORS.blue, opacity: 0.6, margin: "6px 0 0" }}>
+      <p style={{ fontSize: RAMP.xs, color: COLORS.blue, margin: "6px 0 0" }}>
         {label}
       </p>
     </div>
@@ -51,7 +51,6 @@ export function ReviewCard({ review }: { review: WeeklyReview | null }) {
         <p
           style={{
             fontSize: RAMP.sm,
-            opacity: sunday ? 1 : 0.5,
             margin: "8px 0 0",
           }}
         >
@@ -92,7 +91,6 @@ function ScaleSelector({
           display: "block",
           fontSize: RAMP.xs,
           color: COLORS.blue,
-          opacity: 0.7,
           marginBottom: 8,
         }}
       >

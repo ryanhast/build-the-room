@@ -44,11 +44,11 @@ export function EventsCard({ events }: { events: DonkeyEvent[] }) {
       <div style={{ marginTop: 8 }}>
         <AnimatedNumber value={pastEvents.length} className="" style={summaryStat} />
       </div>
-      <p style={{ fontSize: RAMP.xs, color: COLORS.blue, opacity: 0.6, margin: "6px 0 0" }}>
+      <p style={{ fontSize: RAMP.xs, color: COLORS.blue, margin: "6px 0 0" }}>
         hosted{avgAttendance > 0 ? ` · avg ${avgAttendance}` : ""}
       </p>
       {upcoming && (
-        <p style={{ fontSize: RAMP.xs, color: COLORS.blue, opacity: 0.55, margin: "10px 0 0" }}>
+        <p style={{ fontSize: RAMP.xs, color: COLORS.blue, margin: "10px 0 0" }}>
           Next: {upcoming.name}
           {upcoming.event_date ? ` (${formatDateHuman(upcoming.event_date)})` : " (TBD)"}
         </p>
@@ -191,7 +191,6 @@ export function EventsDetail({
                 color: COLORS.bg,
                 border: "none",
                 cursor: form.name.trim() ? "pointer" : "not-allowed",
-                opacity: form.name.trim() ? 1 : 0.3,
               }}
             >
               Save
@@ -228,7 +227,7 @@ export function EventsDetail({
                 <p style={{ fontSize: RAMP.sm, fontWeight: 500, margin: 0, lineHeight: 1.35 }}>
                   {event.name}
                 </p>
-                <p style={{ fontSize: RAMP.xs, opacity: 0.55, margin: "4px 0 0", fontVariantNumeric: "tabular-nums" }}>
+                <p style={{ fontSize: RAMP.xs, margin: "4px 0 0", fontVariantNumeric: "tabular-nums" }}>
                   {event.event_date ? formatDateHuman(event.event_date) : ""}
                 </p>
               </div>
@@ -237,24 +236,24 @@ export function EventsDetail({
                   <p style={{ fontSize: RAMP.md, fontWeight: 700, margin: 0, lineHeight: 1, fontVariantNumeric: "tabular-nums" }}>
                     {event.attendance}
                   </p>
-                  <p style={{ fontSize: RAMP.xs, opacity: 0.5, margin: "4px 0 0" }}>attended</p>
+                  <p style={{ fontSize: RAMP.xs, margin: "4px 0 0" }}>attended</p>
                 </div>
               )}
             </div>
             {event.organic_percentage != null && (
-              <p style={{ fontSize: RAMP.xs, opacity: 0.5, margin: "6px 0 0", fontVariantNumeric: "tabular-nums" }}>
+              <p style={{ fontSize: RAMP.xs, margin: "6px 0 0", fontVariantNumeric: "tabular-nums" }}>
                 {event.organic_percentage}% organic attendees
               </p>
             )}
             {event.notes && (
-              <p style={{ fontSize: RAMP.xs, opacity: 0.6, margin: "8px 0 0", lineHeight: 1.4 }}>
+              <p style={{ fontSize: RAMP.xs, margin: "8px 0 0", lineHeight: 1.4 }}>
                 {event.notes}
               </p>
             )}
           </div>
         ))}
         {events.length === 0 && !showForm && (
-          <p style={{ fontSize: RAMP.sm, opacity: 0.45, textAlign: "center", marginTop: 16 }}>
+          <p style={{ fontSize: RAMP.sm, textAlign: "center", marginTop: 16 }}>
             No events yet. Add your first one.
           </p>
         )}

@@ -33,7 +33,7 @@ function StatusDot({ status }: { status: MilestoneStatus }) {
     return <span aria-hidden style={{ ...base, background: COLORS.blue }} />;
   }
   if (status === "blocked") {
-    return <span aria-hidden style={{ ...base, background: COLORS.blue, opacity: 0.4 }} />;
+    return <span aria-hidden style={{ ...base, background: COLORS.blue }} />;
   }
   return <span aria-hidden style={{ ...base, background: COLORS.blue }} />;
 }
@@ -53,7 +53,7 @@ export function MilestoneCard({ milestones }: { milestones: Milestone[] }) {
           <p style={{ fontSize: RAMP.xl, fontWeight: 700, lineHeight: 1, letterSpacing: "-0.02em", margin: "6px 0 4px" }}>
             0
           </p>
-          <p style={{ fontSize: RAMP.xs, color: COLORS.blue, opacity: 0.6, margin: 0 }}>
+          <p style={{ fontSize: RAMP.xs, color: COLORS.blue, margin: 0 }}>
             add milestones
           </p>
         </>
@@ -79,12 +79,12 @@ export function MilestoneCard({ milestones }: { milestones: Milestone[] }) {
               {STATUS_LABELS[nextUpcoming.status]}
             </span>
             {nextUpcoming.target_date && (
-              <span style={{ fontSize: RAMP.xs, color: COLORS.blue, opacity: 0.65 }}>
+              <span style={{ fontSize: RAMP.xs, color: COLORS.blue }}>
                 · {formatDateHuman(nextUpcoming.target_date)}
               </span>
             )}
           </div>
-          <p style={{ fontSize: RAMP.xs, color: COLORS.blue, opacity: 0.55, margin: "10px 0 0", fontVariantNumeric: "tabular-nums" }}>
+          <p style={{ fontSize: RAMP.xs, color: COLORS.blue, margin: "10px 0 0", fontVariantNumeric: "tabular-nums" }}>
             {completedCount}/{milestones.length} complete
             {blocked.length > 0 && ` · ${blocked.length} blocked`}
           </p>
@@ -94,7 +94,7 @@ export function MilestoneCard({ milestones }: { milestones: Milestone[] }) {
           <p style={{ fontSize: RAMP.xl, fontWeight: 700, lineHeight: 1, letterSpacing: "-0.02em", margin: "6px 0 4px", fontVariantNumeric: "tabular-nums" }}>
             {completedCount}
           </p>
-          <p style={{ fontSize: RAMP.xs, color: COLORS.blue, opacity: 0.6, margin: 0 }}>
+          <p style={{ fontSize: RAMP.xs, color: COLORS.blue, margin: 0 }}>
             all milestones complete
           </p>
         </>
@@ -311,8 +311,7 @@ export function MilestoneDetail({
                 background: COLORS.blue,
                 color: COLORS.bg,
                 border: "none",
-                cursor: "pointer",
-                opacity: !form.name.trim() ? 0.3 : 1,
+                cursor: !form.name.trim() ? "not-allowed" : "pointer",
               }}
             >
               Save
@@ -354,7 +353,6 @@ export function MilestoneDetail({
               style={{
                 padding: "18px 0",
                 borderBottom: i === milestones.length - 1 ? "none" : `1px solid ${COLORS.blue}`,
-                opacity: isCompleted ? 0.5 : 1,
               }}
             >
               <div style={{ display: "flex", alignItems: "flex-start", gap: 12 }}>
@@ -412,7 +410,7 @@ export function MilestoneDetail({
                       >
                         {m.name}
                       </p>
-                      <p style={{ fontSize: RAMP.xs, opacity: 0.55, margin: "4px 0 0", fontVariantNumeric: "tabular-nums" }}>
+                      <p style={{ fontSize: RAMP.xs, margin: "4px 0 0", fontVariantNumeric: "tabular-nums" }}>
                         {m.target_date ? formatDateHuman(m.target_date) : "No date"}
                         {isPast && " (overdue)"}
                       </p>
@@ -423,10 +421,9 @@ export function MilestoneDetail({
                             margin: "10px 0 0",
                             padding: "8px 10px",
                             border: `1px solid ${COLORS.blue}`,
-                            opacity: 0.85,
                           }}
                         >
-                          <span style={{ opacity: 0.6 }}>Blocked:</span> {m.blocked_note}
+                          <span>Blocked:</span> {m.blocked_note}
                         </p>
                       )}
                       {blockedNoteFor === m.id && (
@@ -491,9 +488,7 @@ export function MilestoneDetail({
                         color: COLORS.blue,
                         border: "none",
                         cursor: "pointer",
-                        opacity: 0.45,
                       }}
-                      className="hover:opacity-100 transition-opacity"
                     >
                       ✎
                     </button>
@@ -511,9 +506,7 @@ export function MilestoneDetail({
                         color: COLORS.blue,
                         border: "none",
                         cursor: "pointer",
-                        opacity: 0.35,
                       }}
-                      className="hover:opacity-100 transition-opacity"
                     >
                       ×
                     </button>
@@ -540,7 +533,7 @@ export function MilestoneDetail({
       </div>
 
       {milestones.length === 0 && !showForm && (
-        <p style={{ fontSize: RAMP.sm, opacity: 0.5, textAlign: "center", marginTop: 20 }}>
+        <p style={{ fontSize: RAMP.sm, textAlign: "center", marginTop: 20 }}>
           No milestones yet. Add your first one.
         </p>
       )}

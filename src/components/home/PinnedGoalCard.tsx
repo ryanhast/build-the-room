@@ -16,7 +16,7 @@ export default function PinnedGoalCard({ goal }: { goal: Goal }) {
   return (
     <Link
       href={`/goal/${goal.id}`}
-      className="block transition-opacity duration-150 hover:opacity-80"
+      className="block"
       style={{
         display: "grid",
         gridTemplateColumns: "1fr auto",

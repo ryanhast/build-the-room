@@ -70,12 +70,6 @@ export default function EditorialDetail({
               }}
             >
               <div className="flex items-center" style={{ gap: 12 }}>
-                {accentColor && (
-                  <span
-                    aria-hidden
-                    style={{ width: 2, height: RAMP.lg, backgroundColor: accentColor }}
-                  />
-                )}
                 <h2 style={{ fontSize: RAMP.lg, fontWeight: 700, letterSpacing: "-0.01em", margin: 0 }}>
                   {title}
                 </h2>
@@ -84,7 +78,7 @@ export default function EditorialDetail({
                 ref={closeBtnRef}
                 onClick={onClose}
                 aria-label="Close"
-                className="w-10 h-10 flex items-center justify-center transition-opacity hover:opacity-60"
+                className="w-10 h-10 flex items-center justify-center"
                 style={{ color: COLORS.blue }}
               >
                 <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">

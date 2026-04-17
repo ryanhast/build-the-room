@@ -57,7 +57,6 @@ export default function LoginPage() {
           style={{
             fontSize: RAMP.xs,
             color: COLORS.blue,
-            opacity: 0.6,
             textAlign: "center",
             margin: "0 0 48px",
           }}

@@ -3,12 +3,6 @@ import type { ReminderFrequency } from "./types";
 
 export type ContactStatus = "overdue" | "due_soon" | "good";
 
-export const STATUS_COLORS: Record<ContactStatus, string> = {
-  overdue: "#E85D3A",
-  due_soon: "#FFE500",
-  good: "#4CAF50",
-};
-
 export const FREQ_LABELS: Record<ReminderFrequency, string> = {
   "2_weeks": "Every 2 weeks",
   monthly: "Monthly",

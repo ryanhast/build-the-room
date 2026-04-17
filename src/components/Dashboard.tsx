@@ -8,7 +8,6 @@ import {
   computeStreak,
   formatDateISO,
   getWeekRange,
-  isSunday,
 } from "@/lib/dates";
 import { mergeSettings, hasSettings } from "@/lib/card-settings";
 import { COLORS, RAMP } from "@/lib/type-scale";
@@ -165,8 +164,6 @@ export default function Dashboard({ userId, goal, onGoalUpdated, onGoalArchived 
     setSettingsCard(null);
   }
 
-  const sunday = isSunday(now);
-  const reviewMuted = !sunday && !metrics.review;
 
   const detailTitles: Record<string, string> = {
     goal: "Goal",
@@ -260,7 +257,6 @@ export default function Dashboard({ userId, goal, onGoalUpdated, onGoalArchived 
         index={idx++}
         topRule
         onClick={() => setExpandedCard(`custom:${card.id}`)}
-        accentColor={card.color}
       >
         <CustomCardSummary card={card} entries={customEntries[card.id] || []} />
       </EditorialCard>
@@ -289,9 +285,7 @@ export default function Dashboard({ userId, goal, onGoalUpdated, onGoalArchived 
             display: "flex",
             alignItems: "center",
             gap: 12,
-            opacity: 0.6,
           }}
-          className="hover:opacity-100 transition-opacity"
         >
           <span style={{ fontSize: RAMP.md, fontWeight: 400, lineHeight: 1 }}>+</span>
           <span style={{ fontSize: RAMP.sm, fontWeight: 500 }}>Create custom card</span>
@@ -303,7 +297,6 @@ export default function Dashboard({ userId, goal, onGoalUpdated, onGoalArchived 
           index={idx++}
           topRule
           onClick={() => setExpandedCard("review")}
-          muted={reviewMuted}
         >
           <ReviewCard review={metrics.review} />
         </EditorialCard>
@@ -323,7 +316,6 @@ export default function Dashboard({ userId, goal, onGoalUpdated, onGoalArchived 
             alignItems: "center",
             justifyContent: "space-between",
           }}
-          className="hover:opacity-70 transition-opacity"
         >
           <div>
             <p style={{ fontSize: RAMP.xs, fontWeight: 500, margin: 0 }}>Reports</p>
@@ -386,7 +378,6 @@ export default function Dashboard({ userId, goal, onGoalUpdated, onGoalArchived 
           isOpen={!!expandedCard}
           onClose={handleClose}
           title={expandedCustomCard.name}
-          accentColor={expandedCustomCard.color}
         >
           <CustomCardDetail
             card={expandedCustomCard}

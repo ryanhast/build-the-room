@@ -35,16 +35,7 @@ const SUMMARY_LABELS: Record<SummaryMode, string> = {
   streak: "Day streak",
 };
 
-const COLOR_OPTIONS = [
-  "#B8D4E8",
-  "#C5E8D5",
-  "#FFD6A5",
-  "#E8C5D8",
-  "#D4C5E2",
-  "#E8DCCC",
-  "#FFE500",
-  "#0037FF",
-];
+const COLOR_OPTIONS = ["#0037FF"];
 
 function slugify(s: string): string {
   return s
@@ -224,35 +215,6 @@ export default function CustomCardCreator({
         />
       </div>
 
-      {/* Color accent */}
-      <div style={{ marginBottom: 24 }}>
-        <p style={labelStyle}>Accent color</p>
-        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-          {COLOR_OPTIONS.map((c) => {
-            const selected = color === c;
-            return (
-              <button
-                key={c}
-                onClick={() => setColor(c)}
-                aria-label={`Color ${c}`}
-                aria-pressed={selected}
-                style={{
-                  width: 28,
-                  height: 28,
-                  backgroundColor: c,
-                  border: `1px solid ${COLORS.blue}`,
-                  outline: selected ? `2px solid ${COLORS.blue}` : "none",
-                  outlineOffset: 2,
-                  borderRadius: 0,
-                  cursor: "pointer",
-                  padding: 0,
-                }}
-              />
-            );
-          })}
-        </div>
-      </div>
-
       {/* Fields */}
       <div style={{ marginBottom: 24 }}>
         <p style={labelStyle}>Fields</p>
@@ -320,8 +282,7 @@ export default function CustomCardCreator({
                       background: "transparent",
                       color: COLORS.blue,
                       fontSize: RAMP.xs,
-                      cursor: "pointer",
-                      opacity: i === 0 ? 0.3 : 1,
+                      cursor: i === 0 ? "not-allowed" : "pointer",
                     }}
                   >
                     ↑
@@ -336,8 +297,7 @@ export default function CustomCardCreator({
                       background: "transparent",
                       color: COLORS.blue,
                       fontSize: RAMP.xs,
-                      cursor: "pointer",
-                      opacity: i === fields.length - 1 ? 0.3 : 1,
+                      cursor: i === fields.length - 1 ? "not-allowed" : "pointer",
                     }}
                   >
                     ↓
@@ -400,7 +360,6 @@ export default function CustomCardCreator({
                   fontSize: RAMP.xs,
                   fontWeight: 500,
                   cursor: disabled ? "not-allowed" : "pointer",
-                  opacity: disabled ? 0.3 : 1,
                 }}
               >
                 {SUMMARY_LABELS[mode]}
@@ -440,7 +399,6 @@ export default function CustomCardCreator({
           background: COLORS.blue,
           color: COLORS.bg,
           cursor: !name.trim() || saving ? "not-allowed" : "pointer",
-          opacity: !name.trim() || saving ? 0.3 : 1,
         }}
       >
         {saving ? "Saving..." : existingCard ? "Save changes" : "Create card"}

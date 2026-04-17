@@ -51,13 +51,13 @@ function StatCell({
           {value}
         </span>
         {target != null && (
-          <span style={{ fontSize: RAMP.xs, opacity: 0.55, fontVariantNumeric: "tabular-nums" }}>
+          <span style={{ fontSize: RAMP.xs, fontVariantNumeric: "tabular-nums" }}>
             / {target}
           </span>
         )}
       </div>
       {suffix && (
-        <p style={{ fontSize: RAMP.xs, opacity: 0.5, margin: "4px 0 0" }}>{suffix}</p>
+        <p style={{ fontSize: RAMP.xs, margin: "4px 0 0" }}>{suffix}</p>
       )}
     </div>
   );
@@ -128,7 +128,7 @@ export default function GoalReportCard({
         >
           {goal.title}
         </h3>
-        <p style={{ fontSize: RAMP.xs, opacity: 0.5, margin: 0, fontVariantNumeric: "tabular-nums" }}>
+        <p style={{ fontSize: RAMP.xs, margin: 0, fontVariantNumeric: "tabular-nums" }}>
           {metrics.periodStart
             ? `${formatDateHuman(metrics.periodStart)} — ${formatDateHuman(metrics.periodEnd)}`
             : `Through ${formatDateHuman(metrics.periodEnd)}`}
@@ -143,8 +143,8 @@ export default function GoalReportCard({
           columnGap: 16,
           rowGap: 0,
           marginBottom: 20,
-          borderTop: `1px solid rgba(0,55,255,0.25)`,
-          borderBottom: `1px solid rgba(0,55,255,0.25)`,
+          borderTop: `1px solid ${COLORS.blue}`,
+          borderBottom: `1px solid ${COLORS.blue}`,
         }}
       >
         {cards.includes("daily_proof") && (
@@ -218,7 +218,6 @@ export default function GoalReportCard({
                     minHeight: 2,
                     height: `${h}%`,
                     backgroundColor: COLORS.blue,
-                    opacity: total === 0 ? 0.15 : 0.85,
                     transition: "height 300ms",
                   }}
                   title={`${w.week}: ${w.proofs} proofs, ${w.moments} moments`}
@@ -235,7 +234,7 @@ export default function GoalReportCard({
           style={{
             marginBottom: 20,
             padding: "14px 16px",
-            border: `1px solid rgba(0,55,255,0.3)`,
+            border: `1px solid ${COLORS.blue}`,
           }}
         >
           <EditorialLabel>Reviews ({metrics.reviews.count})</EditorialLabel>
@@ -244,29 +243,29 @@ export default function GoalReportCard({
               <span style={{ fontSize: RAMP.md, fontWeight: 700, fontVariantNumeric: "tabular-nums" }}>
                 {metrics.reviews.avgEnergy ?? "—"}
               </span>
-              <span style={{ fontSize: RAMP.xs, opacity: 0.5, marginLeft: 4 }}>energy</span>
+              <span style={{ fontSize: RAMP.xs, marginLeft: 4 }}>energy</span>
             </div>
             <div>
               <span style={{ fontSize: RAMP.md, fontWeight: 700, fontVariantNumeric: "tabular-nums" }}>
                 {metrics.reviews.avgConfidence ?? "—"}
               </span>
-              <span style={{ fontSize: RAMP.xs, opacity: 0.5, marginLeft: 4 }}>conf</span>
+              <span style={{ fontSize: RAMP.xs, marginLeft: 4 }}>conf</span>
             </div>
             <div>
               <span style={{ fontSize: RAMP.md, fontWeight: 700, fontVariantNumeric: "tabular-nums" }}>
                 {metrics.reviews.avgConnection ?? "—"}
               </span>
-              <span style={{ fontSize: RAMP.xs, opacity: 0.5, marginLeft: 4 }}>conn</span>
+              <span style={{ fontSize: RAMP.xs, marginLeft: 4 }}>conn</span>
             </div>
           </div>
           {metrics.reviews.whatMoved.length > 0 && (
-            <p style={{ fontSize: RAMP.xs, opacity: 0.75, margin: "0 0 4px", lineHeight: 1.4 }}>
-              <span style={{ opacity: 0.6 }}>Moved:</span> {metrics.reviews.whatMoved.join(" · ")}
+            <p style={{ fontSize: RAMP.xs, margin: "0 0 4px", lineHeight: 1.4 }}>
+              <span>Moved:</span> {metrics.reviews.whatMoved.join(" · ")}
             </p>
           )}
           {metrics.reviews.whatAvoided.length > 0 && (
-            <p style={{ fontSize: RAMP.xs, opacity: 0.75, margin: 0, lineHeight: 1.4 }}>
-              <span style={{ opacity: 0.6 }}>Avoided:</span> {metrics.reviews.whatAvoided.join(" · ")}
+            <p style={{ fontSize: RAMP.xs, margin: 0, lineHeight: 1.4 }}>
+              <span>Avoided:</span> {metrics.reviews.whatAvoided.join(" · ")}
             </p>
           )}
         </div>
@@ -277,7 +276,7 @@ export default function GoalReportCard({
         <div
           style={{
             padding: "14px 16px",
-            border: `1px solid rgba(0,55,255,0.3)`,
+            border: `1px solid ${COLORS.blue}`,
           }}
         >
           <EditorialLabel>AI insights</EditorialLabel>
@@ -305,14 +304,13 @@ export default function GoalReportCard({
             color: COLORS.blue,
             border: `1px solid ${COLORS.blue}`,
             cursor: generating ? "not-allowed" : "pointer",
-            opacity: generating ? 0.4 : 1,
           }}
         >
           {generating ? "Generating insights..." : "Generate insights"}
         </button>
       )}
       {error && (
-        <p style={{ fontSize: RAMP.xs, opacity: 0.75, marginTop: 8 }}>
+        <p style={{ fontSize: RAMP.xs, marginTop: 8 }}>
           {error}
         </p>
       )}

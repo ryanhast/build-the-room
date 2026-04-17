@@ -9,14 +9,8 @@ import EditorialDetail from "@/components/editorial/EditorialDetail";
 import EditorialLabel from "@/components/editorial/EditorialLabel";
 import EditorialPill from "@/components/editorial/EditorialPill";
 import EditorialModal from "@/components/editorial/EditorialModal";
-import GoalColorRule from "@/components/editorial/GoalColorRule";
 
 const grotesk = Space_Grotesk({ subsets: ["latin"], weight: ["400", "500", "700"] });
-
-// Sample goal colors — proves the accent rule works across the palette.
-const GOAL_YELLOW = "#FFE500";
-const GOAL_CORAL = "#E85D3A";
-const GOAL_OLIVE = "#C8C84B";
 
 function Section({
   id,
@@ -104,34 +98,11 @@ export default function EditorialComponentsGallery() {
           </div>
         </Section>
 
-        {/* GoalColorRule */}
-        <Section id="GoalColorRule" title="Goal color accent">
-          <div style={{ display: "flex", alignItems: "baseline", gap: 12 }}>
-            <GoalColorRule color={GOAL_YELLOW} height={RAMP["3xl"]} />
-            <span style={{ fontSize: RAMP["3xl"], fontWeight: 700, letterSpacing: "-0.02em" }}>
-              Career
-            </span>
-          </div>
-          <div style={{ display: "flex", alignItems: "baseline", gap: 12, marginTop: 16 }}>
-            <GoalColorRule color={GOAL_CORAL} height={RAMP["3xl"]} />
-            <span style={{ fontSize: RAMP["3xl"], fontWeight: 700, letterSpacing: "-0.02em" }}>
-              Donkey
-            </span>
-          </div>
-          <div style={{ display: "flex", alignItems: "baseline", gap: 12, marginTop: 16 }}>
-            <GoalColorRule color={GOAL_OLIVE} height={RAMP["3xl"]} />
-            <span style={{ fontSize: RAMP["3xl"], fontWeight: 700, letterSpacing: "-0.02em" }}>
-              Casa Brulosa
-            </span>
-          </div>
-        </Section>
-
         {/* EditorialCard */}
         <Section id="EditorialCard" title="Card (summary block)">
           <EditorialCard
             onClick={() => setDetailOpen(true)}
             onSettings={() => alert("Settings clicked — wire CardSettingsPopover here.")}
-            accentColor={GOAL_YELLOW}
           >
             <EditorialLabel>Open tasks</EditorialLabel>
             <p
@@ -226,7 +197,6 @@ export default function EditorialComponentsGallery() {
         isOpen={detailOpen}
         onClose={() => setDetailOpen(false)}
         title="Tasks"
-        accentColor={GOAL_YELLOW}
       >
         <p style={{ fontSize: RAMP.md, maxWidth: 640 }}>
           This is the detail overlay. It slides up from the bottom on open and

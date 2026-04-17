@@ -60,11 +60,11 @@ export function TasksCard({
       <div style={{ marginTop: 8 }}>
         <AnimatedNumber value={pendingCount} className="" style={summaryStat} />
       </div>
-      <p style={{ fontSize: RAMP.xs, color: COLORS.blue, opacity: 0.6, margin: "6px 0 0" }}>
+      <p style={{ fontSize: RAMP.xs, color: COLORS.blue, margin: "6px 0 0" }}>
         to do
       </p>
       {completedToday > 0 && (
-        <p style={{ fontSize: RAMP.xs, color: COLORS.blue, opacity: 0.45, margin: "6px 0 0", fontVariantNumeric: "tabular-nums" }}>
+        <p style={{ fontSize: RAMP.xs, color: COLORS.blue, margin: "6px 0 0", fontVariantNumeric: "tabular-nums" }}>
           {completedToday} done today
         </p>
       )}
@@ -194,7 +194,6 @@ export function TasksDetail({
             color: COLORS.bg,
             border: "none",
             cursor: input.trim() ? "pointer" : "not-allowed",
-            opacity: input.trim() ? 1 : 0.3,
           }}
         >
           Add task
@@ -232,10 +231,8 @@ export function TasksDetail({
                 color: COLORS.blue,
                 border: "none",
                 cursor: "pointer",
-                opacity: 0.4,
                 flexShrink: 0,
               }}
-              className="hover:opacity-100 transition-opacity"
             >
               ×
             </button>
@@ -244,7 +241,7 @@ export function TasksDetail({
       </div>
 
       {pending.length === 0 && completed.length === 0 && (
-        <p style={{ fontSize: RAMP.sm, opacity: 0.45, textAlign: "center", marginTop: 16 }}>
+        <p style={{ fontSize: RAMP.sm, textAlign: "center", marginTop: 16 }}>
           No tasks yet. Add something to work on.
         </p>
       )}
@@ -255,14 +252,12 @@ export function TasksDetail({
             onClick={() => setShowCompleted(!showCompleted)}
             style={{
               fontSize: RAMP.xs,
-              opacity: 0.55,
               background: "transparent",
               color: COLORS.blue,
               border: "none",
               padding: 0,
               cursor: "pointer",
             }}
-            className="hover:opacity-100 transition-opacity"
           >
             {showCompleted ? "Hide" : "Show"} completed ({completed.length})
           </button>
@@ -278,7 +273,6 @@ export function TasksDetail({
                     gap: 12,
                     padding: "12px 0",
                     borderBottom: i === completed.length - 1 ? "none" : `1px solid ${COLORS.blue}`,
-                    opacity: 0.55,
                   }}
                 >
                   <Checkbox checked={true} onClick={() => toggleTask(task)} />
@@ -308,10 +302,8 @@ export function TasksDetail({
                       color: COLORS.blue,
                       border: "none",
                       cursor: "pointer",
-                      opacity: 0.4,
                       flexShrink: 0,
                     }}
-                    className="hover:opacity-100 transition-opacity"
                   >
                     ×
                   </button>

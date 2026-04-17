@@ -5,7 +5,7 @@ import type { GmailInboxResponse, GmailMessage } from "@/app/api/gmail/inbox/rou
 import { COLORS, RAMP } from "@/lib/type-scale";
 import EditorialLabel from "@/components/editorial/EditorialLabel";
 
-const FAINT = `1px solid rgba(0,55,255,0.2)`;
+const FAINT = `1px solid ${COLORS.blue}`;
 
 function formatRelativeDate(iso: string): string {
   const d = new Date(iso);
@@ -55,12 +55,11 @@ function MessageRow({
         }}
       >
         <span style={{ fontWeight: 500 }}>{sender}</span>
-        <span style={{ opacity: 0.7 }}> · {msg.subject}</span>
+        <span> · {msg.subject}</span>
       </p>
       <p
         style={{
           fontSize: RAMP.xs,
-          opacity: 0.6,
           margin: "2px 0 0",
           overflow: "hidden",
           textOverflow: "ellipsis",
@@ -108,7 +107,7 @@ export default function GmailCard() {
       <div style={wrap}>
         <EditorialLabel>Gmail</EditorialLabel>
         <p style={{ fontSize: RAMP.md, margin: "8px 0 4px" }}>Not connected</p>
-        <p style={{ fontSize: RAMP.xs, opacity: 0.6, margin: "0 0 12px", maxWidth: 320 }}>
+        <p style={{ fontSize: RAMP.xs, margin: "0 0 12px", maxWidth: 320 }}>
           Connect a Google account to see unread inbox here.
         </p>
         <a
@@ -143,7 +142,7 @@ export default function GmailCard() {
           href="https://mail.google.com"
           target="_blank"
           rel="noopener noreferrer"
-          style={{ fontSize: RAMP.xs, color: COLORS.blue, opacity: 0.7, textDecoration: "none" }}
+          style={{ fontSize: RAMP.xs, color: COLORS.blue, textDecoration: "none" }}
         >
           Open
         </a>
@@ -178,9 +177,9 @@ export default function GmailCard() {
       )}
 
       {loading ? (
-        <p style={{ fontSize: RAMP.md, opacity: 0.5, margin: "8px 0 0" }}>Loading…</p>
+        <p style={{ fontSize: RAMP.md, margin: "8px 0 0" }}>Loading…</p>
       ) : messages.length === 0 ? (
-        <p style={{ fontSize: RAMP.md, opacity: 0.7, margin: "8px 0 0" }}>
+        <p style={{ fontSize: RAMP.md, margin: "8px 0 0" }}>
           {anyNeedsReconnect ? "Waiting for access." : "Inbox zero."}
         </p>
       ) : (
@@ -203,7 +202,6 @@ export default function GmailCard() {
             marginTop: 12,
             fontSize: RAMP.xs,
             color: COLORS.blue,
-            opacity: 0.7,
             background: "transparent",
             border: "none",
             padding: 0,

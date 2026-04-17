@@ -24,10 +24,10 @@ import type {
 import AnimatedNumber from "./AnimatedNumber";
 
 // Editorial-keyed status indicators (replaces dark-theme palette from lib/contacts.ts)
-const EDITORIAL_STATUS: Record<ContactStatus, { fill: string; opacity: number }> = {
-  overdue: { fill: COLORS.blue, opacity: 1 },
-  due_soon: { fill: COLORS.blue, opacity: 0.5 },
-  good: { fill: "transparent", opacity: 1 },
+const EDITORIAL_STATUS: Record<ContactStatus, { fill: string }> = {
+  overdue: { fill: COLORS.blue },
+  due_soon: { fill: COLORS.blue },
+  good: { fill: "transparent" },
 };
 
 function StatusDot({ status }: { status: ContactStatus }) {
@@ -43,7 +43,6 @@ function StatusDot({ status }: { status: ContactStatus }) {
         borderRadius: "50%",
         background: s.fill,
         border: s.fill === "transparent" ? `1.5px solid ${COLORS.blue}` : "none",
-        opacity: s.opacity,
       }}
     />
   );
@@ -128,7 +127,7 @@ export function NetworkingCard({
       <EditorialLabel>Network</EditorialLabel>
       <div style={{ display: "flex", alignItems: "baseline", gap: 6, marginTop: 8, marginBottom: 10 }}>
         <AnimatedNumber value={thisWeekCompleted} className="" style={summaryStat} />
-        <span style={{ fontSize: RAMP.sm, opacity: 0.5, fontVariantNumeric: "tabular-nums" }}>
+        <span style={{ fontSize: RAMP.sm, fontVariantNumeric: "tabular-nums" }}>
           /{target} this week
         </span>
       </div>
@@ -136,7 +135,7 @@ export function NetworkingCard({
         style={{
           width: "100%",
           height: 2,
-          background: `rgba(0,55,255,0.15)`,
+          background: "#0037FF",
           marginBottom: 10,
         }}
       >
@@ -150,7 +149,7 @@ export function NetworkingCard({
         />
       </div>
       {upcomingPlanned && (
-        <p style={{ fontSize: RAMP.xs, color: COLORS.blue, opacity: 0.7, margin: 0 }}>
+        <p style={{ fontSize: RAMP.xs, color: COLORS.blue, margin: 0 }}>
           Next: {upcomingPlanned.person_name}
           {upcomingPlanned.planned_date && ` · ${formatDateHuman(upcomingPlanned.planned_date)}`}
         </p>
@@ -456,7 +455,7 @@ export function NetworkingDetail({
       {/* This Week tab */}
       {tab === "week" && (
         <div>
-          <p style={{ fontSize: RAMP.xs, opacity: 0.7, margin: "0 0 16px", fontVariantNumeric: "tabular-nums" }}>
+          <p style={{ fontSize: RAMP.xs, margin: "0 0 16px", fontVariantNumeric: "tabular-nums" }}>
             Goal: {target} moments this week · {thisWeekCompleted} completed
           </p>
 
@@ -564,7 +563,7 @@ export function NetworkingDetail({
                 <button
                   onClick={addMoment}
                   disabled={!momentForm.person_name.trim()}
-                  style={{ ...primaryButton, opacity: momentForm.person_name.trim() ? 1 : 0.3, cursor: momentForm.person_name.trim() ? "pointer" : "not-allowed" }}
+                  style={{ ...primaryButton, cursor: momentForm.person_name.trim() ? "pointer" : "not-allowed" }}
                 >
                   Save
                 </button>
@@ -582,7 +581,6 @@ export function NetworkingDetail({
                 style={{
                   padding: "14px 0",
                   borderBottom: i === thisWeekMoments.length - 1 ? "none" : `1px solid ${COLORS.blue}`,
-                  opacity: m.completed ? 0.65 : 1,
                 }}
               >
                 <div style={{ display: "flex", alignItems: "flex-start", gap: 12 }}>
@@ -615,22 +613,22 @@ export function NetworkingDetail({
                       {m.person_name}
                     </p>
                     <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 4 }}>
-                      <span style={{ fontSize: RAMP.xs, opacity: 0.6 }}>
+                      <span style={{ fontSize: RAMP.xs }}>
                         {MOMENT_TYPES.find((t) => t.id === m.moment_type)?.label}
                       </span>
                       {(m.completed_date || m.planned_date) && (
-                        <span style={{ fontSize: RAMP.xs, opacity: 0.45, fontVariantNumeric: "tabular-nums" }}>
+                        <span style={{ fontSize: RAMP.xs, fontVariantNumeric: "tabular-nums" }}>
                           {formatDateHuman((m.completed_date || m.planned_date)!)}
                         </span>
                       )}
                     </div>
                     {m.note && (
-                      <p style={{ fontSize: RAMP.xs, opacity: 0.65, margin: "6px 0 0", lineHeight: 1.4 }}>
+                      <p style={{ fontSize: RAMP.xs, margin: "6px 0 0", lineHeight: 1.4 }}>
                         {m.note}
                       </p>
                     )}
                     {m.next_action && (
-                      <p style={{ fontSize: RAMP.xs, opacity: 0.65, margin: "4px 0 0" }}>
+                      <p style={{ fontSize: RAMP.xs, margin: "4px 0 0" }}>
                         → {m.next_action}
                         {m.next_action_date && ` (${formatDateHuman(m.next_action_date)})`}
                       </p>
@@ -650,10 +648,8 @@ export function NetworkingDetail({
                       color: COLORS.blue,
                       border: "none",
                       cursor: "pointer",
-                      opacity: 0.35,
                       flexShrink: 0,
                     }}
-                    className="hover:opacity-100 transition-opacity"
                   >
                     ×
                   </button>
@@ -661,7 +657,7 @@ export function NetworkingDetail({
               </div>
             ))}
             {thisWeekMoments.length === 0 && !showMomentForm && (
-              <p style={{ fontSize: RAMP.sm, opacity: 0.45, textAlign: "center" }}>
+              <p style={{ fontSize: RAMP.sm, textAlign: "center" }}>
                 No moments this week yet.
               </p>
             )}
@@ -721,7 +717,7 @@ export function NetworkingDetail({
                 <button
                   onClick={addContact}
                   disabled={!contactForm.name.trim()}
-                  style={{ ...primaryButton, opacity: contactForm.name.trim() ? 1 : 0.3, cursor: contactForm.name.trim() ? "pointer" : "not-allowed" }}
+                  style={{ ...primaryButton, cursor: contactForm.name.trim() ? "pointer" : "not-allowed" }}
                 >
                   Save
                 </button>
@@ -778,7 +774,6 @@ export function NetworkingDetail({
                             <p
                               style={{
                                 fontSize: RAMP.xs,
-                                opacity: 0.55,
                                 margin: "2px 0 0",
                                 overflow: "hidden",
                                 textOverflow: "ellipsis",
@@ -793,7 +788,6 @@ export function NetworkingDetail({
                           <span
                             style={{
                               fontSize: RAMP.xs,
-                              opacity: 0.55,
                               flexShrink: 0,
                               fontVariantNumeric: "tabular-nums",
                             }}
@@ -809,7 +803,7 @@ export function NetworkingDetail({
                     </button>
                     {isExpanded && (
                       <div style={{ paddingLeft: 22, paddingBottom: 16 }}>
-                        <p style={{ fontSize: RAMP.xs, opacity: 0.55, margin: "0 0 10px" }}>
+                        <p style={{ fontSize: RAMP.xs, margin: "0 0 10px" }}>
                           {FREQ_LABELS[contact.reminder_frequency]}
                         </p>
                         <button
@@ -822,16 +816,16 @@ export function NetworkingDetail({
                           {(interactions[contact.id] || []).slice(0, 10).map((it) => (
                             <div
                               key={it.id}
-                              style={{ fontSize: RAMP.xs, opacity: 0.8, padding: "4px 0" }}
+                              style={{ fontSize: RAMP.xs, padding: "4px 0" }}
                             >
-                              <span style={{ opacity: 0.55, fontVariantNumeric: "tabular-nums" }}>
+                              <span style={{ fontVariantNumeric: "tabular-nums" }}>
                                 {formatDateHuman(it.interaction_date)}
                               </span>
                               {it.note && <span style={{ marginLeft: 8 }}>{it.note}</span>}
                             </div>
                           ))}
                           {(interactions[contact.id] || []).length === 0 && (
-                            <p style={{ fontSize: RAMP.xs, opacity: 0.4, margin: 0 }}>
+                            <p style={{ fontSize: RAMP.xs, margin: 0 }}>
                               No interactions yet
                             </p>
                           )}
@@ -841,14 +835,12 @@ export function NetworkingDetail({
                           style={{
                             marginTop: 12,
                             fontSize: RAMP.xs,
-                            opacity: 0.4,
                             background: "transparent",
                             color: COLORS.blue,
                             border: "none",
                             padding: 0,
                             cursor: "pointer",
                           }}
-                          className="hover:opacity-100 transition-opacity"
                         >
                           Remove contact
                         </button>
@@ -860,7 +852,7 @@ export function NetworkingDetail({
           </div>
 
           {contacts.length === 0 && !showContactForm && (
-            <p style={{ fontSize: RAMP.sm, opacity: 0.45, textAlign: "center", marginTop: 16 }}>
+            <p style={{ fontSize: RAMP.sm, textAlign: "center", marginTop: 16 }}>
               No contacts yet.
             </p>
           )}
@@ -882,10 +874,10 @@ export function NetworkingDetail({
                     marginBottom: 8,
                   }}
                 >
-                  <p style={{ fontSize: RAMP.xs, fontWeight: 500, opacity: 0.75, margin: 0, fontVariantNumeric: "tabular-nums" }}>
+                  <p style={{ fontSize: RAMP.xs, fontWeight: 500, margin: 0, fontVariantNumeric: "tabular-nums" }}>
                     {wk}
                   </p>
-                  <p style={{ fontSize: RAMP.xs, opacity: 0.5, margin: 0, fontVariantNumeric: "tabular-nums" }}>
+                  <p style={{ fontSize: RAMP.xs, margin: 0, fontVariantNumeric: "tabular-nums" }}>
                     {weekMoments.length} of {target} moments
                   </p>
                 </div>
@@ -900,15 +892,15 @@ export function NetworkingDetail({
                     >
                       <div style={{ display: "flex", alignItems: "baseline", gap: 8 }}>
                         <span style={{ fontSize: RAMP.sm, fontWeight: 500 }}>{m.person_name}</span>
-                        <span style={{ fontSize: RAMP.xs, opacity: 0.55 }}>
+                        <span style={{ fontSize: RAMP.xs }}>
                           {MOMENT_TYPES.find((t) => t.id === m.moment_type)?.label}
                         </span>
-                        <span style={{ fontSize: RAMP.xs, opacity: 0.45, marginLeft: "auto", fontVariantNumeric: "tabular-nums" }}>
+                        <span style={{ fontSize: RAMP.xs, marginLeft: "auto", fontVariantNumeric: "tabular-nums" }}>
                           {m.completed_date ? formatDateHuman(m.completed_date) : ""}
                         </span>
                       </div>
                       {m.note && (
-                        <p style={{ fontSize: RAMP.xs, opacity: 0.65, margin: "4px 0 0", lineHeight: 1.4 }}>
+                        <p style={{ fontSize: RAMP.xs, margin: "4px 0 0", lineHeight: 1.4 }}>
                           {m.note}
                         </p>
                       )}
@@ -919,7 +911,7 @@ export function NetworkingDetail({
             );
           })}
           {weekKeys.length === 0 && (
-            <p style={{ fontSize: RAMP.sm, opacity: 0.45, textAlign: "center" }}>
+            <p style={{ fontSize: RAMP.sm, textAlign: "center" }}>
               No history yet.
             </p>
           )}
@@ -931,13 +923,11 @@ export function NetworkingDetail({
                 padding: "12px 0",
                 fontSize: RAMP.xs,
                 color: COLORS.blue,
-                opacity: 0.6,
                 background: "transparent",
                 border: "none",
                 cursor: "pointer",
                 textAlign: "center",
               }}
-              className="hover:opacity-100 transition-opacity"
             >
               Load more
             </button>

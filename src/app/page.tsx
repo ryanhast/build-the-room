@@ -129,9 +129,7 @@ function HomeContent({ user }: { user: User }) {
                   color: COLORS.blue,
                   cursor: "pointer",
                   textAlign: "left",
-                  opacity: 0.5,
                 }}
-                className="hover:opacity-100 transition-opacity"
               >
                 <h3
                   style={{
@@ -166,13 +164,13 @@ function HomeContent({ user }: { user: User }) {
                     padding: "12px 0",
                     color: COLORS.blue,
                     textDecoration: "none",
-                    borderBottom: i === unpinnedGoals.length - 1 ? "none" : `1px solid rgba(0,55,255,0.2)`,
+                    borderBottom: i === unpinnedGoals.length - 1 ? "none" : `1px solid ${COLORS.blue}`,
                   }}
                 >
                   <span style={{ fontSize: RAMP.sm, flex: 1 }}>
                     {goal.short_name || goal.title}
                   </span>
-                  <svg width="12" height="12" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" style={{ opacity: 0.6 }}>
+                  <svg width="12" height="12" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
                     <polyline points="5 2 10 7 5 12" />
                   </svg>
                 </a>
@@ -230,7 +228,6 @@ function HomeContent({ user }: { user: User }) {
             style={{
               fontSize: RAMP.xs,
               color: COLORS.blue,
-              opacity: 0.5,
               background: "transparent",
               border: "none",
               padding: 0,

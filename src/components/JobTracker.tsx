@@ -106,7 +106,6 @@ function statusChipStyle(status: JobStatus): React.CSSProperties {
     border: `1px solid ${COLORS.blue}`,
     background: terminal ? "transparent" : COLORS.blue,
     color: terminal ? COLORS.blue : COLORS.bg,
-    opacity: terminal ? 0.6 : 1,
     borderRadius: 0,
     whiteSpace: "nowrap",
     flexShrink: 0,
@@ -123,7 +122,7 @@ export function JobTrackerCard({ jobs, goal }: { jobs: Job[]; goal: Goal }) {
       <EditorialLabel>Jobs</EditorialLabel>
       <div style={{ display: "flex", alignItems: "baseline", gap: 6, marginTop: 8, marginBottom: 10 }}>
         <AnimatedNumber value={applied} className="" style={summaryStat} />
-        <span style={{ fontSize: RAMP.sm, opacity: 0.5, fontVariantNumeric: "tabular-nums" }}>
+        <span style={{ fontSize: RAMP.sm, fontVariantNumeric: "tabular-nums" }}>
           of {target} applications
         </span>
       </div>
@@ -131,7 +130,7 @@ export function JobTrackerCard({ jobs, goal }: { jobs: Job[]; goal: Goal }) {
         style={{
           width: "100%",
           height: 2,
-          background: `rgba(0,55,255,0.15)`,
+          background: "#0037FF",
           marginBottom: 10,
         }}
       >
@@ -152,7 +151,7 @@ export function JobTrackerCard({ jobs, goal }: { jobs: Job[]; goal: Goal }) {
               style={{
                 padding: "2px 8px",
                 fontSize: RAMP.xs,
-                border: `1px solid rgba(0,55,255,0.4)`,
+                border: `1px solid ${COLORS.blue}`,
                 color: COLORS.blue,
                 borderRadius: 0,
                 fontVariantNumeric: "tabular-nums",
@@ -428,7 +427,7 @@ export function JobTrackerDetail({ userId, goalId }: { userId: string; goalId: s
             <button
               onClick={addJob}
               disabled={!form.company.trim()}
-              style={{ ...primaryButton, opacity: form.company.trim() ? 1 : 0.3, cursor: form.company.trim() ? "pointer" : "not-allowed" }}
+              style={{ ...primaryButton, cursor: form.company.trim() ? "pointer" : "not-allowed" }}
             >
               Save
             </button>
@@ -493,7 +492,7 @@ export function JobTrackerDetail({ userId, goalId }: { userId: string; goalId: s
                         {job.company}
                       </p>
                       {job.role_title && (
-                        <p style={{ fontSize: RAMP.xs, opacity: 0.6, margin: "2px 0 0" }}>
+                        <p style={{ fontSize: RAMP.xs, margin: "2px 0 0" }}>
                           {job.role_title}
                         </p>
                       )}
@@ -520,7 +519,6 @@ export function JobTrackerDetail({ userId, goalId }: { userId: string; goalId: s
                           }}
                           style={{
                             fontSize: RAMP.xs,
-                            opacity: 0.55,
                             marginTop: 6,
                             background: "transparent",
                             color: COLORS.blue,
@@ -530,7 +528,6 @@ export function JobTrackerDetail({ userId, goalId }: { userId: string; goalId: s
                             textAlign: "left",
                             fontVariantNumeric: "tabular-nums",
                           }}
-                          className="hover:opacity-100 transition-opacity"
                         >
                           {primaryDate
                             ? `${dateLabel} ${formatDateHuman(primaryDate)}`
@@ -548,10 +545,10 @@ export function JobTrackerDetail({ userId, goalId }: { userId: string; goalId: s
                       style={{
                         marginTop: 10,
                         paddingTop: 10,
-                        borderTop: `1px solid rgba(0,55,255,0.3)`,
+                        borderTop: `1px solid ${COLORS.blue}`,
                       }}
                     >
-                      <p style={{ fontSize: RAMP.xs, opacity: 0.55, margin: "0 0 8px" }}>
+                      <p style={{ fontSize: RAMP.xs, margin: "0 0 8px" }}>
                         Interviews:
                       </p>
                       <div>
@@ -575,7 +572,6 @@ export function JobTrackerDetail({ userId, goalId }: { userId: string; goalId: s
                                   onClick={() => setEditingInterview({ jobId: job.id, index: j })}
                                   style={{
                                     fontSize: RAMP.xs,
-                                    opacity: 0.75,
                                     background: "transparent",
                                     color: COLORS.blue,
                                     border: "none",
@@ -583,7 +579,6 @@ export function JobTrackerDetail({ userId, goalId }: { userId: string; goalId: s
                                     cursor: "pointer",
                                     fontVariantNumeric: "tabular-nums",
                                   }}
-                                  className="hover:opacity-100 transition-opacity"
                                 >
                                   #{j + 1} · {formatDateHuman(d)}
                                 </button>
@@ -594,7 +589,7 @@ export function JobTrackerDetail({ userId, goalId }: { userId: string; goalId: s
                       </div>
                       <button
                         onClick={() => addInterview(job)}
-                        style={{ ...pillButton(false), marginTop: 8, padding: "3px 8px", fontSize: 10 }}
+                        style={{ ...pillButton(false), marginTop: 8, padding: "3px 8px", fontSize: RAMP.xs }}
                       >
                         + Log interview
                       </button>
@@ -609,7 +604,6 @@ export function JobTrackerDetail({ userId, goalId }: { userId: string; goalId: s
                       style={{
                         fontSize: RAMP.xs,
                         color: COLORS.blue,
-                        opacity: 0.7,
                         marginTop: 8,
                         display: "inline-block",
                         textDecoration: "underline",
@@ -619,7 +613,7 @@ export function JobTrackerDetail({ userId, goalId }: { userId: string; goalId: s
                     </a>
                   )}
                   {job.notes && (
-                    <p style={{ fontSize: RAMP.xs, opacity: 0.55, margin: "8px 0 0", lineHeight: 1.4 }}>
+                    <p style={{ fontSize: RAMP.xs, margin: "8px 0 0", lineHeight: 1.4 }}>
                       {job.notes}
                     </p>
                   )}
@@ -640,13 +634,13 @@ export function JobTrackerDetail({ userId, goalId }: { userId: string; goalId: s
                           notes: job.notes || "",
                         });
                       }}
-                      style={{ ...pillButton(false), opacity: 0.7 }}
+                      style={pillButton(false)}
                     >
                       Edit
                     </button>
                     <button
                       onClick={() => deleteJob(job.id)}
-                      style={{ ...pillButton(false), opacity: 0.5 }}
+                      style={pillButton(false)}
                     >
                       Delete
                     </button>
@@ -657,7 +651,7 @@ export function JobTrackerDetail({ userId, goalId }: { userId: string; goalId: s
           );
         })}
         {filtered.length === 0 && !showForm && (
-          <p style={{ fontSize: RAMP.sm, opacity: 0.45, textAlign: "center", marginTop: 16 }}>
+          <p style={{ fontSize: RAMP.sm, textAlign: "center", marginTop: 16 }}>
             No jobs yet.
           </p>
         )}

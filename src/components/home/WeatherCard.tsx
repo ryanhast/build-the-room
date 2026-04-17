@@ -24,7 +24,7 @@ export default function WeatherCard() {
     return (
       <div style={wrapperStyle}>
         <EditorialLabel>Weather</EditorialLabel>
-        <p style={{ fontSize: RAMP.md, opacity: 0.5, margin: "8px 0 0" }}>Loading…</p>
+        <p style={{ fontSize: RAMP.md, margin: "8px 0 0" }}>Loading…</p>
       </div>
     );
   }
@@ -34,7 +34,7 @@ export default function WeatherCard() {
       <div style={wrapperStyle}>
         <EditorialLabel>Weather</EditorialLabel>
         <p style={{ fontSize: RAMP.md, margin: "8px 0 0" }}>Add WEATHER_API_KEY</p>
-        <p style={{ fontSize: RAMP.xs, opacity: 0.5, margin: "4px 0 0" }}>openweathermap.org</p>
+        <p style={{ fontSize: RAMP.xs, margin: "4px 0 0" }}>openweathermap.org</p>
       </div>
     );
   }
@@ -55,7 +55,7 @@ export default function WeatherCard() {
         {weather.temp}°
       </p>
       <p style={{ fontSize: RAMP.md, margin: "8px 0 0" }}>{weather.condition}</p>
-      <p style={{ fontSize: RAMP.xs, opacity: 0.6, margin: "4px 0 0" }}>
+      <p style={{ fontSize: RAMP.xs, margin: "4px 0 0" }}>
         H {weather.tempHigh}° · L {weather.tempLow}°
       </p>
     </div>

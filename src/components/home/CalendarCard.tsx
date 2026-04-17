@@ -5,7 +5,7 @@ import type { CalendarEvent, UpcomingCalendarResponse } from "@/app/api/calendar
 import { COLORS, RAMP } from "@/lib/type-scale";
 import EditorialLabel from "@/components/editorial/EditorialLabel";
 
-const FAINT = `1px solid rgba(0,55,255,0.2)`;
+const FAINT = `1px solid ${COLORS.blue}`;
 
 function sameYMD(a: Date, b: Date): boolean {
   return (
@@ -68,7 +68,7 @@ function EventRow({
       >
         {ev.title}
       </p>
-      <p style={{ fontSize: RAMP.xs, opacity: 0.6, margin: "2px 0 0", color: COLORS.blue }}>
+      <p style={{ fontSize: RAMP.xs, margin: "2px 0 0", color: COLORS.blue }}>
         {formatEventTime(ev)}
         {" · "}
         {labelByEmail.get(ev.calendarEmail) || ev.calendarEmail}
@@ -127,7 +127,7 @@ export default function CalendarCard() {
       <div style={wrap}>
         <EditorialLabel>Calendar</EditorialLabel>
         <p style={{ fontSize: RAMP.md, margin: "8px 0 4px" }}>Not connected</p>
-        <p style={{ fontSize: RAMP.xs, opacity: 0.6, margin: "0 0 12px", maxWidth: 320 }}>
+        <p style={{ fontSize: RAMP.xs, margin: "0 0 12px", maxWidth: 320 }}>
           Connect a Google account to see upcoming events here.
         </p>
         <a
@@ -161,7 +161,6 @@ export default function CalendarCard() {
           style={{
             fontSize: RAMP.xs,
             color: COLORS.blue,
-            opacity: 0.7,
             background: "transparent",
             border: "none",
             padding: 0,
@@ -173,9 +172,9 @@ export default function CalendarCard() {
       </div>
 
       {loading ? (
-        <p style={{ fontSize: RAMP.md, opacity: 0.5, margin: "8px 0 0" }}>Loading…</p>
+        <p style={{ fontSize: RAMP.md, margin: "8px 0 0" }}>Loading…</p>
       ) : sliced.length === 0 ? (
-        <p style={{ fontSize: RAMP.md, opacity: 0.7, margin: "8px 0 0" }}>
+        <p style={{ fontSize: RAMP.md, margin: "8px 0 0" }}>
           {expanded ? "Nothing in the next 7 days." : "Nothing today."}
         </p>
       ) : (
@@ -198,7 +197,6 @@ export default function CalendarCard() {
             marginTop: 12,
             fontSize: RAMP.xs,
             color: COLORS.blue,
-            opacity: 0.7,
             background: "transparent",
             border: "none",
             padding: 0,
@@ -215,14 +213,13 @@ export default function CalendarCard() {
             <div key={a.email} style={{ marginBottom: 8 }}>
               <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 12 }}>
                 <span style={{ fontSize: RAMP.xs, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                  {a.email} <span style={{ opacity: 0.6 }}>({a.label})</span>
+                  {a.email} <span>({a.label})</span>
                 </span>
                 <button
                   onClick={() => disconnect(a.email)}
                   style={{
                     fontSize: RAMP.xs,
                     color: COLORS.blue,
-                    opacity: 0.7,
                     background: "transparent",
                     border: "none",
                     padding: 0,
@@ -234,7 +231,7 @@ export default function CalendarCard() {
                 </button>
               </div>
               {a.error && (
-                <p style={{ fontSize: RAMP.xs, opacity: 0.6, marginTop: 4, wordBreak: "break-all" }}>
+                <p style={{ fontSize: RAMP.xs, marginTop: 4, wordBreak: "break-all" }}>
                   {a.error}
                 </p>
               )}
@@ -247,7 +244,6 @@ export default function CalendarCard() {
               marginTop: 8,
               fontSize: RAMP.xs,
               color: COLORS.blue,
-              opacity: 0.7,
               textDecoration: "none",
             }}
           >

@@ -9,6 +9,7 @@ import Dashboard from "@/components/Dashboard";
 import HomeNav from "@/components/HomeNav";
 import { createClient } from "@/lib/supabase";
 import { seedGoalsIfNeeded } from "@/lib/seed-goals";
+import { COLORS, RAMP } from "@/lib/type-scale";
 import type { Goal } from "@/lib/types";
 import type { User } from "@supabase/supabase-js";
 
@@ -97,14 +98,12 @@ function GoalPageContent({ user, goalId }: { user: User; goalId: string }) {
               window.location.href = "/login";
             }}
             style={{
-              fontSize: 12,
-              color: "#0037FF",
-              opacity: 0.4,
+              fontSize: RAMP.xs,
+              color: COLORS.blue,
               background: "transparent",
               border: "none",
               cursor: "pointer",
             }}
-            className="hover:opacity-80 transition-opacity"
           >
             Sign out
           </button>

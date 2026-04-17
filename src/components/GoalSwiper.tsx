@@ -74,16 +74,6 @@ export default function GoalSwiper({
                 transition: "background 150ms, color 150ms",
               }}
             >
-              <span
-                aria-hidden
-                style={{
-                  display: "inline-block",
-                  width: 8,
-                  height: 8,
-                  backgroundColor: goal.color,
-                  flexShrink: 0,
-                }}
-              />
               {goal.short_name || goal.title.split(" ").slice(0, 2).join(" ")}
             </button>
           );

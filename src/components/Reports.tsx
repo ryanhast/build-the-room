@@ -109,13 +109,13 @@ export default function Reports({ userId }: { userId: string }) {
       </div>
 
       {loading && (
-        <p style={{ fontSize: RAMP.sm, opacity: 0.5, textAlign: "center", marginTop: 32 }}>
+        <p style={{ fontSize: RAMP.sm, textAlign: "center", marginTop: 32 }}>
           Loading...
         </p>
       )}
 
       {!loading && goals.length === 0 && (
-        <p style={{ fontSize: RAMP.sm, opacity: 0.5, textAlign: "center", marginTop: 32 }}>
+        <p style={{ fontSize: RAMP.sm, textAlign: "center", marginTop: 32 }}>
           No active goals to report on.
         </p>
       )}

@@ -29,7 +29,7 @@ Font.register({
 const BLUE = "#0037FF";
 const WHITE = "#FFFFFF";
 const BLUE_RULE = "#0037FF";
-const BLUE_RULE_MUTED = "rgba(0, 55, 255, 0.3)";
+const BLUE_RULE_MUTED = "#0037FF";
 
 // Perfect-fourth ramp, port of RAMP values for 72dpi PDF use.
 const RAMP = {
@@ -91,7 +91,6 @@ const styles = StyleSheet.create({
   periodText: {
     fontSize: RAMP.xs,
     color: BLUE,
-    opacity: 0.55,
     marginBottom: 14,
   },
   statRow: {
@@ -125,12 +124,10 @@ const styles = StyleSheet.create({
     fontSize: RAMP.xs,
     fontWeight: 400,
     color: BLUE,
-    opacity: 0.55,
   },
   statSuffix: {
     fontSize: RAMP.xs,
     color: BLUE,
-    opacity: 0.5,
     marginTop: 3,
   },
   trendWrap: {
@@ -178,7 +175,6 @@ const styles = StyleSheet.create({
   reviewScoreLabel: {
     fontSize: RAMP.xs,
     color: BLUE,
-    opacity: 0.55,
   },
   reviewText: {
     fontSize: RAMP.xs,
@@ -304,7 +300,6 @@ export default function ReportPDF({
                           style={{
                             ...styles.trendBar,
                             height: h,
-                            opacity: total === 0 ? 0.15 : 0.85,
                           }}
                         />
                       );

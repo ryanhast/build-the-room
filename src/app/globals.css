@@ -76,8 +76,11 @@ body {
   color: var(--color-editorial-blue);
   border-radius: 0; /* rules, not pills */
 }
+/* Placeholders: full-blue text, italic so typed input is still
+   visually distinguishable without introducing a tonal shade. */
 .editorial-canvas input::placeholder,
 .editorial-canvas textarea::placeholder {
   color: var(--color-editorial-blue);
-  opacity: 0.45;
+  font-style: italic;
+  opacity: 1;
 }

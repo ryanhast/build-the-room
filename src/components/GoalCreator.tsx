@@ -5,10 +5,9 @@ import { createClient } from "@/lib/supabase";
 import { COLORS, RAMP } from "@/lib/type-scale";
 import EditorialModal from "@/components/editorial/EditorialModal";
 import EditorialLabel from "@/components/editorial/EditorialLabel";
-import GoalColorRule from "@/components/editorial/GoalColorRule";
 import type { Goal, CardModule } from "@/lib/types";
 
-const FAINT = `1px solid rgba(0,55,255,0.2)`;
+const FAINT = `1px solid ${COLORS.blue}`;
 
 const CARD_OPTIONS: {
   id: CardModule;
@@ -60,17 +59,6 @@ const CARD_OPTIONS: {
   },
 ];
 
-const COLOR_OPTIONS = [
-  "#FFE500",
-  "#E85D3A",
-  "#C8C84B",
-  "#C5E8D5",
-  "#B8D4E8",
-  "#E8C5D8",
-  "#D4C5E2",
-  "#E8DCCC",
-];
-
 interface GoalCreatorProps {
   isOpen: boolean;
   onClose: () => void;
@@ -88,7 +76,6 @@ export default function GoalCreator({
   const [shortName, setShortName] = useState("");
   const [measurement, setMeasurement] = useState("");
   const [deadline, setDeadline] = useState("");
-  const [color, setColor] = useState("#FFE500");
   const [enabledCards, setEnabledCards] = useState<CardModule[]>(
     CARD_OPTIONS.filter((c) => c.defaultOn).map((c) => c.id)
   );
@@ -113,7 +100,6 @@ export default function GoalCreator({
         short_name: shortName.trim() || null,
         measurement: measurement.trim() || null,
         deadline: deadline || null,
-        color,
         enabled_cards: enabledCards,
       })
       .select()
@@ -126,7 +112,6 @@ export default function GoalCreator({
       setShortName("");
       setMeasurement("");
       setDeadline("");
-      setColor("#FFE500");
       setEnabledCards(CARD_OPTIONS.filter((c) => c.defaultOn).map((c) => c.id));
       onCreated(data);
       onClose();
@@ -174,36 +159,6 @@ export default function GoalCreator({
         />
       </div>
 
-      {/* Color picker */}
-      <div style={{ marginBottom: 28 }}>
-        <EditorialLabel>Accent color</EditorialLabel>
-        <div style={{ display: "flex", gap: 10, marginTop: 10, flexWrap: "wrap" }}>
-          {COLOR_OPTIONS.map((c) => {
-            const selected = color === c;
-            return (
-              <button
-                key={c}
-                onClick={() => setColor(c)}
-                aria-label={`Pick color ${c}`}
-                style={{
-                  width: 28,
-                  height: 28,
-                  padding: 0,
-                  background: c,
-                  border: selected ? `2px solid ${COLORS.blue}` : `1px solid rgba(0,55,255,0.3)`,
-                  borderRadius: 999,
-                  cursor: "pointer",
-                  outline: selected ? `2px solid ${COLORS.bg}` : "none",
-                  outlineOffset: selected ? -4 : 0,
-                  transform: selected ? "scale(1.1)" : "scale(1)",
-                  transition: "transform 150ms",
-                }}
-              />
-            );
-          })}
-        </div>
-      </div>
-
       {/* Step 2: Choose cards */}
       <div style={{ marginBottom: 28 }}>
         <EditorialLabel>Choose your cards</EditorialLabel>
@@ -225,7 +180,6 @@ export default function GoalCreator({
                   borderBottom: i === CARD_OPTIONS.length - 1 ? "none" : FAINT,
                   cursor: "pointer",
                   textAlign: "left",
-                  opacity: isOn ? 1 : 0.55,
                   color: COLORS.blue,
                 }}
               >
@@ -253,13 +207,13 @@ export default function GoalCreator({
                 </span>
                 <div>
                   <p style={{ fontSize: RAMP.md, fontWeight: 500, margin: 0 }}>{card.label}</p>
-                  <p style={{ fontSize: RAMP.xs, opacity: 0.7, margin: "2px 0 0" }}>{card.description}</p>
+                  <p style={{ fontSize: RAMP.xs, margin: "2px 0 0" }}>{card.description}</p>
                 </div>
               </button>
             );
           })}
         </div>
-        <p style={{ fontSize: RAMP.xs, opacity: 0.6, marginTop: 10 }}>
+        <p style={{ fontSize: RAMP.xs, marginTop: 10 }}>
           Weekly Review always appears regardless.
         </p>
       </div>
@@ -276,13 +230,12 @@ export default function GoalCreator({
           borderBottom: FAINT,
         }}
       >
-        <GoalColorRule color={color} height={RAMP.lg} />
         <div style={{ minWidth: 0 }}>
           <p style={{ fontSize: RAMP.lg, fontWeight: 700, margin: 0, letterSpacing: "-0.01em" }}>
             {title || "Your goal title"}
           </p>
           {measurement && (
-            <p style={{ fontSize: RAMP.sm, opacity: 0.7, margin: "4px 0 0", lineHeight: 1.3 }}>
+            <p style={{ fontSize: RAMP.sm, margin: "4px 0 0", lineHeight: 1.3 }}>
               {measurement}
             </p>
           )}
@@ -301,7 +254,6 @@ export default function GoalCreator({
           color: COLORS.bg,
           border: "none",
           cursor: !title.trim() || saving ? "not-allowed" : "pointer",
-          opacity: !title.trim() || saving ? 0.4 : 1,
         }}
       >
         {saving ? "Creating…" : "Create goal"}

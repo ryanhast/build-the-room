@@ -71,7 +71,6 @@ export default function ExportPDFButton({
         color: COLORS.blue,
         border: `1px solid ${COLORS.blue}`,
         cursor: disabled ? "not-allowed" : "pointer",
-        opacity: disabled ? 0.35 : 1,
         borderRadius: 0,
       }}
     >
