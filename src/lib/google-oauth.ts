@@ -9,8 +9,20 @@ export const SCOPES = [
   "openid",
   "email",
   "https://www.googleapis.com/auth/calendar.readonly",
+  "https://www.googleapis.com/auth/calendar.events",
   "https://www.googleapis.com/auth/gmail.readonly",
 ];
+
+// Used to detect whether a stored google_accounts row has been granted
+// the write scope needed to create calendar events. Old connections
+// won't have it — prompt the user to reconnect.
+export const CALENDAR_WRITE_SCOPE =
+  "https://www.googleapis.com/auth/calendar.events";
+
+export function hasCalendarWriteScope(storedScope: string | null | undefined): boolean {
+  if (!storedScope) return false;
+  return storedScope.split(/\s+/).includes(CALENDAR_WRITE_SCOPE);
+}
 
 export function getRedirectUri(): string {
   const base =

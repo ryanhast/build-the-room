@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
+import { Reorder } from "framer-motion";
 import AuthGuard from "@/components/AuthGuard";
 import HomeNav from "@/components/HomeNav";
 import GoalCreator from "@/components/GoalCreator";
@@ -8,11 +9,14 @@ import DailyBriefCard from "@/components/home/DailyBriefCard";
 import WeatherCard from "@/components/home/WeatherCard";
 import NextUpCard from "@/components/home/NextUpCard";
 import PinnedGoalCard from "@/components/home/PinnedGoalCard";
+import UnpinnedGoalRow from "@/components/home/UnpinnedGoalRow";
+import InboxCard from "@/components/home/InboxCard";
 import CalendarCard from "@/components/home/CalendarCard";
 import GmailCard from "@/components/home/GmailCard";
 import EditorialLabel from "@/components/editorial/EditorialLabel";
 import { createClient } from "@/lib/supabase";
 import { seedGoalsIfNeeded } from "@/lib/seed-goals";
+import { persistGoalOrder } from "@/lib/reorder-goals";
 import { COLORS, RAMP, CLAMP } from "@/lib/type-scale";
 import type { Goal } from "@/lib/types";
 import type { User } from "@supabase/supabase-js";
@@ -96,6 +100,24 @@ function HomeContent({ user }: { user: User }) {
   const pinnedGoals = goals.filter((g) => g.pinned_to_home !== false);
   const unpinnedGoals = goals.filter((g) => g.pinned_to_home === false);
 
+  function handlePinnedReorder(newPinned: Goal[]) {
+    const newAll = [...newPinned, ...unpinnedGoals];
+    setGoals(newAll);
+    persistGoalOrder(
+      supabase,
+      newAll.map((g) => g.id)
+    );
+  }
+
+  function handleUnpinnedReorder(newUnpinned: Goal[]) {
+    const newAll = [...pinnedGoals, ...newUnpinned];
+    setGoals(newAll);
+    persistGoalOrder(
+      supabase,
+      newAll.map((g) => g.id)
+    );
+  }
+
   return (
     <main className="editorial-canvas min-h-screen">
       <HomeNav />
@@ -112,42 +134,52 @@ function HomeContent({ user }: { user: User }) {
         {/* Daily Brief — hero section directly under the Weather row */}
         <DailyBriefCard />
 
+        {/* Inbox — pinned above all goals. Unassigned tasks live here. */}
+        <section style={{ paddingTop: 32, borderBottom: RULE }}>
+          <InboxCard userId={user.id} />
+        </section>
+
         {/* Pinned goals — editorial row list, tap-through to each goal. */}
         {pinnedGoals.length > 0 && (
           <section style={{ paddingTop: 32, borderBottom: RULE }}>
             <EditorialLabel>Your goals</EditorialLabel>
-            <div style={{ marginTop: 8 }}>
+            <Reorder.Group
+              axis="y"
+              values={pinnedGoals}
+              onReorder={handlePinnedReorder}
+              style={{ listStyle: "none", padding: 0, margin: "8px 0 0" }}
+            >
               {pinnedGoals.map((goal) => (
                 <PinnedGoalCard key={goal.id} goal={goal} />
               ))}
-              {/* + New goal — same row treatment as pinned goals, just the plus */}
-              <button
-                onClick={() => setShowCreator(true)}
-                aria-label="New goal"
+            </Reorder.Group>
+            {/* + New goal — same row treatment as pinned goals, just the plus */}
+            <button
+              onClick={() => setShowCreator(true)}
+              aria-label="New goal"
+              style={{
+                width: "100%",
+                padding: "20px 0",
+                background: "transparent",
+                border: "none",
+                color: COLORS.blue,
+                cursor: "pointer",
+                textAlign: "left",
+              }}
+            >
+              <h3
                 style={{
-                  width: "100%",
-                  padding: "20px 0",
-                  background: "transparent",
-                  border: "none",
+                  fontSize: CLAMP.goalRow,
+                  fontWeight: 700,
+                  lineHeight: 0.95,
+                  letterSpacing: "-0.02em",
                   color: COLORS.blue,
-                  cursor: "pointer",
-                  textAlign: "left",
+                  margin: 0,
                 }}
               >
-                <h3
-                  style={{
-                    fontSize: CLAMP.goalRow,
-                    fontWeight: 700,
-                    lineHeight: 0.95,
-                    letterSpacing: "-0.02em",
-                    color: COLORS.blue,
-                    margin: 0,
-                  }}
-                >
-                  +
-                </h3>
-              </button>
-            </div>
+                +
+              </h3>
+            </button>
           </section>
         )}
 
@@ -155,30 +187,20 @@ function HomeContent({ user }: { user: User }) {
         {unpinnedGoals.length > 0 && (
           <section style={{ paddingTop: 28, paddingBottom: 28, borderBottom: RULE }}>
             <EditorialLabel>More goals</EditorialLabel>
-            <div style={{ marginTop: 8 }}>
+            <Reorder.Group
+              axis="y"
+              values={unpinnedGoals}
+              onReorder={handleUnpinnedReorder}
+              style={{ listStyle: "none", padding: 0, margin: "8px 0 0" }}
+            >
               {unpinnedGoals.map((goal, i) => (
-                <a
+                <UnpinnedGoalRow
                   key={goal.id}
-                  href={`/goal/${goal.id}`}
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    gap: 12,
-                    padding: "12px 0",
-                    color: COLORS.blue,
-                    textDecoration: "none",
-                    borderBottom: i === unpinnedGoals.length - 1 ? "none" : `1px solid ${COLORS.blue}`,
-                  }}
-                >
-                  <span style={{ fontSize: RAMP.sm, flex: 1 }}>
-                    {goal.short_name || goal.title}
-                  </span>
-                  <svg width="12" height="12" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-                    <polyline points="5 2 10 7 5 12" />
-                  </svg>
-                </a>
+                  goal={goal}
+                  showDivider={i !== unpinnedGoals.length - 1}
+                />
               ))}
-            </div>
+            </Reorder.Group>
           </section>
         )}
 

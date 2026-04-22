@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import { createClient } from "@/lib/supabase";
 import { getDateFields } from "@/lib/dates";
@@ -8,6 +8,10 @@ import { COLORS, RAMP } from "@/lib/type-scale";
 import EditorialLabel from "./editorial/EditorialLabel";
 import type { Task } from "@/lib/types";
 import AnimatedNumber from "./AnimatedNumber";
+import CalendarPreview, {
+  type CalendarPreviewValue,
+} from "./tasks/CalendarPreview";
+import { parseWithFallback, localIsoToUtcIso } from "@/lib/parse-datetime";
 
 const summaryStat: React.CSSProperties = {
   fontSize: RAMP.xl,
@@ -77,19 +81,23 @@ export function TasksDetail({
   goalId,
 }: {
   userId: string;
-  goalId: string;
+  goalId: string | null;
 }) {
   const [tasks, setTasks] = useState<Task[]>([]);
   const [input, setInput] = useState("");
   const [showCompleted, setShowCompleted] = useState(false);
+  const [preview, setPreview] = useState<CalendarPreviewValue | null>(null);
+  const [calendarNotice, setCalendarNotice] = useState<string | null>(null);
+  const parseSeqRef = useRef(0);
   const supabase = createClient();
 
   useEffect(() => {
-    supabase
+    const query = supabase
       .from("tasks")
       .select("*")
-      .eq("user_id", userId)
-      .eq("goal_id", goalId)
+      .eq("user_id", userId);
+    const scoped = goalId === null ? query.is("goal_id", null) : query.eq("goal_id", goalId);
+    scoped
       .order("completed", { ascending: true })
       .order("created_at", { ascending: false })
       .then(({ data }: any) => {
@@ -97,28 +105,113 @@ export function TasksDetail({
       });
   }, [supabase, userId, goalId]);
 
+  // Debounced NL date parsing: runs 250ms after the last keystroke.
+  useEffect(() => {
+    const text = input.trim();
+    if (text.length < 3) {
+      setPreview(null);
+      return;
+    }
+    const seq = ++parseSeqRef.current;
+    const handle = setTimeout(async () => {
+      const parsed = await parseWithFallback(text);
+      if (seq !== parseSeqRef.current) return;
+      if (!parsed) {
+        setPreview(null);
+        return;
+      }
+      setPreview({
+        enabled: true,
+        localIso: parsed.localIso,
+        allDay: parsed.allDay,
+      });
+    }, 250);
+    return () => clearTimeout(handle);
+  }, [input]);
+
   async function addTask() {
     const text = input.trim();
     if (!text) return;
-    const optimistic: Task = {
-      id: crypto.randomUUID(),
-      user_id: userId,
-      goal_id: goalId,
-      text,
-      completed: false,
-      completed_at: null,
-      sort_order: 0,
-      created_at: new Date().toISOString(),
-    };
-    setTasks((prev) => [optimistic, ...prev]);
-    setInput("");
 
-    const { error } = await supabase.from("tasks").insert({
-      user_id: userId,
-      goal_id: goalId,
-      text,
-    });
-    if (error) setTasks((prev) => prev.filter((t) => t.id !== optimistic.id));
+    const activePreview = preview?.enabled ? preview : null;
+    const scheduledUtc = activePreview
+      ? activePreview.allDay
+        ? `${activePreview.localIso.slice(0, 10)}T00:00:00Z`
+        : localIsoToUtcIso(activePreview.localIso)
+      : null;
+
+    setInput("");
+    setPreview(null);
+
+    const { data: inserted, error } = await supabase
+      .from("tasks")
+      .insert({
+        user_id: userId,
+        goal_id: goalId,
+        text,
+        scheduled_at: scheduledUtc,
+        all_day: activePreview?.allDay ?? false,
+      })
+      .select()
+      .single();
+
+    if (error || !inserted) return;
+
+    const newTask = inserted as Task;
+    setTasks((prev) => [newTask, ...prev]);
+
+    if (activePreview) {
+      try {
+        const res = await fetch("/api/calendar/events", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            summary: text,
+            start: activePreview.allDay
+              ? activePreview.localIso.slice(0, 10)
+              : scheduledUtc,
+            allDay: activePreview.allDay,
+          }),
+        });
+        if (res.ok) {
+          const body = (await res.json()) as {
+            eventId: string;
+            calendarId: string;
+          };
+          await supabase
+            .from("tasks")
+            .update({
+              google_event_id: body.eventId,
+              google_calendar_id: body.calendarId,
+            })
+            .eq("id", newTask.id);
+          setTasks((prev) =>
+            prev.map((t) =>
+              t.id === newTask.id
+                ? {
+                    ...t,
+                    google_event_id: body.eventId,
+                    google_calendar_id: body.calendarId,
+                  }
+                : t
+            )
+          );
+        } else {
+          const bodyText = await res.text();
+          console.warn("calendar create failed", bodyText);
+          if (res.status === 412) {
+            setCalendarNotice(
+              "Calendar write permission not granted. Reconnect Google Calendar to enable event creation."
+            );
+          } else {
+            setCalendarNotice("Couldn't create calendar event. Task saved.");
+          }
+        }
+      } catch (e) {
+        console.warn("calendar create error", e);
+        setCalendarNotice("Couldn't reach calendar. Task saved.");
+      }
+    }
   }
 
   async function toggleTask(task: Task) {
@@ -161,7 +254,16 @@ export function TasksDetail({
   }
 
   async function deleteTask(id: string) {
+    const target = tasks.find((t) => t.id === id);
     setTasks((prev) => prev.filter((t) => t.id !== id));
+    if (target?.google_event_id) {
+      const calendarId = target.google_calendar_id || "primary";
+      // Fire-and-forget; swallow errors (calendar sync is best-effort).
+      fetch(
+        `/api/calendar/events/${encodeURIComponent(target.google_event_id)}?calendarId=${encodeURIComponent(calendarId)}`,
+        { method: "DELETE" }
+      ).catch((e) => console.warn("calendar delete error", e));
+    }
     await supabase.from("tasks").delete().eq("id", id);
   }
 
@@ -181,6 +283,41 @@ export function TasksDetail({
           style={inputStyle}
           autoFocus
         />
+        {preview && (
+          <CalendarPreview value={preview} onChange={setPreview} />
+        )}
+        {calendarNotice && (
+          <div
+            role="status"
+            style={{
+              marginTop: 10,
+              padding: "10px 12px",
+              border: `1px solid ${COLORS.blue}`,
+              fontSize: RAMP.xs,
+              color: COLORS.blue,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: 12,
+            }}
+          >
+            <span>{calendarNotice}</span>
+            <button
+              onClick={() => setCalendarNotice(null)}
+              aria-label="Dismiss"
+              style={{
+                background: "transparent",
+                border: "none",
+                color: COLORS.blue,
+                cursor: "pointer",
+                padding: 0,
+                fontSize: RAMP.sm,
+              }}
+            >
+              ×
+            </button>
+          </div>
+        )}
         <button
           onClick={addTask}
           disabled={!input.trim()}

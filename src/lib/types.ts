@@ -218,6 +218,10 @@ export interface Task {
   completed: boolean;
   completed_at: string | null;
   sort_order: number;
+  scheduled_at: string | null;
+  all_day: boolean;
+  google_event_id: string | null;
+  google_calendar_id: string | null;
   created_at: string;
 }
 
