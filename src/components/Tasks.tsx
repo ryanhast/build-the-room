@@ -79,31 +79,55 @@ export function TasksCard({
 export function TasksDetail({
   userId,
   goalId,
+  scope,
 }: {
   userId: string;
+  /** Target goal for new tasks added from this view. null = Inbox. */
   goalId: string | null;
+  /** Fetch scope. "all" lists every task across the user; undefined scopes to goalId. */
+  scope?: "all";
 }) {
   const [tasks, setTasks] = useState<Task[]>([]);
   const [input, setInput] = useState("");
   const [showCompleted, setShowCompleted] = useState(false);
   const [preview, setPreview] = useState<CalendarPreviewValue | null>(null);
   const [calendarNotice, setCalendarNotice] = useState<string | null>(null);
+  const [goalTags, setGoalTags] = useState<Map<string, string>>(new Map());
   const parseSeqRef = useRef(0);
   const supabase = createClient();
 
   useEffect(() => {
-    const query = supabase
-      .from("tasks")
-      .select("*")
-      .eq("user_id", userId);
-    const scoped = goalId === null ? query.is("goal_id", null) : query.eq("goal_id", goalId);
+    const base = supabase.from("tasks").select("*").eq("user_id", userId);
+    const scoped =
+      scope === "all"
+        ? base
+        : goalId === null
+          ? base.is("goal_id", null)
+          : base.eq("goal_id", goalId);
     scoped
       .order("completed", { ascending: true })
       .order("created_at", { ascending: false })
       .then(({ data }: any) => {
         if (data) setTasks(data);
       });
-  }, [supabase, userId, goalId]);
+  }, [supabase, userId, goalId, scope]);
+
+  // When showing all tasks, fetch a goal-id → short_name map for row tags.
+  useEffect(() => {
+    if (scope !== "all") return;
+    supabase
+      .from("goals")
+      .select("id, short_name, title")
+      .eq("user_id", userId)
+      .then(({ data }: any) => {
+        if (!data) return;
+        const next = new Map<string, string>();
+        for (const g of data as { id: string; short_name: string | null; title: string }[]) {
+          next.set(g.id, g.short_name || g.title);
+        }
+        setGoalTags(next);
+      });
+  }, [supabase, userId, scope]);
 
   // Debounced NL date parsing: runs 250ms after the last keystroke.
   useEffect(() => {
@@ -353,6 +377,17 @@ export function TasksDetail({
             <Checkbox checked={false} onClick={() => toggleTask(task)} />
             <p style={{ flex: 1, fontSize: RAMP.sm, margin: 0, lineHeight: 1.4, minWidth: 0 }}>
               {task.text}
+              {scope === "all" && (
+                <span
+                  style={{
+                    fontSize: RAMP.xs,
+                    color: COLORS.blue,
+                    marginLeft: 8,
+                  }}
+                >
+                  · {task.goal_id ? goalTags.get(task.goal_id) ?? "Unknown" : "Inbox"}
+                </span>
+              )}
             </p>
             <button
               onClick={() => deleteTask(task.id)}

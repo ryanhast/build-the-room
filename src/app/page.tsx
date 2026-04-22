@@ -10,7 +10,6 @@ import WeatherCard from "@/components/home/WeatherCard";
 import NextUpCard from "@/components/home/NextUpCard";
 import PinnedGoalCard from "@/components/home/PinnedGoalCard";
 import UnpinnedGoalRow from "@/components/home/UnpinnedGoalRow";
-import InboxCard from "@/components/home/InboxCard";
 import CalendarCard from "@/components/home/CalendarCard";
 import GmailCard from "@/components/home/GmailCard";
 import EditorialLabel from "@/components/editorial/EditorialLabel";
@@ -132,12 +131,7 @@ function HomeContent({ user }: { user: User }) {
         </section>
 
         {/* Daily Brief — hero section directly under the Weather row */}
-        <DailyBriefCard />
-
-        {/* Inbox — pinned above all goals. Unassigned tasks live here. */}
-        <section style={{ paddingTop: 32, borderBottom: RULE }}>
-          <InboxCard userId={user.id} />
-        </section>
+        <DailyBriefCard userId={user.id} />
 
         {/* Pinned goals — editorial row list, tap-through to each goal. */}
         {pinnedGoals.length > 0 && (

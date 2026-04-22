@@ -12,6 +12,8 @@ import type {
 import { createClient } from "@/lib/supabase";
 import { COLORS, RAMP, CLAMP } from "@/lib/type-scale";
 import EditorialLabel from "@/components/editorial/EditorialLabel";
+import EditorialDetail from "@/components/editorial/EditorialDetail";
+import { TasksDetail } from "@/components/Tasks";
 
 // After a task is checked, keep the line-through visible for this long before
 // rotating it out and pulling the next queued task into its slot. Long enough
@@ -169,11 +171,12 @@ function OverdueRow({
   return <div style={style}>{inner}</div>;
 }
 
-export default function DailyBriefCard() {
+export default function DailyBriefCard({ userId }: { userId: string }) {
   const [brief, setBrief] = useState<DailyBrief | null>(null);
   const [loading, setLoading] = useState(true);
   const [completedIds, setCompletedIds] = useState<Set<string>>(new Set());
   const [hiddenIds, setHiddenIds] = useState<Set<string>>(new Set());
+  const [addOpen, setAddOpen] = useState(false);
   const rotateTimers = useRef<Map<string, ReturnType<typeof setTimeout>>>(new Map());
   const supabase = createClient();
 
@@ -267,13 +270,23 @@ export default function DailyBriefCard() {
         <p style={{ fontSize: RAMP.md, color: COLORS.blue, margin: "12px 0 0" }}>
           Brief unavailable.
         </p>
-      ) : !hasContent ? (
-        <p style={{ fontSize: CLAMP.synthesis, color: COLORS.blue, margin: "16px 0 0", lineHeight: 1.3, maxWidth: 720 }}>
-          Clean slate today. Nothing overdue, no fires.
-        </p>
       ) : (
         <>
-          {brief.synthesis && (
+          {!hasContent && (
+            <p
+              style={{
+                fontSize: CLAMP.synthesis,
+                color: COLORS.blue,
+                margin: "16px 0 32px",
+                lineHeight: 1.3,
+                maxWidth: 720,
+              }}
+            >
+              Clean slate today. Nothing overdue, no fires.
+            </p>
+          )}
+
+          {hasContent && brief.synthesis && (
             <p
               style={{
                 fontSize: CLAMP.synthesis,
@@ -287,9 +300,33 @@ export default function DailyBriefCard() {
             </p>
           )}
 
-          {tasks.length > 0 && (
-            <div style={{ marginBottom: 24 }}>
+          <div style={{ marginBottom: 24 }}>
+            <div
+              style={{
+                display: "flex",
+                alignItems: "baseline",
+                justifyContent: "space-between",
+                gap: 12,
+              }}
+            >
               <EditorialLabel>Tasks</EditorialLabel>
+              <button
+                onClick={() => setAddOpen(true)}
+                style={{
+                  fontSize: RAMP.xs,
+                  fontWeight: 500,
+                  color: COLORS.blue,
+                  background: "transparent",
+                  border: "none",
+                  padding: 0,
+                  cursor: "pointer",
+                  lineHeight: 1.2,
+                }}
+              >
+                + add a task
+              </button>
+            </div>
+            {tasks.length > 0 && (
               <div style={{ marginTop: 10 }}>
                 {tasks.map((t, i) => (
                   <div
@@ -307,8 +344,8 @@ export default function DailyBriefCard() {
                   </div>
                 ))}
               </div>
-            </div>
-          )}
+            )}
+          </div>
 
           {(overdueMoments.length > 0 || overdueContacts.length > 0) && (
             <div style={{ marginBottom: 24 }}>
@@ -499,6 +536,14 @@ export default function DailyBriefCard() {
           Updated {formatRelativeTime(brief.generatedAt)}
         </p>
       )}
+
+      <EditorialDetail
+        isOpen={addOpen}
+        onClose={() => setAddOpen(false)}
+        title="Tasks"
+      >
+        <TasksDetail userId={userId} goalId={null} scope="all" />
+      </EditorialDetail>
     </section>
   );
 }

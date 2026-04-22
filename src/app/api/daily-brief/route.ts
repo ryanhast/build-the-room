@@ -93,21 +93,27 @@ export async function GET(request: Request) {
   const today = formatDateISO(new Date());
 
   // Fetch all active goals so we can resolve goal_id → {short_name, color}
-  // without repeated round-trips.
+  // without repeated round-trips. sort_order drives how we surface tasks,
+  // moments, and contacts in the brief — top goal's items first.
   const { data: goalRows } = await supabase
     .from("goals")
-    .select("id, title, short_name, color")
+    .select("id, title, short_name, color, sort_order")
     .eq("user_id", user.id)
     .eq("active", true);
 
   const goalById = new Map<string, BriefGoalRef>();
-  for (const g of (goalRows as { id: string; title: string; short_name: string | null; color: string }[]) || []) {
+  const goalOrderById = new Map<string, number>();
+  for (const g of (goalRows as { id: string; title: string; short_name: string | null; color: string; sort_order: number }[]) || []) {
     goalById.set(g.id, {
       id: g.id,
       shortName: g.short_name || g.title,
       color: g.color,
     });
+    goalOrderById.set(g.id, g.sort_order);
   }
+  // Tasks without a goal (Inbox) sort after all goal-linked items.
+  const priorityOf = (goalId: string | null): number =>
+    goalId ? (goalOrderById.get(goalId) ?? Number.MAX_SAFE_INTEGER) : Number.MAX_SAFE_INTEGER;
 
   const [momentsRes, tasksRes, contactsRes, goalsRes, milestonesRes] = await Promise.all([
     // Overdue networking moments (planned in past, still incomplete)
@@ -162,9 +168,28 @@ export async function GET(request: Request) {
   if (goalsRes.error) console.error("daily-brief goals error:", goalsRes.error);
   if (milestonesRes.error) console.error("daily-brief milestones error:", milestonesRes.error);
 
-  const momentsAll = (momentsRes.data as { id: string; person_name: string; planned_date: string; goal_id: string | null }[]) || [];
-  const tasksAll = (tasksRes.data as { id: string; text: string; goal_id: string | null }[]) || [];
-  const contactsAll = (contactsRes.data as { id: string; name: string; next_reach_out: string; goal_id: string | null }[]) || [];
+  const momentsAll = ((momentsRes.data as { id: string; person_name: string; planned_date: string; goal_id: string | null }[]) || [])
+    .slice()
+    .sort((a, b) => {
+      const p = priorityOf(a.goal_id) - priorityOf(b.goal_id);
+      if (p !== 0) return p;
+      return a.planned_date.localeCompare(b.planned_date);
+    });
+  const tasksAll = ((tasksRes.data as { id: string; text: string; goal_id: string | null; created_at?: string }[]) || [])
+    .slice()
+    .sort((a, b) => {
+      const p = priorityOf(a.goal_id) - priorityOf(b.goal_id);
+      if (p !== 0) return p;
+      // Preserve the fetched "newest first" order within a priority bucket.
+      return 0;
+    });
+  const contactsAll = ((contactsRes.data as { id: string; name: string; next_reach_out: string; goal_id: string | null }[]) || [])
+    .slice()
+    .sort((a, b) => {
+      const p = priorityOf(a.goal_id) - priorityOf(b.goal_id);
+      if (p !== 0) return p;
+      return a.next_reach_out.localeCompare(b.next_reach_out);
+    });
 
   const overdueMoments = momentsAll.length;
   const pendingTasks = tasksAll.length;
