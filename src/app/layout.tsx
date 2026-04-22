@@ -16,8 +16,13 @@ const dmSans = DM_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "Build the Room",
+  title: "Terror Reduction",
   description: "Private goal tracking",
+  appleWebApp: {
+    title: "Terror Reduction",
+    capable: true,
+    statusBarStyle: "default",
+  },
 };
 
 export const viewport: Viewport = {

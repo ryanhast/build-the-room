@@ -1,74 +1,22 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { Reorder, useDragControls } from "framer-motion";
 import { daysUntil } from "@/lib/dates";
 import { COLORS, RAMP, CLAMP } from "@/lib/type-scale";
+import { useLongPressDrag } from "@/lib/use-long-press-drag";
 import type { Goal } from "@/lib/types";
 
-const LONG_PRESS_MS = 450;
-const MOVE_CANCEL_PX = 8;
-
 /**
- * Editorial-style goal row. Blue-on-white, no color fill, no color rule —
- * hierarchy comes from size + weight. Days-left countdown right-aligned.
- * Whole row is clickable to the goal detail; tap-and-hold initiates a
- * drag to reorder inside a Reorder.Group.
+ * Editorial-style goal row. Tap to open the goal detail; tap-and-hold to
+ * grab the row (small scale + shadow), then drag vertically to reorder.
  */
 export default function PinnedGoalCard({ goal }: { goal: Goal }) {
   const days = goal.deadline ? Math.max(0, daysUntil(goal.deadline)) : null;
   const controls = useDragControls();
   const [dragging, setDragging] = useState(false);
-  const press = useRef({
-    timer: null as number | null,
-    fired: false,
-    startX: 0,
-    startY: 0,
-  });
-
-  function onPointerDown(e: React.PointerEvent) {
-    const s = press.current;
-    s.fired = false;
-    s.startX = e.clientX;
-    s.startY = e.clientY;
-    if (s.timer) window.clearTimeout(s.timer);
-    const nativeEvent = e.nativeEvent;
-    s.timer = window.setTimeout(() => {
-      s.fired = true;
-      controls.start(nativeEvent);
-      if (typeof navigator !== "undefined" && "vibrate" in navigator) {
-        navigator.vibrate?.(15);
-      }
-    }, LONG_PRESS_MS);
-  }
-
-  function onPointerMove(e: React.PointerEvent) {
-    const s = press.current;
-    if (!s.timer || s.fired) return;
-    if (
-      Math.abs(e.clientX - s.startX) > MOVE_CANCEL_PX ||
-      Math.abs(e.clientY - s.startY) > MOVE_CANCEL_PX
-    ) {
-      window.clearTimeout(s.timer);
-      s.timer = null;
-    }
-  }
-
-  function cancelPress() {
-    const s = press.current;
-    if (s.timer) {
-      window.clearTimeout(s.timer);
-      s.timer = null;
-    }
-  }
-
-  function onLinkClick(e: React.MouseEvent) {
-    if (press.current.fired || dragging) {
-      e.preventDefault();
-      press.current.fired = false;
-    }
-  }
+  const { pressHandlers, suppressClickIfPressed } = useLongPressDrag(controls);
 
   return (
     <Reorder.Item
@@ -78,21 +26,26 @@ export default function PinnedGoalCard({ goal }: { goal: Goal }) {
       dragControls={controls}
       onDragStart={() => setDragging(true)}
       onDragEnd={() => setDragging(false)}
+      animate={{
+        scale: dragging ? 1.04 : 1,
+        boxShadow: dragging
+          ? "0 14px 32px rgba(0, 55, 255, 0.18)"
+          : "0 0 0 rgba(0, 55, 255, 0)",
+      }}
+      transition={{ type: "spring", stiffness: 350, damping: 28 }}
       style={{
         borderBottom: `1px solid ${COLORS.blue}`,
         background: COLORS.bg,
-        touchAction: "pan-y",
+        position: "relative",
+        zIndex: dragging ? 5 : 1,
+        touchAction: dragging ? "none" : "pan-y",
       }}
     >
       <Link
         href={`/goal/${goal.id}`}
         draggable={false}
-        onClick={onLinkClick}
-        onPointerDown={onPointerDown}
-        onPointerMove={onPointerMove}
-        onPointerUp={cancelPress}
-        onPointerCancel={cancelPress}
-        onPointerLeave={cancelPress}
+        onClick={suppressClickIfPressed}
+        {...pressHandlers}
         style={{
           display: "grid",
           gridTemplateColumns: "1fr auto",
@@ -104,6 +57,7 @@ export default function PinnedGoalCard({ goal }: { goal: Goal }) {
           WebkitUserSelect: "none",
           userSelect: "none",
           WebkitTouchCallout: "none",
+          WebkitTapHighlightColor: "transparent",
           cursor: dragging ? "grabbing" : "pointer",
         }}
       >

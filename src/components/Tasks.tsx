@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
-import { motion } from "framer-motion";
+import { motion, Reorder, useDragControls } from "framer-motion";
 import { createClient } from "@/lib/supabase";
 import { getDateFields } from "@/lib/dates";
 import { COLORS, RAMP } from "@/lib/type-scale";
@@ -12,6 +12,8 @@ import CalendarPreview, {
   type CalendarPreviewValue,
 } from "./tasks/CalendarPreview";
 import { parseWithFallback, localIsoToUtcIso } from "@/lib/parse-datetime";
+import { persistTaskOrder } from "@/lib/reorder-goals";
+import { useLongPressDrag } from "@/lib/use-long-press-drag";
 
 const summaryStat: React.CSSProperties = {
   fontSize: RAMP.xl,
@@ -29,6 +31,107 @@ const inputStyle: React.CSSProperties = {
   fontSize: RAMP.sm,
   lineHeight: 1.3,
 };
+
+interface PendingTaskRowProps {
+  task: Task;
+  goalTag: string | null;
+  showTag: boolean;
+  isLast: boolean;
+  onToggle: () => void;
+  onDelete: () => void;
+}
+
+function PendingTaskRow({
+  task,
+  goalTag,
+  showTag,
+  isLast,
+  onToggle,
+  onDelete,
+}: PendingTaskRowProps) {
+  const controls = useDragControls();
+  const [dragging, setDragging] = useState(false);
+  const { pressHandlers, suppressClickIfPressed } = useLongPressDrag(controls);
+
+  return (
+    <Reorder.Item
+      value={task}
+      as="div"
+      dragListener={false}
+      dragControls={controls}
+      onDragStart={() => setDragging(true)}
+      onDragEnd={() => setDragging(false)}
+      animate={{
+        scale: dragging ? 1.03 : 1,
+        boxShadow: dragging
+          ? "0 12px 28px rgba(0, 55, 255, 0.18)"
+          : "0 0 0 rgba(0, 55, 255, 0)",
+      }}
+      transition={{ type: "spring", stiffness: 350, damping: 28 }}
+      style={{
+        display: "flex",
+        alignItems: "flex-start",
+        gap: 12,
+        padding: "14px 0",
+        borderBottom: isLast ? "none" : `1px solid ${COLORS.blue}`,
+        background: COLORS.bg,
+        position: "relative",
+        zIndex: dragging ? 5 : 1,
+        touchAction: dragging ? "none" : "pan-y",
+      }}
+    >
+      <Checkbox checked={false} onClick={onToggle} />
+      <p
+        onClick={suppressClickIfPressed}
+        {...pressHandlers}
+        style={{
+          flex: 1,
+          fontSize: RAMP.sm,
+          margin: 0,
+          lineHeight: 1.4,
+          minWidth: 0,
+          WebkitUserSelect: "none",
+          userSelect: "none",
+          WebkitTouchCallout: "none",
+          WebkitTapHighlightColor: "transparent",
+          cursor: dragging ? "grabbing" : "pointer",
+        }}
+      >
+        {task.text}
+        {showTag && (
+          <span
+            style={{
+              fontSize: RAMP.xs,
+              color: COLORS.blue,
+              marginLeft: 8,
+            }}
+          >
+            · {goalTag ?? "Inbox"}
+          </span>
+        )}
+      </p>
+      <button
+        onClick={onDelete}
+        aria-label="Delete"
+        style={{
+          width: 28,
+          height: 28,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          fontSize: RAMP.sm,
+          background: "transparent",
+          color: COLORS.blue,
+          border: "none",
+          cursor: "pointer",
+          flexShrink: 0,
+        }}
+      >
+        ×
+      </button>
+    </Reorder.Item>
+  );
+}
 
 function Checkbox({ checked, onClick }: { checked: boolean; onClick: () => void }) {
   return (
@@ -106,6 +209,7 @@ export function TasksDetail({
           : base.eq("goal_id", goalId);
     scoped
       .order("completed", { ascending: true })
+      .order("sort_order", { ascending: true })
       .order("created_at", { ascending: false })
       .then(({ data }: any) => {
         if (data) setTasks(data);
@@ -277,6 +381,15 @@ export function TasksDetail({
     }
   }
 
+  function handlePendingReorder(newPending: Task[]) {
+    const completedTasks = tasks.filter((t) => t.completed);
+    setTasks([...newPending, ...completedTasks]);
+    persistTaskOrder(
+      supabase,
+      newPending.map((t) => t.id)
+    );
+  }
+
   async function deleteTask(id: string) {
     const target = tasks.find((t) => t.id === id);
     setTasks((prev) => prev.filter((t) => t.id !== id));
@@ -361,56 +474,24 @@ export function TasksDetail({
         </button>
       </div>
 
-      <div>
+      <Reorder.Group
+        axis="y"
+        values={pending}
+        onReorder={handlePendingReorder}
+        style={{ listStyle: "none", padding: 0, margin: 0 }}
+      >
         {pending.map((task, i) => (
-          <motion.div
+          <PendingTaskRow
             key={task.id}
-            layout
-            style={{
-              display: "flex",
-              alignItems: "flex-start",
-              gap: 12,
-              padding: "14px 0",
-              borderBottom: i === pending.length - 1 ? "none" : `1px solid ${COLORS.blue}`,
-            }}
-          >
-            <Checkbox checked={false} onClick={() => toggleTask(task)} />
-            <p style={{ flex: 1, fontSize: RAMP.sm, margin: 0, lineHeight: 1.4, minWidth: 0 }}>
-              {task.text}
-              {scope === "all" && (
-                <span
-                  style={{
-                    fontSize: RAMP.xs,
-                    color: COLORS.blue,
-                    marginLeft: 8,
-                  }}
-                >
-                  · {task.goal_id ? goalTags.get(task.goal_id) ?? "Unknown" : "Inbox"}
-                </span>
-              )}
-            </p>
-            <button
-              onClick={() => deleteTask(task.id)}
-              aria-label="Delete"
-              style={{
-                width: 28,
-                height: 28,
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                fontSize: RAMP.sm,
-                background: "transparent",
-                color: COLORS.blue,
-                border: "none",
-                cursor: "pointer",
-                flexShrink: 0,
-              }}
-            >
-              ×
-            </button>
-          </motion.div>
+            task={task}
+            showTag={scope === "all"}
+            goalTag={task.goal_id ? goalTags.get(task.goal_id) ?? null : null}
+            isLast={i === pending.length - 1}
+            onToggle={() => toggleTask(task)}
+            onDelete={() => deleteTask(task.id)}
+          />
         ))}
-      </div>
+      </Reorder.Group>
 
       {pending.length === 0 && completed.length === 0 && (
         <p style={{ fontSize: RAMP.sm, textAlign: "center", marginTop: 16 }}>

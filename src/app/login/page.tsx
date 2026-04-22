@@ -51,7 +51,7 @@ export default function LoginPage() {
             margin: "0 0 8px",
           }}
         >
-          Build the Room
+          Terror Reduction
         </h1>
         <p
           style={{

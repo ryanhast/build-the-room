@@ -125,14 +125,17 @@ export async function GET(request: Request) {
       .not("planned_date", "is", null)
       .lt("planned_date", today)
       .order("planned_date", { ascending: true }),
-    // Open tasks — no due_date on schema, just take recent open ones.
+    // Open tasks. Fetch more than we need, then sort by [goal priority,
+    // task sort_order] in JS so the brief surfaces top-priority goals'
+    // user-ordered tasks first.
     supabase
       .from("tasks")
-      .select("id, text, goal_id")
+      .select("id, text, goal_id, sort_order, created_at")
       .eq("user_id", user.id)
       .eq("completed", false)
+      .order("sort_order", { ascending: true })
       .order("created_at", { ascending: false })
-      .limit(20),
+      .limit(40),
     // Contacts overdue for reach-out
     supabase
       .from("contacts")
@@ -175,13 +178,16 @@ export async function GET(request: Request) {
       if (p !== 0) return p;
       return a.planned_date.localeCompare(b.planned_date);
     });
-  const tasksAll = ((tasksRes.data as { id: string; text: string; goal_id: string | null; created_at?: string }[]) || [])
+  const tasksAll = ((tasksRes.data as { id: string; text: string; goal_id: string | null; sort_order: number; created_at?: string }[]) || [])
     .slice()
     .sort((a, b) => {
       const p = priorityOf(a.goal_id) - priorityOf(b.goal_id);
       if (p !== 0) return p;
-      // Preserve the fetched "newest first" order within a priority bucket.
-      return 0;
+      // Within the same goal, honor the user's drag-reorder priority.
+      const so = (a.sort_order ?? 0) - (b.sort_order ?? 0);
+      if (so !== 0) return so;
+      // Newest first as final tiebreaker.
+      return (b.created_at || "").localeCompare(a.created_at || "");
     });
   const contactsAll = ((contactsRes.data as { id: string; name: string; next_reach_out: string; goal_id: string | null }[]) || [])
     .slice()
