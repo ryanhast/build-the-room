@@ -17,8 +17,9 @@ export default function UnpinnedGoalRow({
   const router = useRouter();
   const controls = useDragControls();
   const [dragging, setDragging] = useState(false);
-  const { ref, pressHandlers, suppressClickIfPressed } =
+  const { ref, grabbed, pressHandlers, suppressClickIfPressed } =
     useLongPressDrag<HTMLDivElement>(controls);
+  const active = grabbed || dragging;
 
   return (
     <Reorder.Item
@@ -29,8 +30,8 @@ export default function UnpinnedGoalRow({
       onDragStart={() => setDragging(true)}
       onDragEnd={() => setDragging(false)}
       animate={{
-        scale: dragging ? 1.04 : 1,
-        boxShadow: dragging
+        scale: active ? 1.04 : 1,
+        boxShadow: active
           ? "0 14px 32px rgba(0, 55, 255, 0.18)"
           : "0 0 0 rgba(0, 55, 255, 0)",
       }}
@@ -39,8 +40,8 @@ export default function UnpinnedGoalRow({
         background: COLORS.bg,
         borderBottom: showDivider ? `1px solid ${COLORS.blue}` : "none",
         position: "relative",
-        zIndex: dragging ? 5 : 1,
-        touchAction: dragging ? "none" : "pan-y",
+        zIndex: active ? 5 : 1,
+        touchAction: active ? "none" : "pan-y",
       }}
     >
       <div
@@ -70,7 +71,7 @@ export default function UnpinnedGoalRow({
           userSelect: "none",
           WebkitTouchCallout: "none",
           WebkitTapHighlightColor: "transparent",
-          cursor: dragging ? "grabbing" : "pointer",
+          cursor: active ? "grabbing" : "pointer",
           touchAction: "pan-y",
         }}
       >

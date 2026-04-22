@@ -23,8 +23,9 @@ export default function PinnedGoalCard({ goal }: { goal: Goal }) {
   const days = goal.deadline ? Math.max(0, daysUntil(goal.deadline)) : null;
   const controls = useDragControls();
   const [dragging, setDragging] = useState(false);
-  const { ref, pressHandlers, suppressClickIfPressed } =
+  const { ref, grabbed, pressHandlers, suppressClickIfPressed } =
     useLongPressDrag<HTMLDivElement>(controls);
+  const active = grabbed || dragging;
 
   return (
     <Reorder.Item
@@ -35,8 +36,8 @@ export default function PinnedGoalCard({ goal }: { goal: Goal }) {
       onDragStart={() => setDragging(true)}
       onDragEnd={() => setDragging(false)}
       animate={{
-        scale: dragging ? 1.04 : 1,
-        boxShadow: dragging
+        scale: active ? 1.04 : 1,
+        boxShadow: active
           ? "0 14px 32px rgba(0, 55, 255, 0.18)"
           : "0 0 0 rgba(0, 55, 255, 0)",
       }}
@@ -45,8 +46,8 @@ export default function PinnedGoalCard({ goal }: { goal: Goal }) {
         borderBottom: `1px solid ${COLORS.blue}`,
         background: COLORS.bg,
         position: "relative",
-        zIndex: dragging ? 5 : 1,
-        touchAction: dragging ? "none" : "pan-y",
+        zIndex: active ? 5 : 1,
+        touchAction: active ? "none" : "pan-y",
       }}
     >
       <div
@@ -77,7 +78,7 @@ export default function PinnedGoalCard({ goal }: { goal: Goal }) {
           userSelect: "none",
           WebkitTouchCallout: "none",
           WebkitTapHighlightColor: "transparent",
-          cursor: dragging ? "grabbing" : "pointer",
+          cursor: active ? "grabbing" : "pointer",
           touchAction: "pan-y",
         }}
       >

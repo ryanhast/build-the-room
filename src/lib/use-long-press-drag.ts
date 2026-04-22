@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { DragControls } from "framer-motion";
 
 const DEFAULT_DELAY_MS = 450;
@@ -27,6 +27,7 @@ export function useLongPressDrag<T extends HTMLElement = HTMLElement>(
   delayMs: number = DEFAULT_DELAY_MS
 ) {
   const ref = useRef<T | null>(null);
+  const [grabbed, setGrabbed] = useState(false);
   const stateRef = useRef({
     timer: null as number | null,
     fired: false,
@@ -72,6 +73,7 @@ export function useLongPressDrag<T extends HTMLElement = HTMLElement>(
       s.timer = window.setTimeout(() => {
         s.timer = null;
         s.fired = true;
+        setGrabbed(true);
         try {
           target.setPointerCapture?.(pointerId);
         } catch {
@@ -102,6 +104,7 @@ export function useLongPressDrag<T extends HTMLElement = HTMLElement>(
 
   const release = useCallback(() => {
     cancel();
+    setGrabbed(false);
     // Defer clearing `fired` so the suppressClickIfPressed handler that
     // runs immediately after pointerup can still see we long-pressed.
     setTimeout(() => {
@@ -118,6 +121,8 @@ export function useLongPressDrag<T extends HTMLElement = HTMLElement>(
 
   return {
     ref,
+    /** True from the moment the long-press timer fires until pointerup or drag end. */
+    grabbed,
     pressHandlers: {
       onPointerDown,
       onPointerMove,

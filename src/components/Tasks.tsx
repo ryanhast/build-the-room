@@ -51,8 +51,9 @@ function PendingTaskRow({
 }: PendingTaskRowProps) {
   const controls = useDragControls();
   const [dragging, setDragging] = useState(false);
-  const { ref, pressHandlers, suppressClickIfPressed } =
+  const { ref, grabbed, pressHandlers, suppressClickIfPressed } =
     useLongPressDrag<HTMLParagraphElement>(controls);
+  const active = grabbed || dragging;
 
   return (
     <Reorder.Item
@@ -63,8 +64,8 @@ function PendingTaskRow({
       onDragStart={() => setDragging(true)}
       onDragEnd={() => setDragging(false)}
       animate={{
-        scale: dragging ? 1.03 : 1,
-        boxShadow: dragging
+        scale: active ? 1.03 : 1,
+        boxShadow: active
           ? "0 12px 28px rgba(0, 55, 255, 0.18)"
           : "0 0 0 rgba(0, 55, 255, 0)",
       }}
@@ -77,8 +78,8 @@ function PendingTaskRow({
         borderBottom: isLast ? "none" : `1px solid ${COLORS.blue}`,
         background: COLORS.bg,
         position: "relative",
-        zIndex: dragging ? 5 : 1,
-        touchAction: dragging ? "none" : "pan-y",
+        zIndex: active ? 5 : 1,
+        touchAction: active ? "none" : "pan-y",
       }}
     >
       <Checkbox checked={false} onClick={onToggle} />
@@ -96,7 +97,7 @@ function PendingTaskRow({
           userSelect: "none",
           WebkitTouchCallout: "none",
           WebkitTapHighlightColor: "transparent",
-          cursor: dragging ? "grabbing" : "pointer",
+          cursor: active ? "grabbing" : "pointer",
           touchAction: "pan-y",
         }}
       >
