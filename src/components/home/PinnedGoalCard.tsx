@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Reorder, useDragControls } from "framer-motion";
 import { daysUntil } from "@/lib/dates";
@@ -11,12 +11,20 @@ import type { Goal } from "@/lib/types";
 /**
  * Editorial-style goal row. Tap to open the goal detail; tap-and-hold to
  * grab the row (small scale + shadow), then drag vertically to reorder.
+ *
+ * iOS notes:
+ * - Render as a plain div (not <a>/<Link>) so iOS doesn't trigger the
+ *   link preview / text-selection callout on long-press.
+ * - The hook attaches a non-passive touchmove listener via the returned
+ *   ref to preventDefault scroll once the long-press fires.
  */
 export default function PinnedGoalCard({ goal }: { goal: Goal }) {
+  const router = useRouter();
   const days = goal.deadline ? Math.max(0, daysUntil(goal.deadline)) : null;
   const controls = useDragControls();
   const [dragging, setDragging] = useState(false);
-  const { pressHandlers, suppressClickIfPressed } = useLongPressDrag(controls);
+  const { ref, pressHandlers, suppressClickIfPressed } =
+    useLongPressDrag<HTMLDivElement>(controls);
 
   return (
     <Reorder.Item
@@ -41,10 +49,21 @@ export default function PinnedGoalCard({ goal }: { goal: Goal }) {
         touchAction: dragging ? "none" : "pan-y",
       }}
     >
-      <Link
-        href={`/goal/${goal.id}`}
-        draggable={false}
-        onClick={suppressClickIfPressed}
+      <div
+        ref={ref}
+        role="link"
+        tabIndex={0}
+        onClick={(e) => {
+          suppressClickIfPressed(e);
+          if (e.defaultPrevented) return;
+          router.push(`/goal/${goal.id}`);
+        }}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            router.push(`/goal/${goal.id}`);
+          }
+        }}
         {...pressHandlers}
         style={{
           display: "grid",
@@ -59,6 +78,7 @@ export default function PinnedGoalCard({ goal }: { goal: Goal }) {
           WebkitTouchCallout: "none",
           WebkitTapHighlightColor: "transparent",
           cursor: dragging ? "grabbing" : "pointer",
+          touchAction: "pan-y",
         }}
       >
         <div style={{ minWidth: 0 }}>
@@ -107,7 +127,7 @@ export default function PinnedGoalCard({ goal }: { goal: Goal }) {
             <p style={{ fontSize: RAMP.xs, margin: 0 }}>No deadline</p>
           )}
         </div>
-      </Link>
+      </div>
     </Reorder.Item>
   );
 }

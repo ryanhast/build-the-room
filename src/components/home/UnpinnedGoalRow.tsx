@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Reorder, useDragControls } from "framer-motion";
 import { COLORS, RAMP } from "@/lib/type-scale";
@@ -14,9 +14,11 @@ export default function UnpinnedGoalRow({
   goal: Goal;
   showDivider: boolean;
 }) {
+  const router = useRouter();
   const controls = useDragControls();
   const [dragging, setDragging] = useState(false);
-  const { pressHandlers, suppressClickIfPressed } = useLongPressDrag(controls);
+  const { ref, pressHandlers, suppressClickIfPressed } =
+    useLongPressDrag<HTMLDivElement>(controls);
 
   return (
     <Reorder.Item
@@ -41,10 +43,21 @@ export default function UnpinnedGoalRow({
         touchAction: dragging ? "none" : "pan-y",
       }}
     >
-      <Link
-        href={`/goal/${goal.id}`}
-        draggable={false}
-        onClick={suppressClickIfPressed}
+      <div
+        ref={ref}
+        role="link"
+        tabIndex={0}
+        onClick={(e) => {
+          suppressClickIfPressed(e);
+          if (e.defaultPrevented) return;
+          router.push(`/goal/${goal.id}`);
+        }}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            router.push(`/goal/${goal.id}`);
+          }
+        }}
         {...pressHandlers}
         style={{
           display: "flex",
@@ -58,6 +71,7 @@ export default function UnpinnedGoalRow({
           WebkitTouchCallout: "none",
           WebkitTapHighlightColor: "transparent",
           cursor: dragging ? "grabbing" : "pointer",
+          touchAction: "pan-y",
         }}
       >
         <span style={{ fontSize: RAMP.sm, flex: 1 }}>
@@ -74,7 +88,7 @@ export default function UnpinnedGoalRow({
         >
           <polyline points="5 2 10 7 5 12" />
         </svg>
-      </Link>
+      </div>
     </Reorder.Item>
   );
 }

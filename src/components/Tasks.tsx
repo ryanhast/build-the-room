@@ -51,7 +51,8 @@ function PendingTaskRow({
 }: PendingTaskRowProps) {
   const controls = useDragControls();
   const [dragging, setDragging] = useState(false);
-  const { pressHandlers, suppressClickIfPressed } = useLongPressDrag(controls);
+  const { ref, pressHandlers, suppressClickIfPressed } =
+    useLongPressDrag<HTMLParagraphElement>(controls);
 
   return (
     <Reorder.Item
@@ -82,6 +83,7 @@ function PendingTaskRow({
     >
       <Checkbox checked={false} onClick={onToggle} />
       <p
+        ref={ref}
         onClick={suppressClickIfPressed}
         {...pressHandlers}
         style={{
@@ -95,6 +97,7 @@ function PendingTaskRow({
           WebkitTouchCallout: "none",
           WebkitTapHighlightColor: "transparent",
           cursor: dragging ? "grabbing" : "pointer",
+          touchAction: "pan-y",
         }}
       >
         {task.text}
