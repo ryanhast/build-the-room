@@ -59,7 +59,6 @@ const labelStyle: React.CSSProperties = {
   ...TYPE.caption,
   
   color: COLORS.blue,
-  lineHeight: 1.2,
   margin: "0 0 10px",
 };
 
@@ -67,7 +66,6 @@ const inputStyle: React.CSSProperties = {
   width: "100%",
   padding: "10px 12px",
   ...TYPE.body,
-  lineHeight: 1.3,
 };
 
 export default function CustomCardCreator({

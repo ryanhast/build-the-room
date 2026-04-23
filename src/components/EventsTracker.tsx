@@ -12,7 +12,6 @@ const summaryStat: React.CSSProperties = {
   ...TYPE.display,
   
   color: COLORS.blue,
-  lineHeight: 1,
   letterSpacing: "-0.02em",
   fontVariantNumeric: "tabular-nums",
   display: "inline-block",
@@ -22,7 +21,6 @@ const inputStyle: React.CSSProperties = {
   width: "100%",
   padding: "10px 12px",
   ...TYPE.body,
-  lineHeight: 1.3,
 };
 
 export function EventsCard({ events }: { events: DonkeyEvent[] }) {
@@ -224,7 +222,7 @@ export function EventsDetail({
           >
             <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 12 }}>
               <div style={{ flex: 1, minWidth: 0 }}>
-                <p style={{ ...TYPE.body, margin: 0, lineHeight: 1.35 }}>
+                <p style={{ ...TYPE.body, margin: 0,  }}>
                   {event.name}
                 </p>
                 <p style={{ ...TYPE.caption, margin: "4px 0 0", fontVariantNumeric: "tabular-nums" }}>
@@ -233,7 +231,7 @@ export function EventsDetail({
               </div>
               {event.attendance && (
                 <div style={{ textAlign: "right", flexShrink: 0 }}>
-                  <p style={{ ...TYPE.emphasis, margin: 0, lineHeight: 1, fontVariantNumeric: "tabular-nums" }}>
+                  <p style={{ ...TYPE.emphasis, margin: 0, fontVariantNumeric: "tabular-nums" }}>
                     {event.attendance}
                   </p>
                   <p style={{ ...TYPE.caption, margin: "4px 0 0" }}>attended</p>
@@ -246,7 +244,7 @@ export function EventsDetail({
               </p>
             )}
             {event.notes && (
-              <p style={{ ...TYPE.caption, margin: "8px 0 0", lineHeight: 1.4 }}>
+              <p style={{ ...TYPE.caption, margin: "8px 0 0",  }}>
                 {event.notes}
               </p>
             )}

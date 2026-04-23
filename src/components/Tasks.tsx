@@ -19,7 +19,6 @@ const summaryStat: React.CSSProperties = {
   ...TYPE.display,
   
   color: COLORS.blue,
-  lineHeight: 1,
   letterSpacing: "-0.02em",
   fontVariantNumeric: "tabular-nums",
   display: "inline-block",
@@ -29,7 +28,6 @@ const inputStyle: React.CSSProperties = {
   width: "100%",
   padding: "10px 12px",
   ...TYPE.body,
-  lineHeight: 1.3,
 };
 
 interface PendingTaskRowProps {
@@ -91,7 +89,6 @@ function PendingTaskRow({
           flex: 1,
           ...TYPE.caption,
           margin: 0,
-          lineHeight: 1.4,
           minWidth: 0,
           WebkitUserSelect: "none",
           userSelect: "none",
@@ -538,7 +535,6 @@ export function TasksDetail({
                       flex: 1,
                       ...TYPE.caption,
                       margin: 0,
-                      lineHeight: 1.4,
                       minWidth: 0,
                       textDecoration: "line-through",
                     }}

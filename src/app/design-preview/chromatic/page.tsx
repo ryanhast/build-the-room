@@ -54,7 +54,6 @@ export default function ChromaticHome() {
                     style={{
                       fontSize: "clamp(22px, 2.8vw, 30px)",
                       fontWeight: 800,
-                      lineHeight: 1.05,
                       letterSpacing: "-0.01em",
                       margin: "12px 0 32px",
                       overflowWrap: "break-word",
@@ -65,7 +64,7 @@ export default function ChromaticHome() {
                     {g.title}
                   </p>
                   <div style={{ display: "flex", alignItems: "baseline", gap: 8, marginTop: "auto" }}>
-                    <span style={{ fontSize: 56, fontWeight: 900, fontVariantNumeric: "tabular-nums", lineHeight: 1, letterSpacing: "-0.02em" }}>
+                    <span style={{ fontSize: 56, fontWeight: 900, fontVariantNumeric: "tabular-nums", letterSpacing: "-0.02em" }}>
                       {g.daysLeft}
                     </span>
                     <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.12em", textTransform: "uppercase", opacity: 0.7 }}>
@@ -113,7 +112,6 @@ export default function ChromaticHome() {
           <p
             style={{
               fontSize: "clamp(22px, 2.6vw, 26px)",
-              lineHeight: 1.3,
               fontWeight: 500,
               margin: "16px 0 24px",
             }}
@@ -180,7 +178,6 @@ export default function ChromaticHome() {
               fontSize: "clamp(32px, 4vw, 44px)",
               fontWeight: 900,
               color: "#FFE500",
-              lineHeight: 1,
               letterSpacing: "-0.02em",
               margin: 0,
             }}

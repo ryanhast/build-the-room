@@ -180,12 +180,10 @@ const styles = StyleSheet.create({
     fontSize: RAMP.caption,
     color: BLUE,
     marginBottom: 3,
-    lineHeight: 1.4,
   },
   synthesisText: {
     fontSize: RAMP.caption,
     color: BLUE,
-    lineHeight: 1.5,
   },
 });
 

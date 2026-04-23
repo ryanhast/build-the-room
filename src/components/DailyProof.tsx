@@ -19,7 +19,6 @@ const heroStat: React.CSSProperties = {
   ...TYPE.hero,
   
   color: COLORS.blue,
-  lineHeight: 1,
   letterSpacing: "-0.02em",
   fontVariantNumeric: "tabular-nums",
   display: "inline-block",
@@ -29,7 +28,6 @@ const summaryStat: React.CSSProperties = {
   ...TYPE.display,
   
   color: COLORS.blue,
-  lineHeight: 1,
   letterSpacing: "-0.02em",
   fontVariantNumeric: "tabular-nums",
   display: "inline-block",
@@ -39,7 +37,6 @@ const inputStyle: React.CSSProperties = {
   width: "100%",
   padding: "10px 12px",
   ...TYPE.body,
-  lineHeight: 1.3,
 };
 
 export function DailyProofCard({
@@ -243,7 +240,7 @@ export function DailyProofDetail({
                 }}
               >
                 <div style={{ flex: 1, minWidth: 0 }}>
-                  <p style={{ ...TYPE.body, margin: 0, lineHeight: 1.4 }}>{proof.text}</p>
+                  <p style={{ ...TYPE.body, margin: 0,  }}>{proof.text}</p>
                   <p style={{ ...TYPE.caption, margin: "6px 0 0", fontVariantNumeric: "tabular-nums" }}>
                     {formatTime(proof.created_at)}
                   </p>
@@ -312,7 +309,7 @@ export function DailyProofDetail({
                       }}
                     >
                       <div style={{ flex: 1, minWidth: 0 }}>
-                        <p style={{ ...TYPE.body, margin: 0, lineHeight: 1.4 }}>{proof.text}</p>
+                        <p style={{ ...TYPE.body, margin: 0,  }}>{proof.text}</p>
                         <p style={{ ...TYPE.caption, margin: "4px 0 0", fontVariantNumeric: "tabular-nums" }}>
                           {formatTime(proof.created_at)}
                         </p>

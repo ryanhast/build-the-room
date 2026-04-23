@@ -287,7 +287,7 @@ export default function Dashboard({ userId, goal, onGoalUpdated, onGoalArchived 
             gap: 12,
           }}
         >
-          <span style={{ ...TYPE.emphasis, lineHeight: 1 }}>+</span>
+          <span style={{ ...TYPE.emphasis,  }}>+</span>
           <span style={{ ...TYPE.body }}>Create custom card</span>
         </button>
 

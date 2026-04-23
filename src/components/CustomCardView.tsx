@@ -22,7 +22,6 @@ const summaryStat: React.CSSProperties = {
   ...TYPE.display,
   
   color: COLORS.blue,
-  lineHeight: 1,
   letterSpacing: "-0.02em",
   fontVariantNumeric: "tabular-nums",
   display: "inline-block",
@@ -32,7 +31,6 @@ const inputStyle: React.CSSProperties = {
   width: "100%",
   padding: "10px 12px",
   ...TYPE.body,
-  lineHeight: 1.3,
 };
 
 const primaryButton: React.CSSProperties = {
@@ -135,7 +133,6 @@ export function CustomCardSummary({
             WebkitLineClamp: 2,
             WebkitBoxOrient: "vertical",
             overflow: "hidden",
-            lineHeight: 1.4,
           }}
         >
           {latestText}
@@ -442,7 +439,7 @@ export function CustomCardDetail({
             border: `1px solid ${COLORS.blue}`,
           }}
         >
-          <p style={{ ...TYPE.caption, margin: 0, lineHeight: 1.4 }}>
+          <p style={{ ...TYPE.caption, margin: 0,  }}>
             This card has no fields yet. Tap the edit icon to add fields.
           </p>
         </div>

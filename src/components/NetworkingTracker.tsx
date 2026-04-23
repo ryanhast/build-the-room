@@ -62,7 +62,6 @@ const summaryStat: React.CSSProperties = {
   ...TYPE.display,
   
   color: COLORS.blue,
-  lineHeight: 1,
   letterSpacing: "-0.02em",
   fontVariantNumeric: "tabular-nums",
   display: "inline-block",
@@ -72,7 +71,6 @@ const inputStyle: React.CSSProperties = {
   width: "100%",
   padding: "10px 12px",
   ...TYPE.body,
-  lineHeight: 1.3,
 };
 
 const pillButton = (active: boolean, extra?: React.CSSProperties): React.CSSProperties => ({
@@ -607,7 +605,6 @@ export function NetworkingDetail({
                         margin: 0,
                         textDecoration: m.completed ? "line-through" : "none",
                         fontWeight: m.completed ? 400 : 500,
-                        lineHeight: 1.35,
                       }}
                     >
                       {m.person_name}
@@ -623,7 +620,7 @@ export function NetworkingDetail({
                       )}
                     </div>
                     {m.note && (
-                      <p style={{ ...TYPE.caption, margin: "6px 0 0", lineHeight: 1.4 }}>
+                      <p style={{ ...TYPE.caption, margin: "6px 0 0",  }}>
                         {m.note}
                       </p>
                     )}
@@ -900,7 +897,7 @@ export function NetworkingDetail({
                         </span>
                       </div>
                       {m.note && (
-                        <p style={{ ...TYPE.caption, margin: "4px 0 0", lineHeight: 1.4 }}>
+                        <p style={{ ...TYPE.caption, margin: "4px 0 0",  }}>
                           {m.note}
                         </p>
                       )}

@@ -24,7 +24,6 @@ function Stat({ value, label }: { value: number | null; label: string }) {
         style={{
           ...TYPE.display,
           
-          lineHeight: 1,
           letterSpacing: "-0.02em",
           fontVariantNumeric: "tabular-nums",
           margin: 0,
@@ -131,7 +130,6 @@ const textareaStyle: React.CSSProperties = {
   width: "100%",
   padding: "10px 12px",
   ...TYPE.body,
-  lineHeight: 1.4,
   minHeight: 80,
   resize: "none",
 };
@@ -243,7 +241,7 @@ export function ReviewDetail({
               review[key] && (
                 <div key={key} style={{ marginBottom: 20 }}>
                   <EditorialLabel>{label}</EditorialLabel>
-                  <p style={{ ...TYPE.body, lineHeight: 1.4, margin: "6px 0 0" }}>
+                  <p style={{ ...TYPE.body, margin: "6px 0 0" }}>
                     {review[key]}
                   </p>
                 </div>

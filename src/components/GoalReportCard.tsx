@@ -43,7 +43,6 @@ function StatCell({
           style={{
             ...TYPE.display,
             
-            lineHeight: 1,
             letterSpacing: "-0.02em",
             fontVariantNumeric: "tabular-nums",
           }}
@@ -120,7 +119,6 @@ export default function GoalReportCard({
           style={{
             ...TYPE.emphasis,
             
-            lineHeight: 1.2,
             letterSpacing: "-0.01em",
             color: COLORS.blue,
             margin: "0 0 6px",
@@ -259,12 +257,12 @@ export default function GoalReportCard({
             </div>
           </div>
           {metrics.reviews.whatMoved.length > 0 && (
-            <p style={{ ...TYPE.caption, margin: "0 0 4px", lineHeight: 1.4 }}>
+            <p style={{ ...TYPE.caption, margin: "0 0 4px",  }}>
               <span>Moved:</span> {metrics.reviews.whatMoved.join(" · ")}
             </p>
           )}
           {metrics.reviews.whatAvoided.length > 0 && (
-            <p style={{ ...TYPE.caption, margin: 0, lineHeight: 1.4 }}>
+            <p style={{ ...TYPE.caption, margin: 0,  }}>
               <span>Avoided:</span> {metrics.reviews.whatAvoided.join(" · ")}
             </p>
           )}
@@ -284,7 +282,6 @@ export default function GoalReportCard({
             style={{
               ...TYPE.caption,
               whiteSpace: "pre-wrap",
-              lineHeight: 1.5,
               margin: "8px 0 0",
             }}
           >

@@ -42,7 +42,7 @@ export default function MonumentHome() {
           </p>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 24 }}>
             <div>
-              <p style={{ fontSize: "clamp(72px, 12vw, 140px)", fontWeight: 900, lineHeight: 0.9, margin: 0, fontVariantNumeric: "tabular-nums", letterSpacing: "-0.03em" }}>
+              <p style={{ fontSize: "clamp(72px, 12vw, 140px)", fontWeight: 900, margin: 0, fontVariantNumeric: "tabular-nums", letterSpacing: "-0.03em" }}>
                 {openTaskCount}
               </p>
               <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.15em", textTransform: "uppercase", color: DIM, margin: "8px 0 0" }}>
@@ -50,7 +50,7 @@ export default function MonumentHome() {
               </p>
             </div>
             <div>
-              <p style={{ fontSize: "clamp(72px, 12vw, 140px)", fontWeight: 900, lineHeight: 0.9, margin: 0, fontVariantNumeric: "tabular-nums", letterSpacing: "-0.03em", color: BLUE }}>
+              <p style={{ fontSize: "clamp(72px, 12vw, 140px)", fontWeight: 900, margin: 0, fontVariantNumeric: "tabular-nums", letterSpacing: "-0.03em", color: BLUE }}>
                 {overdueCount}
               </p>
               <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.15em", textTransform: "uppercase", color: DIM, margin: "8px 0 0" }}>
@@ -58,7 +58,7 @@ export default function MonumentHome() {
               </p>
             </div>
             <div>
-              <p style={{ fontSize: "clamp(72px, 12vw, 140px)", fontWeight: 900, lineHeight: 0.9, margin: 0, fontVariantNumeric: "tabular-nums", letterSpacing: "-0.03em" }}>
+              <p style={{ fontSize: "clamp(72px, 12vw, 140px)", fontWeight: 900, margin: 0, fontVariantNumeric: "tabular-nums", letterSpacing: "-0.03em" }}>
                 {MOCK_GOALS.length}
               </p>
               <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.15em", textTransform: "uppercase", color: DIM, margin: "8px 0 0" }}>
@@ -70,7 +70,7 @@ export default function MonumentHome() {
 
         {/* Synthesis */}
         <section style={{ padding: "40px 0", borderBottom: RULE }}>
-          <p style={{ fontSize: "clamp(20px, 2.4vw, 26px)", lineHeight: 1.35, fontWeight: 500, margin: 0, maxWidth: 780 }}>
+          <p style={{ fontSize: "clamp(20px, 2.4vw, 26px)", fontWeight: 500, margin: 0, maxWidth: 780 }}>
             {MOCK_SYNTHESIS}
           </p>
         </section>
@@ -99,14 +99,13 @@ export default function MonumentHome() {
                     <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.15em", textTransform: "uppercase", color: DIM, margin: "0 0 6px" }}>
                       {g.shortName}
                     </p>
-                    <p style={{ fontSize: 17, lineHeight: 1.3, margin: 0, maxWidth: 540 }}>{g.title}</p>
+                    <p style={{ fontSize: 17, margin: 0, maxWidth: 540 }}>{g.title}</p>
                   </div>
                   <p
                     style={{
                       fontSize: "clamp(56px, 9vw, 96px)",
                       fontWeight: 900,
                       fontVariantNumeric: "tabular-nums",
-                      lineHeight: 0.9,
                       letterSpacing: "-0.03em",
                       color: isCareer ? BLUE : "#FFF",
                       margin: 0,
@@ -135,7 +134,7 @@ export default function MonumentHome() {
             <p style={{ fontSize: 10, fontWeight: 700, letterSpacing: "0.2em", textTransform: "uppercase", color: DIM, margin: 0 }}>
               Next up
             </p>
-            <p style={{ fontSize: "clamp(40px, 6vw, 64px)", fontWeight: 900, color: BLUE, lineHeight: 1, margin: "12px 0 12px", letterSpacing: "-0.02em" }}>
+            <p style={{ fontSize: "clamp(40px, 6vw, 64px)", fontWeight: 900, color: BLUE, margin: "12px 0 12px", letterSpacing: "-0.02em" }}>
               {MOCK_NEXT_UP.when}
             </p>
             <p style={{ fontSize: 18, fontWeight: 500, margin: "0 0 4px" }}>{MOCK_NEXT_UP.title}</p>

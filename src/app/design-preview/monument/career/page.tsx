@@ -43,7 +43,6 @@ export default function MonumentCareerDetail() {
               color: "#FFF",
               letterSpacing: "-0.02em",
               margin: "0 0 32px",
-              lineHeight: 1,
             }}
           >
             {goal.shortName}
@@ -53,7 +52,6 @@ export default function MonumentCareerDetail() {
               fontSize: "clamp(160px, 28vw, 320px)",
               fontWeight: 900,
               color: BLUE,
-              lineHeight: 0.85,
               letterSpacing: "-0.05em",
               fontVariantNumeric: "tabular-nums",
               margin: 0,
@@ -69,7 +67,7 @@ export default function MonumentCareerDetail() {
         {/* Stats row */}
         <section style={{ padding: "48px 0", borderBottom: RULE, display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 24 }}>
           <div>
-            <p style={{ fontSize: "clamp(56px, 8vw, 88px)", fontWeight: 900, lineHeight: 1, margin: 0, fontVariantNumeric: "tabular-nums", letterSpacing: "-0.03em" }}>
+            <p style={{ fontSize: "clamp(56px, 8vw, 88px)", fontWeight: 900, margin: 0, fontVariantNumeric: "tabular-nums", letterSpacing: "-0.03em" }}>
               {MOCK_CAREER_STATS.applications}
               <span style={{ fontSize: "0.45em", color: DIM, fontWeight: 500 }}>/{MOCK_CAREER_STATS.target}</span>
             </p>
@@ -78,7 +76,7 @@ export default function MonumentCareerDetail() {
             </p>
           </div>
           <div>
-            <p style={{ fontSize: "clamp(56px, 8vw, 88px)", fontWeight: 900, lineHeight: 1, margin: 0, fontVariantNumeric: "tabular-nums", letterSpacing: "-0.03em" }}>
+            <p style={{ fontSize: "clamp(56px, 8vw, 88px)", fontWeight: 900, margin: 0, fontVariantNumeric: "tabular-nums", letterSpacing: "-0.03em" }}>
               {MOCK_CAREER_STATS.networkingThisWeek}
               <span style={{ fontSize: "0.45em", color: DIM, fontWeight: 500 }}>/{MOCK_CAREER_STATS.networkingTarget}</span>
             </p>
@@ -87,7 +85,7 @@ export default function MonumentCareerDetail() {
             </p>
           </div>
           <div>
-            <p style={{ fontSize: "clamp(56px, 8vw, 88px)", fontWeight: 900, lineHeight: 1, margin: 0, fontVariantNumeric: "tabular-nums", letterSpacing: "-0.03em" }}>
+            <p style={{ fontSize: "clamp(56px, 8vw, 88px)", fontWeight: 900, margin: 0, fontVariantNumeric: "tabular-nums", letterSpacing: "-0.03em" }}>
               {MOCK_CAREER_STATS.streakDays}
             </p>
             <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.15em", textTransform: "uppercase", color: DIM, margin: "8px 0 0" }}>
@@ -114,7 +112,7 @@ export default function MonumentCareerDetail() {
               }}
             >
               <span style={{ width: 16, height: 16, border: "2px solid rgba(255,255,255,0.4)", borderRadius: 3 }} />
-              <span style={{ fontSize: 17, lineHeight: 1.3 }}>{t.text}</span>
+              <span style={{ fontSize: 17,  }}>{t.text}</span>
             </div>
           ))}
         </section>
@@ -147,7 +145,6 @@ export default function MonumentCareerDetail() {
                     fontSize: "clamp(28px, 4vw, 40px)",
                     fontWeight: 900,
                     fontVariantNumeric: "tabular-nums",
-                    lineHeight: 1,
                     letterSpacing: "-0.02em",
                     color: m.completed ? DIM : BLUE,
                   }}

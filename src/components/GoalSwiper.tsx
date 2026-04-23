@@ -92,7 +92,6 @@ export default function GoalSwiper({
               background: "transparent",
               color: COLORS.blue,
               ...TYPE.body,
-              lineHeight: 1,
               cursor: "pointer",
               flexShrink: 0,
             }}

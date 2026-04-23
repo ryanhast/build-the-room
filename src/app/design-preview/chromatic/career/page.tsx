@@ -38,7 +38,6 @@ export default function ChromaticCareerDetail() {
             style={{
               fontSize: "clamp(88px, 18vw, 220px)",
               fontWeight: 900,
-              lineHeight: 0.85,
               letterSpacing: "-0.04em",
               margin: "8px 0 32px",
               color: FG,
@@ -46,7 +45,7 @@ export default function ChromaticCareerDetail() {
           >
             {goal.shortName}
           </h1>
-          <p style={{ fontSize: "clamp(22px, 3vw, 28px)", lineHeight: 1.25, fontWeight: 500, margin: 0, maxWidth: 720 }}>
+          <p style={{ fontSize: "clamp(22px, 3vw, 28px)", fontWeight: 500, margin: 0, maxWidth: 720 }}>
             {goal.title}
           </p>
         </section>
@@ -59,7 +58,7 @@ export default function ChromaticCareerDetail() {
             { label: "Day streak", value: String(MOCK_CAREER_STATS.streakDays) },
           ].map((s) => (
             <div key={s.label}>
-              <p style={{ fontSize: "clamp(48px, 7vw, 72px)", fontWeight: 900, lineHeight: 1, margin: 0, fontVariantNumeric: "tabular-nums", letterSpacing: "-0.02em" }}>
+              <p style={{ fontSize: "clamp(48px, 7vw, 72px)", fontWeight: 900, margin: 0, fontVariantNumeric: "tabular-nums", letterSpacing: "-0.02em" }}>
                 {s.value}
               </p>
               <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.12em", textTransform: "uppercase", opacity: 0.6, margin: "4px 0 0" }}>
@@ -87,7 +86,7 @@ export default function ChromaticCareerDetail() {
               }}
             >
               <span style={{ width: 20, height: 20, border: `2px solid ${FG}`, borderRadius: 4 }} />
-              <span style={{ fontSize: 18, lineHeight: 1.3, fontWeight: 500 }}>{t.text}</span>
+              <span style={{ fontSize: 18, fontWeight: 500 }}>{t.text}</span>
             </div>
           ))}
         </section>
@@ -114,7 +113,6 @@ export default function ChromaticCareerDetail() {
                 style={{
                   fontSize: "clamp(22px, 3vw, 30px)",
                   fontWeight: 800,
-                  lineHeight: 1.1,
                   textDecoration: m.completed ? "line-through" : "none",
                 }}
               >

@@ -235,7 +235,7 @@ export default function GoalCreator({
             {title || "Your goal title"}
           </p>
           {measurement && (
-            <p style={{ ...TYPE.body, margin: "4px 0 0", lineHeight: 1.3 }}>
+            <p style={{ ...TYPE.body, margin: "4px 0 0",  }}>
               {measurement}
             </p>
           )}

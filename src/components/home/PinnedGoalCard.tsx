@@ -87,7 +87,6 @@ export default function PinnedGoalCard({ goal }: { goal: Goal }) {
             style={{
               ...TYPE.display,
               
-              lineHeight: 0.95,
               letterSpacing: "-0.02em",
               color: COLORS.blue,
               margin: 0,
@@ -101,7 +100,6 @@ export default function PinnedGoalCard({ goal }: { goal: Goal }) {
               margin: "6px 0 0",
               maxWidth: 520,
               color: COLORS.blue,
-              lineHeight: 1.3,
             }}
           >
             {goal.title}
@@ -115,7 +113,6 @@ export default function PinnedGoalCard({ goal }: { goal: Goal }) {
                   ...TYPE.display,
                   
                   fontVariantNumeric: "tabular-nums",
-                  lineHeight: 1,
                   margin: 0,
                   letterSpacing: "-0.02em",
                 }}

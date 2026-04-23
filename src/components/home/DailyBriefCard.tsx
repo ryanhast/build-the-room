@@ -59,7 +59,6 @@ function TaskRow({
     ...TYPE.caption,
     color: COLORS.blue,
     minWidth: 0,
-    lineHeight: 1.4,
     textDecoration: completed ? "line-through" : "none",
     textDecorationColor: COLORS.blue,
   };
@@ -343,7 +342,6 @@ export default function DailyBriefCard({ userId }: { userId: string }) {
                 ...TYPE.emphasis,
                 color: COLORS.blue,
                 margin: "16px 0 32px",
-                lineHeight: 1.08,
                 maxWidth: 720,
               }}
             >
@@ -356,7 +354,6 @@ export default function DailyBriefCard({ userId }: { userId: string }) {
               style={{
                 ...TYPE.emphasis,
                 color: COLORS.blue,
-                lineHeight: 1.08,
                 margin: "16px 0 32px",
                 maxWidth: 780,
               }}
@@ -390,7 +387,6 @@ export default function DailyBriefCard({ userId }: { userId: string }) {
                   padding: 0,
                   cursor:
                     hasHiddenTasks || tasksExpanded ? "pointer" : "default",
-                  lineHeight: 1.2,
                 }}
               >
                 <span>
@@ -427,7 +423,6 @@ export default function DailyBriefCard({ userId }: { userId: string }) {
                   border: "none",
                   padding: 0,
                   cursor: "pointer",
-                  lineHeight: 1.2,
                 }}
               >
                 + add a task

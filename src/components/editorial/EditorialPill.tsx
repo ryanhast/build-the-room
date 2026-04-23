@@ -22,7 +22,6 @@ export default function EditorialPill({
         border: `1px solid ${COLORS.blue}`,
         padding: "2px 10px",
         borderRadius: 999,
-        lineHeight: 1.4,
         whiteSpace: "nowrap",
       }}
     >

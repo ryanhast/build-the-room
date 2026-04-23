@@ -50,7 +50,7 @@ export function MilestoneCard({ milestones }: { milestones: Milestone[] }) {
       <EditorialLabel>Milestones</EditorialLabel>
       {milestones.length === 0 ? (
         <>
-          <p style={{ ...TYPE.display, lineHeight: 1, letterSpacing: "-0.02em", margin: "6px 0 4px" }}>
+          <p style={{ ...TYPE.display, letterSpacing: "-0.02em", margin: "6px 0 4px" }}>
             0
           </p>
           <p style={{ ...TYPE.caption, color: COLORS.blue, margin: 0 }}>
@@ -63,7 +63,6 @@ export function MilestoneCard({ milestones }: { milestones: Milestone[] }) {
             style={{
               ...TYPE.emphasis,
               
-              lineHeight: 1.25,
               margin: "8px 0 8px",
               display: "-webkit-box",
               WebkitLineClamp: 2,
@@ -91,7 +90,7 @@ export function MilestoneCard({ milestones }: { milestones: Milestone[] }) {
         </>
       ) : (
         <>
-          <p style={{ ...TYPE.display, lineHeight: 1, letterSpacing: "-0.02em", margin: "6px 0 4px", fontVariantNumeric: "tabular-nums" }}>
+          <p style={{ ...TYPE.display, letterSpacing: "-0.02em", margin: "6px 0 4px", fontVariantNumeric: "tabular-nums" }}>
             {completedCount}
           </p>
           <p style={{ ...TYPE.caption, color: COLORS.blue, margin: 0 }}>
@@ -118,7 +117,6 @@ const inputStyle: React.CSSProperties = {
   width: "100%",
   padding: "10px 12px",
   ...TYPE.body,
-  lineHeight: 1.3,
 };
 
 export function MilestoneDetail({
@@ -405,7 +403,6 @@ export function MilestoneDetail({
                           
                           margin: 0,
                           textDecoration: isCompleted ? "line-through" : "none",
-                          lineHeight: 1.35,
                         }}
                       >
                         {m.name}

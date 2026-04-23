@@ -36,15 +36,15 @@ export const WEIGHT = {
   hero: 700,
 } as const;
 
-// One line-height per size. Display tier is tight; utility tier is
-// reading-friendly. Don't override lineHeight at call sites unless you're
-// doing something intentionally special (e.g. a very tight hero block).
+// One line-height per size. Currently 1 across the board — intentionally
+// flat so the site reads consistent; tune individual tiers from here once
+// we know which sizes need more breathing room.
 export const LINE_HEIGHT = {
-  caption: 1.3,
-  body: 1.4,
-  emphasis: 1.3,
+  caption: 1,
+  body: 1,
+  emphasis: 1,
   display: 1,
-  hero: 0.95,
+  hero: 1,
 } as const;
 
 /**

@@ -13,7 +13,6 @@ const summaryStat: React.CSSProperties = {
   ...TYPE.display,
   
   color: COLORS.blue,
-  lineHeight: 1,
   letterSpacing: "-0.02em",
   fontVariantNumeric: "tabular-nums",
   display: "inline-block",
@@ -23,7 +22,6 @@ const inputStyle: React.CSSProperties = {
   width: "100%",
   padding: "10px 12px",
   ...TYPE.body,
-  lineHeight: 1.3,
 };
 
 export function FearLogCard({
@@ -156,7 +154,7 @@ export function FearLogDetail({ userId, goalId }: { userId: string; goalId: stri
           >
             <div style={{ display: "flex", alignItems: "flex-start", gap: 8 }}>
               <div style={{ flex: 1, minWidth: 0 }}>
-                <p style={{ ...TYPE.body, margin: 0, lineHeight: 1.4 }}>{fear.text}</p>
+                <p style={{ ...TYPE.body, margin: 0,  }}>{fear.text}</p>
                 <p style={{ ...TYPE.caption, margin: "4px 0 0", fontVariantNumeric: "tabular-nums" }}>
                   {formatDateHuman(fear.entry_date)}
                 </p>
@@ -197,7 +195,7 @@ export function FearLogDetail({ userId, goalId }: { userId: string; goalId: stri
                   Survived
                 </span>
                 {fear.survived_note && (
-                  <p style={{ ...TYPE.caption, margin: "8px 0 0", lineHeight: 1.4 }}>
+                  <p style={{ ...TYPE.caption, margin: "8px 0 0",  }}>
                     {fear.survived_note}
                   </p>
                 )}

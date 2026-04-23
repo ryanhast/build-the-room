@@ -18,7 +18,7 @@ const RULE = `1px solid ${BLUE}`;
 
 function Label({ children }: { children: React.ReactNode }) {
   return (
-    <p style={{ ...TYPE.caption, fontWeight: 500, color: BLUE, lineHeight: 1.2, margin: 0 }}>
+    <p style={{ ...TYPE.caption, fontWeight: 500, color: BLUE, margin: 0 }}>
       {children}
     </p>
   );
@@ -51,7 +51,6 @@ export default function EditorialHome() {
             style={{
               ...TYPE.hero,
               fontWeight: 700,
-              lineHeight: 0.95,
               letterSpacing: "-0.02em",
               color: BLUE,
               margin: "8px 0 32px",
@@ -59,7 +58,7 @@ export default function EditorialHome() {
           >
             {MOCK_DATE_LABEL}
           </h1>
-          <p style={{ ...TYPE.emphasis, lineHeight: 1.3, fontWeight: 400, maxWidth: 720, margin: 0 }}>
+          <p style={{ ...TYPE.emphasis, fontWeight: 400, maxWidth: 720, margin: 0 }}>
             {MOCK_SYNTHESIS}
           </p>
         </section>
@@ -84,7 +83,7 @@ export default function EditorialHome() {
                   <span style={{ ...TYPE.caption, fontWeight: 400, color: BLUE, fontVariantNumeric: "tabular-nums" }}>
                     {String(i + 1).padStart(2, "0")}
                   </span>
-                  <span style={{ ...TYPE.body, lineHeight: 1.35 }}>{t.text}</span>
+                  <span style={{ ...TYPE.body,  }}>{t.text}</span>
                   <span style={{ ...TYPE.caption, fontWeight: 500, color: BLUE }}>{t.goalShortName}</span>
                 </li>
               ))}
@@ -126,7 +125,6 @@ export default function EditorialHome() {
                 ...TYPE.display,
                 fontWeight: 700,
                 color: BLUE,
-                lineHeight: 1,
                 margin: "8px 0 8px",
                 letterSpacing: "-0.02em",
               }}
@@ -183,7 +181,6 @@ export default function EditorialHome() {
                       style={{
                         ...TYPE.display,
                         fontWeight: 700,
-                        lineHeight: 0.95,
                         letterSpacing: "-0.02em",
                         color: BLUE,
                         margin: "0 0 6px",
@@ -200,7 +197,6 @@ export default function EditorialHome() {
                         fontWeight: 700,
                         margin: 0,
                         fontVariantNumeric: "tabular-nums",
-                        lineHeight: 1,
                       }}
                     >
                       {g.daysLeft}

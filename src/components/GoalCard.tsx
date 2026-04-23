@@ -11,7 +11,6 @@ const inputStyle: React.CSSProperties = {
   width: "100%",
   padding: "10px 12px",
   ...TYPE.body,
-  lineHeight: 1.3,
 };
 
 const pillButton = (active: boolean, extra?: React.CSSProperties): React.CSSProperties => ({
@@ -45,7 +44,6 @@ export function GoalCardSummary({ goal }: { goal: Goal }) {
         style={{
           ...TYPE.emphasis,
           
-          lineHeight: 1.1,
           letterSpacing: "-0.01em",
           color: COLORS.blue,
           margin: "8px 0 10px",
@@ -57,7 +55,6 @@ export function GoalCardSummary({ goal }: { goal: Goal }) {
         <p
           style={{
             ...TYPE.body,
-            lineHeight: 1.45,
             margin: "0 0 12px",
             display: "-webkit-box",
             WebkitLineClamp: 3,
@@ -278,7 +275,6 @@ export function GoalCardDetail({
         style={{
           ...TYPE.display,
           
-          lineHeight: 1.05,
           letterSpacing: "-0.02em",
           color: COLORS.blue,
           margin: "0 0 16px",
@@ -291,7 +287,6 @@ export function GoalCardDetail({
         <p
           style={{
             ...TYPE.emphasis,
-            lineHeight: 1.45,
             margin: "0 0 24px",
           }}
         >
@@ -312,7 +307,6 @@ export function GoalCardDetail({
             style={{
               ...TYPE.display,
               
-              lineHeight: 1,
               letterSpacing: "-0.02em",
               fontVariantNumeric: "tabular-nums",
             }}
@@ -347,7 +341,6 @@ export function GoalCardDetail({
               style={{
                 ...TYPE.display,
                 
-                lineHeight: 1,
                 letterSpacing: "-0.02em",
                 fontVariantNumeric: "tabular-nums",
                 margin: 0,

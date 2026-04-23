@@ -30,36 +30,38 @@ export default function HomeNav() {
       className="sticky top-0 z-40"
       style={{ backgroundColor: COLORS.bg }}
     >
-      <div
-        className="max-w-[880px] mx-auto px-6 flex items-center justify-between"
-        style={{
-          paddingTop: 14,
-          paddingBottom: 14,
-          borderBottom: `1px solid ${COLORS.blue}`,
-        }}
-      >
-        <Link
-          href="/"
-          aria-label="Home"
+      <div className="max-w-[880px] mx-auto px-6">
+        <div
+          className="flex items-center justify-between"
           style={{
-            ...TYPE.caption,
-            color: COLORS.blue,
-            textDecoration: "none",
-            letterSpacing: "-0.005em",
+            paddingTop: 14,
+            paddingBottom: 14,
+            borderBottom: `1px solid ${COLORS.blue}`,
           }}
         >
-          Home
-        </Link>
-        <p
-          suppressHydrationWarning
-          style={{
-            ...TYPE.caption,
-            color: COLORS.blue,
-            margin: 0,
-          }}
-        >
-          {today}
-        </p>
+          <Link
+            href="/"
+            aria-label="Home"
+            style={{
+              ...TYPE.caption,
+              color: COLORS.blue,
+              textDecoration: "none",
+              letterSpacing: "-0.005em",
+            }}
+          >
+            Home
+          </Link>
+          <p
+            suppressHydrationWarning
+            style={{
+              ...TYPE.caption,
+              color: COLORS.blue,
+              margin: 0,
+            }}
+          >
+            {today}
+          </p>
+        </div>
       </div>
     </div>
   );

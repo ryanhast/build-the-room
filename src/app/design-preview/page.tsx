@@ -58,7 +58,6 @@ export default function DesignPreviewIndex() {
           style={{
             fontSize: "clamp(44px, 8vw, 72px)",
             fontWeight: 900,
-            lineHeight: 0.95,
             letterSpacing: "-0.02em",
             margin: "0 0 24px",
           }}
@@ -70,7 +69,6 @@ export default function DesignPreviewIndex() {
         <p
           style={{
             fontSize: 17,
-            lineHeight: 1.5,
             maxWidth: 560,
             opacity: 0.75,
             margin: "0 0 48px",
@@ -101,7 +99,6 @@ export default function DesignPreviewIndex() {
                   style={{
                     fontSize: "clamp(40px, 7vw, 64px)",
                     fontWeight: 900,
-                    lineHeight: 0.95,
                     letterSpacing: "-0.02em",
                     margin: "0 0 12px",
                   }}
@@ -120,7 +117,7 @@ export default function DesignPreviewIndex() {
                 >
                   {v.mood}
                 </p>
-                <p style={{ fontSize: 15, lineHeight: 1.5, opacity: 0.8, maxWidth: 520, margin: 0 }}>
+                <p style={{ fontSize: 15, opacity: 0.8, maxWidth: 520, margin: 0 }}>
                   {v.desc}
                 </p>
               </div>

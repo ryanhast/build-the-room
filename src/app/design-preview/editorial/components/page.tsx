@@ -112,7 +112,6 @@ export default function EditorialComponentsGallery() {
                 color: COLORS.blue,
                 letterSpacing: "-0.02em",
                 margin: "8px 0 4px",
-                lineHeight: 1,
               }}
             >
               7<span style={{ fontSize: "0.45em", opacity: 0.5, fontWeight: 400 }}>/15</span>

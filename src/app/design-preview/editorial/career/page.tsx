@@ -14,7 +14,7 @@ const BLUE = "#0037FF";
 const RULE = `1px solid ${BLUE}`;
 
 function Label({ children }: { children: React.ReactNode }) {
-  return <p style={{ ...TYPE.caption, fontWeight: 500, color: BLUE, lineHeight: 1.2, margin: 0 }}>{children}</p>;
+  return <p style={{ ...TYPE.caption, fontWeight: 500, color: BLUE, margin: 0 }}>{children}</p>;
 }
 
 export default function EditorialCareerDetail() {
@@ -41,7 +41,6 @@ export default function EditorialCareerDetail() {
             style={{
               ...TYPE.hero,
               fontWeight: 700,
-              lineHeight: 0.85,
               letterSpacing: "-0.03em",
               color: BLUE,
               margin: "8px 0 32px",
@@ -52,7 +51,7 @@ export default function EditorialCareerDetail() {
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 48, maxWidth: 640 }}>
             <div>
               <Label>Full title</Label>
-              <p style={{ ...TYPE.emphasis, lineHeight: 1.3, margin: "6px 0 0" }}>{goal.title}</p>
+              <p style={{ ...TYPE.emphasis, margin: "6px 0 0" }}>{goal.title}</p>
             </div>
             <div>
               <Label>Deadline</Label>
@@ -71,7 +70,6 @@ export default function EditorialCareerDetail() {
                 ...TYPE.display,
                 fontWeight: 700,
                 color: BLUE,
-                lineHeight: 1,
                 margin: 0,
                 fontVariantNumeric: "tabular-nums",
                 letterSpacing: "-0.02em",
@@ -87,7 +85,6 @@ export default function EditorialCareerDetail() {
                 ...TYPE.display,
                 fontWeight: 700,
                 color: BLUE,
-                lineHeight: 1,
                 margin: 0,
                 fontVariantNumeric: "tabular-nums",
                 letterSpacing: "-0.02em",
@@ -104,7 +101,6 @@ export default function EditorialCareerDetail() {
                 ...TYPE.display,
                 fontWeight: 700,
                 color: BLUE,
-                lineHeight: 1,
                 margin: 0,
                 fontVariantNumeric: "tabular-nums",
                 letterSpacing: "-0.02em",
@@ -137,7 +133,7 @@ export default function EditorialCareerDetail() {
                     aria-hidden
                     style={{ display: "inline-block", width: 18, height: 18, border: `2px solid ${BLUE}`, borderRadius: 3 }}
                   />
-                  <span style={{ ...TYPE.body, lineHeight: 1.35 }}>{t.text}</span>
+                  <span style={{ ...TYPE.body,  }}>{t.text}</span>
                 </li>
               ))}
             </ol>

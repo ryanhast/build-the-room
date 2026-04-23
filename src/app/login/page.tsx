@@ -46,7 +46,6 @@ export default function LoginPage() {
             ...TYPE.display,
             
             letterSpacing: "-0.02em",
-            lineHeight: 1,
             textAlign: "center",
             margin: "0 0 8px",
           }}
@@ -88,7 +87,6 @@ export default function LoginPage() {
                 width: "100%",
                 padding: "12px 14px",
                 ...TYPE.body,
-                lineHeight: 1.3,
               }}
             />
             {error && (

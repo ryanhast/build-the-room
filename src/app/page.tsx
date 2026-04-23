@@ -61,14 +61,13 @@ function HomeContent({ user }: { user: User }) {
               fontSize: "clamp(51px, 10vw, 90px)",
               
               letterSpacing: "-0.03em",
-              lineHeight: 0.95,
               color: COLORS.blue,
               margin: 0,
             }}
           >
             Build the Room.
           </h1>
-          <p style={{ ...TYPE.emphasis, color: COLORS.blue, margin: "24px 0 40px", maxWidth: 640, lineHeight: 1.3 }}>
+          <p style={{ ...TYPE.emphasis, color: COLORS.blue, margin: "24px 0 40px", maxWidth: 640,  }}>
             Create your first goal to get started.
           </p>
           <button
@@ -165,7 +164,6 @@ function HomeContent({ user }: { user: User }) {
                 style={{
                   ...TYPE.display,
                   
-                  lineHeight: 0.95,
                   letterSpacing: "-0.02em",
                   color: COLORS.blue,
                   margin: 0,

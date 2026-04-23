@@ -61,7 +61,6 @@ const summaryStat: React.CSSProperties = {
   ...TYPE.display,
   
   color: COLORS.blue,
-  lineHeight: 1,
   letterSpacing: "-0.02em",
   fontVariantNumeric: "tabular-nums",
   display: "inline-block",
@@ -71,7 +70,6 @@ const inputStyle: React.CSSProperties = {
   width: "100%",
   padding: "10px 12px",
   ...TYPE.body,
-  lineHeight: 1.3,
 };
 
 const pillButton = (active: boolean, extra?: React.CSSProperties): React.CSSProperties => ({
@@ -488,7 +486,7 @@ export function JobTrackerDetail({ userId, goalId }: { userId: string; goalId: s
                 <>
                   <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 10 }}>
                     <div style={{ flex: 1, minWidth: 0 }}>
-                      <p style={{ ...TYPE.body, margin: 0, lineHeight: 1.35 }}>
+                      <p style={{ ...TYPE.body, margin: 0,  }}>
                         {job.company}
                       </p>
                       {job.role_title && (
@@ -613,7 +611,7 @@ export function JobTrackerDetail({ userId, goalId }: { userId: string; goalId: s
                     </a>
                   )}
                   {job.notes && (
-                    <p style={{ ...TYPE.caption, margin: "8px 0 0", lineHeight: 1.4 }}>
+                    <p style={{ ...TYPE.caption, margin: "8px 0 0",  }}>
                       {job.notes}
                     </p>
                   )}

@@ -20,7 +20,6 @@ export default function EditorialLabel({
         ...TYPE.caption,
         
         color: COLORS.blue,
-        lineHeight: 1.2,
         margin: 0,
       }}
     >
