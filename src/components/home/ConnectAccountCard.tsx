@@ -15,7 +15,7 @@ export default function ConnectAccountCard({
   return (
     <div style={{ padding: "24px 0", color: COLORS.blue }}>
       <EditorialLabel>{label}</EditorialLabel>
-      <p style={{ fontSize: RAMP.emphasis, margin: "8px 0 4px" }}>Not connected</p>
+      <p style={{ fontSize: RAMP.body, fontWeight: 500, margin: "8px 0 4px" }}>Not connected</p>
       <p style={{ fontSize: RAMP.caption, margin: "0 0 12px", maxWidth: 320 }}>
         {description || `Connect ${label} to see unread emails and events here.`}
       </p>

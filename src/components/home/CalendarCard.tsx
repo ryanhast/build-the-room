@@ -126,7 +126,7 @@ export default function CalendarCard() {
     return (
       <div style={wrap}>
         <EditorialLabel>Calendar</EditorialLabel>
-        <p style={{ fontSize: RAMP.emphasis, margin: "8px 0 4px" }}>Not connected</p>
+        <p style={{ fontSize: RAMP.body, fontWeight: 500, margin: "8px 0 4px" }}>Not connected</p>
         <p style={{ fontSize: RAMP.caption, margin: "0 0 12px", maxWidth: 320 }}>
           Connect a Google account to see upcoming events here.
         </p>
@@ -160,6 +160,7 @@ export default function CalendarCard() {
           onClick={() => setShowManage((v) => !v)}
           style={{
             fontSize: RAMP.caption,
+            fontWeight: 500,
             color: COLORS.blue,
             background: "transparent",
             border: "none",
@@ -172,9 +173,9 @@ export default function CalendarCard() {
       </div>
 
       {loading ? (
-        <p style={{ fontSize: RAMP.emphasis, margin: "8px 0 0" }}>Loading…</p>
+        <p style={{ fontSize: RAMP.body, fontWeight: 500, margin: "8px 0 0" }}>Loading…</p>
       ) : sliced.length === 0 ? (
-        <p style={{ fontSize: RAMP.emphasis, margin: "8px 0 0" }}>
+        <p style={{ fontSize: RAMP.body, fontWeight: 500, margin: "8px 0 0" }}>
           {expanded ? "Nothing in the next 7 days." : "Nothing today."}
         </p>
       ) : (

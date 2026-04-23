@@ -316,6 +316,8 @@ export default function DailyBriefCard({ userId }: { userId: string }) {
   }
 
   const visibleAllTasks = (allTasks || []).filter((t) => !hiddenIds.has(t.id));
+  const shownTasks = tasksExpanded ? visibleAllTasks : visibleAllTasks.slice(0, 5);
+  const hasHiddenTasks = visibleAllTasks.length > shownTasks.length;
   const overdueMoments = brief?.overdueMomentsList || [];
   const overdueContacts = brief?.overdueContactsList || [];
   const deadlines = brief?.goalsNearDeadlineList || [];
@@ -333,11 +335,11 @@ export default function DailyBriefCard({ userId }: { userId: string }) {
       <EditorialLabel>Today · {formatDate(new Date())}</EditorialLabel>
 
       {loading ? (
-        <p style={{ fontSize: RAMP.emphasis, color: COLORS.blue, margin: "12px 0 0" }}>
+        <p style={{ fontSize: RAMP.body, fontWeight: 500, color: COLORS.blue, margin: "12px 0 0" }}>
           Gathering your day…
         </p>
       ) : !brief ? (
-        <p style={{ fontSize: RAMP.emphasis, color: COLORS.blue, margin: "12px 0 0" }}>
+        <p style={{ fontSize: RAMP.body, fontWeight: 500, color: COLORS.blue, margin: "12px 0 0" }}>
           Brief unavailable.
         </p>
       ) : (
@@ -382,6 +384,7 @@ export default function DailyBriefCard({ userId }: { userId: string }) {
               <button
                 onClick={() => setTasksExpanded((v) => !v)}
                 aria-expanded={tasksExpanded}
+                disabled={!hasHiddenTasks && !tasksExpanded}
                 style={{
                   display: "inline-flex",
                   alignItems: "center",
@@ -392,26 +395,29 @@ export default function DailyBriefCard({ userId }: { userId: string }) {
                   background: "transparent",
                   border: "none",
                   padding: 0,
-                  cursor: "pointer",
+                  cursor:
+                    hasHiddenTasks || tasksExpanded ? "pointer" : "default",
                   lineHeight: 1.2,
                 }}
               >
                 <span>Tasks{allTasksCount !== null ? ` (${allTasksCount})` : ""}</span>
-                <svg
-                  width="10"
-                  height="10"
-                  viewBox="0 0 14 14"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  style={{
-                    transform: tasksExpanded ? "rotate(90deg)" : "rotate(0deg)",
-                    transition: "transform 180ms ease",
-                  }}
-                >
-                  <polyline points="5 2 10 7 5 12" />
-                </svg>
+                {(hasHiddenTasks || tasksExpanded) && (
+                  <svg
+                    width="10"
+                    height="10"
+                    viewBox="0 0 14 14"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    style={{
+                      transform: tasksExpanded ? "rotate(90deg)" : "rotate(0deg)",
+                      transition: "transform 180ms ease",
+                    }}
+                  >
+                    <polyline points="5 2 10 7 5 12" />
+                  </svg>
+                )}
               </button>
               <button
                 onClick={() => setAddOpen(true)}
@@ -429,14 +435,14 @@ export default function DailyBriefCard({ userId }: { userId: string }) {
                 + add a task
               </button>
             </div>
-            {tasksExpanded && visibleAllTasks.length > 0 && (
+            {shownTasks.length > 0 && (
               <div style={{ marginTop: 10 }}>
-                {visibleAllTasks.map((t, i) => (
+                {shownTasks.map((t, i) => (
                   <div
                     key={t.id}
                     style={{
                       padding: "4px 0",
-                      borderBottom: i === visibleAllTasks.length - 1 ? "none" : FAINT_RULE,
+                      borderBottom: i === shownTasks.length - 1 ? "none" : FAINT_RULE,
                     }}
                   >
                     <TaskRow
@@ -448,7 +454,7 @@ export default function DailyBriefCard({ userId }: { userId: string }) {
                 ))}
               </div>
             )}
-            {tasksExpanded && visibleAllTasks.length === 0 && (
+            {allTasksCount === 0 && (
               <p style={{ fontSize: RAMP.caption, color: COLORS.blue, margin: "10px 0 0" }}>
                 No open tasks. Add one to get started.
               </p>

@@ -4,18 +4,19 @@
 //
 // Ratios between adjacent steps (at desktop end of responsive tokens):
 //
-//   body      =  16 / 12  = 1.33×   (caption → body)
-//   emphasis  =  22 / 16  = 1.375×  (body → emphasis)
-//   display   =  60 / 22  = 2.73×   (emphasis → display, desktop max)
-//   hero      = 128 / 60  = 2.13×   (display → hero, desktop max)
+//   body      =  18 / 14  = 1.286×  (caption → body)
+//   emphasis  =  24 / 18  = 1.333×  (body → emphasis)
+//   display   =  64 / 24  = 2.67×   (emphasis → display, desktop max)
+//   hero      = 136 / 64  = 2.125×  (display → hero, desktop max)
 //
 // Tight jumps at the utility tier, wide jumps at the display tier —
 // that's the editorial shape. To tweak, change numbers below and
 // update the ratio comments so this stays an honest self-documenting
 // source of truth.
 //
-// Weights are not part of this file but typically pair as:
-//   caption, body   → 400 regular
+// Weights pair with the ramp as:
+//   caption         → 500 medium for labels/chrome, 400 regular for meta
+//   body            → 400 regular
 //   emphasis        → 500 medium
 //   display, hero   → 700 bold
 //
@@ -25,20 +26,20 @@
 //   display, hero   → 0.9–1.0
 
 export const RAMP = {
-  caption: 12,
-  body: 16,
-  emphasis: 22,
-  /** Responsive display: 28px on mobile, 60px on wide desktop. */
-  display: "clamp(28px, 5vw, 60px)",
-  /** Responsive hero: 48px on mobile, 128px on wide desktop. Page titles only. */
-  hero: "clamp(48px, 11vw, 128px)",
+  caption: 14,
+  body: 18,
+  emphasis: 24,
+  /** Responsive display: 32px on mobile, 64px on wide desktop. */
+  display: "clamp(32px, 5vw, 64px)",
+  /** Responsive hero: 52px on mobile, 136px on wide desktop. Page titles only. */
+  hero: "clamp(52px, 11vw, 136px)",
 } as const;
 
 export const RATIOS = {
-  captionToBody: 16 / 12,
-  bodyToEmphasis: 22 / 16,
-  emphasisToDisplayMax: 60 / 22,
-  displayMaxToHeroMax: 128 / 60,
+  captionToBody: 18 / 14,
+  bodyToEmphasis: 24 / 18,
+  emphasisToDisplayMax: 64 / 24,
+  displayMaxToHeroMax: 136 / 64,
 } as const;
 
 // Editorial color tokens. One blue, one background. Deliberately small palette.

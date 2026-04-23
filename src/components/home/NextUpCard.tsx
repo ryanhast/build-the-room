@@ -74,7 +74,7 @@ export default function NextUpCard() {
     <div style={wrapper}>
       <EditorialLabel>Next up</EditorialLabel>
       {loading ? (
-        <p style={{ fontSize: RAMP.emphasis, margin: "8px 0 0" }}>Loading…</p>
+        <p style={{ fontSize: RAMP.body, fontWeight: 500, margin: "8px 0 0" }}>Loading…</p>
       ) : ev ? (
         <a
           href={ev.htmlLink || "#"}
@@ -100,7 +100,7 @@ export default function NextUpCard() {
         </a>
       ) : (
         <>
-          <p style={{ fontSize: RAMP.emphasis, fontWeight: 500, margin: "8px 0 0" }}>All clear</p>
+          <p style={{ fontSize: RAMP.body, fontWeight: 500, margin: "8px 0 0" }}>All clear</p>
           <p style={{ fontSize: RAMP.caption, margin: "4px 0 0" }}>Nothing on your calendar</p>
         </>
       )}
