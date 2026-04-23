@@ -50,10 +50,10 @@ export function MilestoneCard({ milestones }: { milestones: Milestone[] }) {
       <EditorialLabel>Milestones</EditorialLabel>
       {milestones.length === 0 ? (
         <>
-          <p style={{ fontSize: RAMP.xl, fontWeight: 700, lineHeight: 1, letterSpacing: "-0.02em", margin: "6px 0 4px" }}>
+          <p style={{ fontSize: RAMP.display, fontWeight: 700, lineHeight: 1, letterSpacing: "-0.02em", margin: "6px 0 4px" }}>
             0
           </p>
-          <p style={{ fontSize: RAMP.xs, color: COLORS.blue, margin: 0 }}>
+          <p style={{ fontSize: RAMP.caption, color: COLORS.blue, margin: 0 }}>
             add milestones
           </p>
         </>
@@ -61,7 +61,7 @@ export function MilestoneCard({ milestones }: { milestones: Milestone[] }) {
         <>
           <p
             style={{
-              fontSize: RAMP.md,
+              fontSize: RAMP.emphasis,
               fontWeight: 500,
               lineHeight: 1.25,
               margin: "8px 0 8px",
@@ -75,26 +75,26 @@ export function MilestoneCard({ milestones }: { milestones: Milestone[] }) {
           </p>
           <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
             <StatusDot status={nextUpcoming.status} />
-            <span style={{ fontSize: RAMP.xs, color: COLORS.blue }}>
+            <span style={{ fontSize: RAMP.caption, color: COLORS.blue }}>
               {STATUS_LABELS[nextUpcoming.status]}
             </span>
             {nextUpcoming.target_date && (
-              <span style={{ fontSize: RAMP.xs, color: COLORS.blue }}>
+              <span style={{ fontSize: RAMP.caption, color: COLORS.blue }}>
                 · {formatDateHuman(nextUpcoming.target_date)}
               </span>
             )}
           </div>
-          <p style={{ fontSize: RAMP.xs, color: COLORS.blue, margin: "10px 0 0", fontVariantNumeric: "tabular-nums" }}>
+          <p style={{ fontSize: RAMP.caption, color: COLORS.blue, margin: "10px 0 0", fontVariantNumeric: "tabular-nums" }}>
             {completedCount}/{milestones.length} complete
             {blocked.length > 0 && ` · ${blocked.length} blocked`}
           </p>
         </>
       ) : (
         <>
-          <p style={{ fontSize: RAMP.xl, fontWeight: 700, lineHeight: 1, letterSpacing: "-0.02em", margin: "6px 0 4px", fontVariantNumeric: "tabular-nums" }}>
+          <p style={{ fontSize: RAMP.display, fontWeight: 700, lineHeight: 1, letterSpacing: "-0.02em", margin: "6px 0 4px", fontVariantNumeric: "tabular-nums" }}>
             {completedCount}
           </p>
-          <p style={{ fontSize: RAMP.xs, color: COLORS.blue, margin: 0 }}>
+          <p style={{ fontSize: RAMP.caption, color: COLORS.blue, margin: 0 }}>
             all milestones complete
           </p>
         </>
@@ -108,7 +108,7 @@ const pillButton = (active: boolean): React.CSSProperties => ({
   border: `1px solid ${COLORS.blue}`,
   background: active ? COLORS.blue : "transparent",
   color: active ? COLORS.bg : COLORS.blue,
-  fontSize: RAMP.xs,
+  fontSize: RAMP.caption,
   fontWeight: 500,
   cursor: "pointer",
   borderRadius: 0,
@@ -117,7 +117,7 @@ const pillButton = (active: boolean): React.CSSProperties => ({
 const inputStyle: React.CSSProperties = {
   width: "100%",
   padding: "10px 12px",
-  fontSize: RAMP.sm,
+  fontSize: RAMP.body,
   lineHeight: 1.3,
 };
 
@@ -256,7 +256,7 @@ export function MilestoneDetail({
             width: "100%",
             padding: "12px 16px",
             marginBottom: 20,
-            fontSize: RAMP.sm,
+            fontSize: RAMP.body,
             fontWeight: 500,
             background: "transparent",
             color: COLORS.blue,
@@ -306,7 +306,7 @@ export function MilestoneDetail({
               disabled={!form.name.trim()}
               style={{
                 padding: "8px 16px",
-                fontSize: RAMP.xs,
+                fontSize: RAMP.caption,
                 fontWeight: 700,
                 background: COLORS.blue,
                 color: COLORS.bg,
@@ -323,7 +323,7 @@ export function MilestoneDetail({
               }}
               style={{
                 padding: "8px 16px",
-                fontSize: RAMP.xs,
+                fontSize: RAMP.caption,
                 fontWeight: 500,
                 background: "transparent",
                 color: COLORS.blue,
@@ -379,7 +379,7 @@ export function MilestoneDetail({
                           onClick={() => saveEdit(m.id)}
                           style={{
                             padding: "6px 14px",
-                            fontSize: RAMP.xs,
+                            fontSize: RAMP.caption,
                             fontWeight: 700,
                             background: COLORS.blue,
                             color: COLORS.bg,
@@ -401,7 +401,7 @@ export function MilestoneDetail({
                     <>
                       <p
                         style={{
-                          fontSize: RAMP.sm,
+                          fontSize: RAMP.body,
                           fontWeight: 500,
                           margin: 0,
                           textDecoration: isCompleted ? "line-through" : "none",
@@ -410,14 +410,14 @@ export function MilestoneDetail({
                       >
                         {m.name}
                       </p>
-                      <p style={{ fontSize: RAMP.xs, margin: "4px 0 0", fontVariantNumeric: "tabular-nums" }}>
+                      <p style={{ fontSize: RAMP.caption, margin: "4px 0 0", fontVariantNumeric: "tabular-nums" }}>
                         {m.target_date ? formatDateHuman(m.target_date) : "No date"}
                         {isPast && " (overdue)"}
                       </p>
                       {m.status === "blocked" && blockedNoteFor !== m.id && m.blocked_note && (
                         <p
                           style={{
-                            fontSize: RAMP.xs,
+                            fontSize: RAMP.caption,
                             margin: "10px 0 0",
                             padding: "8px 10px",
                             border: `1px solid ${COLORS.blue}`,
@@ -444,7 +444,7 @@ export function MilestoneDetail({
                               onClick={() => confirmBlockedNote(m)}
                               style={{
                                 padding: "6px 14px",
-                                fontSize: RAMP.xs,
+                                fontSize: RAMP.caption,
                                 fontWeight: 700,
                                 background: COLORS.blue,
                                 color: COLORS.bg,
@@ -483,7 +483,7 @@ export function MilestoneDetail({
                         display: "flex",
                         alignItems: "center",
                         justifyContent: "center",
-                        fontSize: RAMP.xs,
+                        fontSize: RAMP.caption,
                         background: "transparent",
                         color: COLORS.blue,
                         border: "none",
@@ -501,7 +501,7 @@ export function MilestoneDetail({
                         display: "flex",
                         alignItems: "center",
                         justifyContent: "center",
-                        fontSize: RAMP.sm,
+                        fontSize: RAMP.body,
                         background: "transparent",
                         color: COLORS.blue,
                         border: "none",
@@ -533,7 +533,7 @@ export function MilestoneDetail({
       </div>
 
       {milestones.length === 0 && !showForm && (
-        <p style={{ fontSize: RAMP.sm, textAlign: "center", marginTop: 20 }}>
+        <p style={{ fontSize: RAMP.body, textAlign: "center", marginTop: 20 }}>
           No milestones yet. Add your first one.
         </p>
       )}

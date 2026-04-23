@@ -10,7 +10,7 @@ import type {
   BriefGoalDeadline,
 } from "@/app/api/daily-brief/route";
 import { createClient } from "@/lib/supabase";
-import { COLORS, RAMP, CLAMP } from "@/lib/type-scale";
+import { COLORS, RAMP } from "@/lib/type-scale";
 import EditorialLabel from "@/components/editorial/EditorialLabel";
 import EditorialDetail from "@/components/editorial/EditorialDetail";
 import { TasksDetail } from "@/components/Tasks";
@@ -63,7 +63,7 @@ function TaskRow({
 
   const textStyle: React.CSSProperties = {
     flex: 1,
-    fontSize: RAMP.sm,
+    fontSize: RAMP.body,
     color: COLORS.blue,
     minWidth: 0,
     lineHeight: 1.35,
@@ -111,7 +111,7 @@ function TaskRow({
           <span
             style={{
               marginLeft: 10,
-              fontSize: RAMP.xs,
+              fontSize: RAMP.caption,
               color: COLORS.blue,
               verticalAlign: "baseline",
             }}
@@ -126,7 +126,7 @@ function TaskRow({
             <span
               style={{
                 marginLeft: 10,
-                fontSize: RAMP.xs,
+                fontSize: RAMP.caption,
                 color: COLORS.blue,
                 verticalAlign: "baseline",
               }}
@@ -151,8 +151,8 @@ function OverdueRow({
 }) {
   const inner = (
     <div style={{ flex: 1, minWidth: 0 }}>
-      <p style={{ fontSize: RAMP.md, color: COLORS.blue, margin: 0, fontWeight: 500 }}>{label}</p>
-      <p style={{ fontSize: RAMP.xs, color: COLORS.blue, margin: "2px 0 0" }}>{subtitle}</p>
+      <p style={{ fontSize: RAMP.emphasis, color: COLORS.blue, margin: 0, fontWeight: 500 }}>{label}</p>
+      <p style={{ fontSize: RAMP.caption, color: COLORS.blue, margin: "2px 0 0" }}>{subtitle}</p>
     </div>
   );
 
@@ -333,11 +333,11 @@ export default function DailyBriefCard({ userId }: { userId: string }) {
       <EditorialLabel>Today · {formatDate(new Date())}</EditorialLabel>
 
       {loading ? (
-        <p style={{ fontSize: RAMP.md, color: COLORS.blue, margin: "12px 0 0" }}>
+        <p style={{ fontSize: RAMP.emphasis, color: COLORS.blue, margin: "12px 0 0" }}>
           Gathering your day…
         </p>
       ) : !brief ? (
-        <p style={{ fontSize: RAMP.md, color: COLORS.blue, margin: "12px 0 0" }}>
+        <p style={{ fontSize: RAMP.emphasis, color: COLORS.blue, margin: "12px 0 0" }}>
           Brief unavailable.
         </p>
       ) : (
@@ -345,7 +345,7 @@ export default function DailyBriefCard({ userId }: { userId: string }) {
           {!hasContent && (
             <p
               style={{
-                fontSize: CLAMP.synthesis,
+                fontSize: RAMP.emphasis,
                 color: COLORS.blue,
                 margin: "16px 0 32px",
                 lineHeight: 1.3,
@@ -359,7 +359,7 @@ export default function DailyBriefCard({ userId }: { userId: string }) {
           {hasContent && brief.synthesis && (
             <p
               style={{
-                fontSize: CLAMP.synthesis,
+                fontSize: RAMP.emphasis,
                 color: COLORS.blue,
                 lineHeight: 1.35,
                 margin: "16px 0 32px",
@@ -386,7 +386,7 @@ export default function DailyBriefCard({ userId }: { userId: string }) {
                   display: "inline-flex",
                   alignItems: "center",
                   gap: 6,
-                  fontSize: RAMP.xs,
+                  fontSize: RAMP.caption,
                   fontWeight: 500,
                   color: COLORS.blue,
                   background: "transparent",
@@ -416,7 +416,7 @@ export default function DailyBriefCard({ userId }: { userId: string }) {
               <button
                 onClick={() => setAddOpen(true)}
                 style={{
-                  fontSize: RAMP.xs,
+                  fontSize: RAMP.caption,
                   fontWeight: 500,
                   color: COLORS.blue,
                   background: "transparent",
@@ -449,7 +449,7 @@ export default function DailyBriefCard({ userId }: { userId: string }) {
               </div>
             )}
             {tasksExpanded && visibleAllTasks.length === 0 && (
-              <p style={{ fontSize: RAMP.xs, color: COLORS.blue, margin: "10px 0 0" }}>
+              <p style={{ fontSize: RAMP.caption, color: COLORS.blue, margin: "10px 0 0" }}>
                 No open tasks. Add one to get started.
               </p>
             )}
@@ -503,8 +503,8 @@ export default function DailyBriefCard({ userId }: { userId: string }) {
                     }}
                   >
                     <div style={{ flex: 1, minWidth: 0 }}>
-                      <p style={{ fontSize: RAMP.md, color: COLORS.blue, margin: 0, fontWeight: 500 }}>{d.title}</p>
-                      <p style={{ fontSize: RAMP.xs, color: COLORS.blue, margin: "2px 0 0" }}>
+                      <p style={{ fontSize: RAMP.emphasis, color: COLORS.blue, margin: 0, fontWeight: 500 }}>{d.title}</p>
+                      <p style={{ fontSize: RAMP.caption, color: COLORS.blue, margin: "2px 0 0" }}>
                         {d.daysLeft === 0
                           ? "due today"
                           : d.daysLeft === 1
@@ -540,7 +540,7 @@ export default function DailyBriefCard({ userId }: { userId: string }) {
                             borderBottom:
                               i === allDaySingle.length - 1 ? "none" : FAINT_RULE,
                             alignItems: "baseline",
-                            fontSize: RAMP.sm,
+                            fontSize: RAMP.body,
                             color: COLORS.blue,
                           }}
                         >
@@ -555,7 +555,7 @@ export default function DailyBriefCard({ userId }: { userId: string }) {
                           >
                             {ev.title}
                           </span>
-                          <span style={{ fontSize: RAMP.xs, whiteSpace: "nowrap" }}>
+                          <span style={{ fontSize: RAMP.caption, whiteSpace: "nowrap" }}>
                             {ev.accountLabel}
                           </span>
                         </div>
@@ -579,7 +579,7 @@ export default function DailyBriefCard({ userId }: { userId: string }) {
                             borderBottom:
                               i === ongoing.length - 1 ? "none" : FAINT_RULE,
                             alignItems: "baseline",
-                            fontSize: RAMP.sm,
+                            fontSize: RAMP.body,
                             color: COLORS.blue,
                           }}
                         >
@@ -594,7 +594,7 @@ export default function DailyBriefCard({ userId }: { userId: string }) {
                           >
                             {ev.title}
                           </span>
-                          <span style={{ fontSize: RAMP.xs, whiteSpace: "nowrap" }}>
+                          <span style={{ fontSize: RAMP.caption, whiteSpace: "nowrap" }}>
                             {ev.spanDays} days · {ev.accountLabel}
                           </span>
                         </div>
@@ -609,7 +609,7 @@ export default function DailyBriefCard({ userId }: { userId: string }) {
       )}
 
       {brief && (
-        <p style={{ fontSize: RAMP.xs, color: COLORS.blue, margin: "20px 0 0" }}>
+        <p style={{ fontSize: RAMP.caption, color: COLORS.blue, margin: "20px 0 0" }}>
           Updated {formatRelativeTime(brief.generatedAt)}
         </p>
       )}

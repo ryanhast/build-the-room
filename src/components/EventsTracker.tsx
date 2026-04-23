@@ -9,7 +9,7 @@ import type { Event as DonkeyEvent } from "@/lib/types";
 import AnimatedNumber from "./AnimatedNumber";
 
 const summaryStat: React.CSSProperties = {
-  fontSize: RAMP.xl,
+  fontSize: RAMP.display,
   fontWeight: 700,
   color: COLORS.blue,
   lineHeight: 1,
@@ -21,7 +21,7 @@ const summaryStat: React.CSSProperties = {
 const inputStyle: React.CSSProperties = {
   width: "100%",
   padding: "10px 12px",
-  fontSize: RAMP.sm,
+  fontSize: RAMP.body,
   lineHeight: 1.3,
 };
 
@@ -44,11 +44,11 @@ export function EventsCard({ events }: { events: DonkeyEvent[] }) {
       <div style={{ marginTop: 8 }}>
         <AnimatedNumber value={pastEvents.length} className="" style={summaryStat} />
       </div>
-      <p style={{ fontSize: RAMP.xs, color: COLORS.blue, margin: "6px 0 0" }}>
+      <p style={{ fontSize: RAMP.caption, color: COLORS.blue, margin: "6px 0 0" }}>
         hosted{avgAttendance > 0 ? ` · avg ${avgAttendance}` : ""}
       </p>
       {upcoming && (
-        <p style={{ fontSize: RAMP.xs, color: COLORS.blue, margin: "10px 0 0" }}>
+        <p style={{ fontSize: RAMP.caption, color: COLORS.blue, margin: "10px 0 0" }}>
           Next: {upcoming.name}
           {upcoming.event_date ? ` (${formatDateHuman(upcoming.event_date)})` : " (TBD)"}
         </p>
@@ -124,7 +124,7 @@ export function EventsDetail({
             width: "100%",
             padding: "12px 16px",
             marginBottom: 20,
-            fontSize: RAMP.sm,
+            fontSize: RAMP.body,
             fontWeight: 500,
             background: "transparent",
             color: COLORS.blue,
@@ -185,7 +185,7 @@ export function EventsDetail({
               disabled={!form.name.trim()}
               style={{
                 padding: "8px 16px",
-                fontSize: RAMP.xs,
+                fontSize: RAMP.caption,
                 fontWeight: 700,
                 background: COLORS.blue,
                 color: COLORS.bg,
@@ -199,7 +199,7 @@ export function EventsDetail({
               onClick={() => setShowForm(false)}
               style={{
                 padding: "8px 16px",
-                fontSize: RAMP.xs,
+                fontSize: RAMP.caption,
                 fontWeight: 500,
                 background: "transparent",
                 color: COLORS.blue,
@@ -224,36 +224,36 @@ export function EventsDetail({
           >
             <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 12 }}>
               <div style={{ flex: 1, minWidth: 0 }}>
-                <p style={{ fontSize: RAMP.sm, fontWeight: 500, margin: 0, lineHeight: 1.35 }}>
+                <p style={{ fontSize: RAMP.body, fontWeight: 500, margin: 0, lineHeight: 1.35 }}>
                   {event.name}
                 </p>
-                <p style={{ fontSize: RAMP.xs, margin: "4px 0 0", fontVariantNumeric: "tabular-nums" }}>
+                <p style={{ fontSize: RAMP.caption, margin: "4px 0 0", fontVariantNumeric: "tabular-nums" }}>
                   {event.event_date ? formatDateHuman(event.event_date) : ""}
                 </p>
               </div>
               {event.attendance && (
                 <div style={{ textAlign: "right", flexShrink: 0 }}>
-                  <p style={{ fontSize: RAMP.md, fontWeight: 700, margin: 0, lineHeight: 1, fontVariantNumeric: "tabular-nums" }}>
+                  <p style={{ fontSize: RAMP.emphasis, fontWeight: 700, margin: 0, lineHeight: 1, fontVariantNumeric: "tabular-nums" }}>
                     {event.attendance}
                   </p>
-                  <p style={{ fontSize: RAMP.xs, margin: "4px 0 0" }}>attended</p>
+                  <p style={{ fontSize: RAMP.caption, margin: "4px 0 0" }}>attended</p>
                 </div>
               )}
             </div>
             {event.organic_percentage != null && (
-              <p style={{ fontSize: RAMP.xs, margin: "6px 0 0", fontVariantNumeric: "tabular-nums" }}>
+              <p style={{ fontSize: RAMP.caption, margin: "6px 0 0", fontVariantNumeric: "tabular-nums" }}>
                 {event.organic_percentage}% organic attendees
               </p>
             )}
             {event.notes && (
-              <p style={{ fontSize: RAMP.xs, margin: "8px 0 0", lineHeight: 1.4 }}>
+              <p style={{ fontSize: RAMP.caption, margin: "8px 0 0", lineHeight: 1.4 }}>
                 {event.notes}
               </p>
             )}
           </div>
         ))}
         {events.length === 0 && !showForm && (
-          <p style={{ fontSize: RAMP.sm, textAlign: "center", marginTop: 16 }}>
+          <p style={{ fontSize: RAMP.body, textAlign: "center", marginTop: 16 }}>
             No events yet. Add your first one.
           </p>
         )}

@@ -75,7 +75,7 @@ export default function UnpinnedGoalRow({
           touchAction: "pan-y",
         }}
       >
-        <span style={{ fontSize: RAMP.sm, flex: 1 }}>
+        <span style={{ fontSize: RAMP.body, flex: 1 }}>
           {goal.short_name || goal.title}
         </span>
         <svg

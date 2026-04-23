@@ -70,7 +70,7 @@ export default function EditorialDetail({
               }}
             >
               <div className="flex items-center" style={{ gap: 12 }}>
-                <h2 style={{ fontSize: RAMP.lg, fontWeight: 700, letterSpacing: "-0.01em", margin: 0 }}>
+                <h2 style={{ fontSize: RAMP.emphasis, fontWeight: 700, letterSpacing: "-0.01em", margin: 0 }}>
                   {title}
                 </h2>
               </div>

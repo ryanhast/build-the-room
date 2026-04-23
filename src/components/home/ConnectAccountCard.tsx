@@ -15,15 +15,15 @@ export default function ConnectAccountCard({
   return (
     <div style={{ padding: "24px 0", color: COLORS.blue }}>
       <EditorialLabel>{label}</EditorialLabel>
-      <p style={{ fontSize: RAMP.md, margin: "8px 0 4px" }}>Not connected</p>
-      <p style={{ fontSize: RAMP.xs, margin: "0 0 12px", maxWidth: 320 }}>
+      <p style={{ fontSize: RAMP.emphasis, margin: "8px 0 4px" }}>Not connected</p>
+      <p style={{ fontSize: RAMP.caption, margin: "0 0 12px", maxWidth: 320 }}>
         {description || `Connect ${label} to see unread emails and events here.`}
       </p>
       <button
         disabled
         title="OAuth setup coming soon"
         style={{
-          fontSize: RAMP.xs,
+          fontSize: RAMP.caption,
           fontWeight: 500,
           padding: "8px 14px",
           border: `1px solid ${COLORS.blue}`,

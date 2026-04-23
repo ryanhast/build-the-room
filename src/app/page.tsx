@@ -16,7 +16,7 @@ import EditorialLabel from "@/components/editorial/EditorialLabel";
 import { createClient } from "@/lib/supabase";
 import { seedGoalsIfNeeded } from "@/lib/seed-goals";
 import { persistGoalOrder } from "@/lib/reorder-goals";
-import { COLORS, RAMP, CLAMP } from "@/lib/type-scale";
+import { COLORS, RAMP } from "@/lib/type-scale";
 import type { Goal } from "@/lib/types";
 import type { User } from "@supabase/supabase-js";
 
@@ -68,14 +68,14 @@ function HomeContent({ user }: { user: User }) {
           >
             Build the Room.
           </h1>
-          <p style={{ fontSize: RAMP.lg, color: COLORS.blue, margin: "24px 0 40px", maxWidth: 640, lineHeight: 1.3 }}>
+          <p style={{ fontSize: RAMP.emphasis, color: COLORS.blue, margin: "24px 0 40px", maxWidth: 640, lineHeight: 1.3 }}>
             Create your first goal to get started.
           </p>
           <button
             onClick={() => setShowCreator(true)}
             style={{
               padding: "14px 20px",
-              fontSize: RAMP.md,
+              fontSize: RAMP.emphasis,
               fontWeight: 500,
               background: COLORS.blue,
               color: COLORS.bg,
@@ -163,7 +163,7 @@ function HomeContent({ user }: { user: User }) {
             >
               <h3
                 style={{
-                  fontSize: CLAMP.goalRow,
+                  fontSize: RAMP.display,
                   fontWeight: 700,
                   lineHeight: 0.95,
                   letterSpacing: "-0.02em",
@@ -204,7 +204,7 @@ function HomeContent({ user }: { user: User }) {
             <button
               onClick={() => setShowCreator(true)}
               style={{
-                fontSize: RAMP.md,
+                fontSize: RAMP.emphasis,
                 fontWeight: 500,
                 padding: "14px 20px",
                 background: COLORS.blue,
@@ -242,7 +242,7 @@ function HomeContent({ user }: { user: User }) {
               window.location.href = "/login";
             }}
             style={{
-              fontSize: RAMP.xs,
+              fontSize: RAMP.caption,
               color: COLORS.blue,
               background: "transparent",
               border: "none",

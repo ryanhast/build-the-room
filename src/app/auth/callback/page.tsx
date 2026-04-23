@@ -50,7 +50,7 @@ export default function AuthCallback() {
         justifyContent: "center",
       }}
     >
-      <p style={{ fontSize: RAMP.sm, color: COLORS.blue, margin: 0 }}>
+      <p style={{ fontSize: RAMP.body, color: COLORS.blue, margin: 0 }}>
         Signing in...
       </p>
     </main>

@@ -16,7 +16,7 @@ import { persistTaskOrder } from "@/lib/reorder-goals";
 import { useLongPressDrag } from "@/lib/use-long-press-drag";
 
 const summaryStat: React.CSSProperties = {
-  fontSize: RAMP.xl,
+  fontSize: RAMP.display,
   fontWeight: 700,
   color: COLORS.blue,
   lineHeight: 1,
@@ -28,7 +28,7 @@ const summaryStat: React.CSSProperties = {
 const inputStyle: React.CSSProperties = {
   width: "100%",
   padding: "10px 12px",
-  fontSize: RAMP.sm,
+  fontSize: RAMP.body,
   lineHeight: 1.3,
 };
 
@@ -89,7 +89,7 @@ function PendingTaskRow({
         {...pressHandlers}
         style={{
           flex: 1,
-          fontSize: RAMP.sm,
+          fontSize: RAMP.body,
           margin: 0,
           lineHeight: 1.4,
           minWidth: 0,
@@ -105,7 +105,7 @@ function PendingTaskRow({
         {showTag && (
           <span
             style={{
-              fontSize: RAMP.xs,
+              fontSize: RAMP.caption,
               color: COLORS.blue,
               marginLeft: 8,
             }}
@@ -123,7 +123,7 @@ function PendingTaskRow({
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          fontSize: RAMP.sm,
+          fontSize: RAMP.body,
           background: "transparent",
           color: COLORS.blue,
           border: "none",
@@ -171,11 +171,11 @@ export function TasksCard({
       <div style={{ marginTop: 8 }}>
         <AnimatedNumber value={pendingCount} className="" style={summaryStat} />
       </div>
-      <p style={{ fontSize: RAMP.xs, color: COLORS.blue, margin: "6px 0 0" }}>
+      <p style={{ fontSize: RAMP.caption, color: COLORS.blue, margin: "6px 0 0" }}>
         to do
       </p>
       {completedToday > 0 && (
-        <p style={{ fontSize: RAMP.xs, color: COLORS.blue, margin: "6px 0 0", fontVariantNumeric: "tabular-nums" }}>
+        <p style={{ fontSize: RAMP.caption, color: COLORS.blue, margin: "6px 0 0", fontVariantNumeric: "tabular-nums" }}>
           {completedToday} done today
         </p>
       )}
@@ -434,7 +434,7 @@ export function TasksDetail({
               marginTop: 10,
               padding: "10px 12px",
               border: `1px solid ${COLORS.blue}`,
-              fontSize: RAMP.xs,
+              fontSize: RAMP.caption,
               color: COLORS.blue,
               display: "flex",
               alignItems: "center",
@@ -452,7 +452,7 @@ export function TasksDetail({
                 color: COLORS.blue,
                 cursor: "pointer",
                 padding: 0,
-                fontSize: RAMP.sm,
+                fontSize: RAMP.body,
               }}
             >
               ×
@@ -466,7 +466,7 @@ export function TasksDetail({
             width: "100%",
             marginTop: 12,
             padding: "12px 16px",
-            fontSize: RAMP.sm,
+            fontSize: RAMP.body,
             fontWeight: 700,
             background: COLORS.blue,
             color: COLORS.bg,
@@ -498,7 +498,7 @@ export function TasksDetail({
       </Reorder.Group>
 
       {pending.length === 0 && completed.length === 0 && (
-        <p style={{ fontSize: RAMP.sm, textAlign: "center", marginTop: 16 }}>
+        <p style={{ fontSize: RAMP.body, textAlign: "center", marginTop: 16 }}>
           No tasks yet. Add something to work on.
         </p>
       )}
@@ -508,7 +508,7 @@ export function TasksDetail({
           <button
             onClick={() => setShowCompleted(!showCompleted)}
             style={{
-              fontSize: RAMP.xs,
+              fontSize: RAMP.caption,
               background: "transparent",
               color: COLORS.blue,
               border: "none",
@@ -536,7 +536,7 @@ export function TasksDetail({
                   <p
                     style={{
                       flex: 1,
-                      fontSize: RAMP.sm,
+                      fontSize: RAMP.body,
                       margin: 0,
                       lineHeight: 1.4,
                       minWidth: 0,
@@ -554,7 +554,7 @@ export function TasksDetail({
                       display: "flex",
                       alignItems: "center",
                       justifyContent: "center",
-                      fontSize: RAMP.sm,
+                      fontSize: RAMP.body,
                       background: "transparent",
                       color: COLORS.blue,
                       border: "none",

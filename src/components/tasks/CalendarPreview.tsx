@@ -47,7 +47,7 @@ export default function CalendarPreview({ value, onChange }: Props) {
           alignItems: "center",
           gap: 8,
           cursor: "pointer",
-          fontSize: RAMP.xs,
+          fontSize: RAMP.caption,
           color: COLORS.blue,
         }}
       >
@@ -69,7 +69,7 @@ export default function CalendarPreview({ value, onChange }: Props) {
               display: "flex",
               alignItems: "center",
               gap: 8,
-              fontSize: RAMP.xs,
+              fontSize: RAMP.caption,
               color: COLORS.blue,
             }}
           >
@@ -98,7 +98,7 @@ export default function CalendarPreview({ value, onChange }: Props) {
               }
               style={{
                 padding: "8px 10px",
-                fontSize: RAMP.sm,
+                fontSize: RAMP.body,
                 border: `1px solid ${COLORS.blue}`,
                 background: COLORS.bg,
                 color: COLORS.blue,
@@ -112,7 +112,7 @@ export default function CalendarPreview({ value, onChange }: Props) {
               onChange={(e) => onChange({ ...value, localIso: e.target.value })}
               style={{
                 padding: "8px 10px",
-                fontSize: RAMP.sm,
+                fontSize: RAMP.body,
                 border: `1px solid ${COLORS.blue}`,
                 background: COLORS.bg,
                 color: COLORS.blue,

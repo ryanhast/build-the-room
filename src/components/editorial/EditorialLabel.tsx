@@ -17,7 +17,7 @@ export default function EditorialLabel({
     <p
       className={className}
       style={{
-        fontSize: RAMP.xs,
+        fontSize: RAMP.caption,
         fontWeight: 500,
         color: COLORS.blue,
         lineHeight: 1.2,

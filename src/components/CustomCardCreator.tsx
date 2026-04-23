@@ -56,7 +56,7 @@ interface Props {
 }
 
 const labelStyle: React.CSSProperties = {
-  fontSize: RAMP.xs,
+  fontSize: RAMP.caption,
   fontWeight: 500,
   color: COLORS.blue,
   lineHeight: 1.2,
@@ -66,7 +66,7 @@ const labelStyle: React.CSSProperties = {
 const inputStyle: React.CSSProperties = {
   width: "100%",
   padding: "10px 12px",
-  fontSize: RAMP.sm,
+  fontSize: RAMP.body,
   lineHeight: 1.3,
 };
 
@@ -258,7 +258,7 @@ export default function CustomCardCreator({
                     display: "inline-flex",
                     alignItems: "center",
                     gap: 8,
-                    fontSize: RAMP.xs,
+                    fontSize: RAMP.caption,
                     color: COLORS.blue,
                     cursor: "pointer",
                   }}
@@ -281,7 +281,7 @@ export default function CustomCardCreator({
                       border: `1px solid ${COLORS.blue}`,
                       background: "transparent",
                       color: COLORS.blue,
-                      fontSize: RAMP.xs,
+                      fontSize: RAMP.caption,
                       cursor: i === 0 ? "not-allowed" : "pointer",
                     }}
                   >
@@ -296,7 +296,7 @@ export default function CustomCardCreator({
                       border: `1px solid ${COLORS.blue}`,
                       background: "transparent",
                       color: COLORS.blue,
-                      fontSize: RAMP.xs,
+                      fontSize: RAMP.caption,
                       cursor: i === fields.length - 1 ? "not-allowed" : "pointer",
                     }}
                   >
@@ -310,7 +310,7 @@ export default function CustomCardCreator({
                       border: `1px solid ${COLORS.blue}`,
                       background: "transparent",
                       color: COLORS.blue,
-                      fontSize: RAMP.sm,
+                      fontSize: RAMP.body,
                       cursor: "pointer",
                     }}
                   >
@@ -330,7 +330,7 @@ export default function CustomCardCreator({
             border: `1px solid ${COLORS.blue}`,
             background: "transparent",
             color: COLORS.blue,
-            fontSize: RAMP.sm,
+            fontSize: RAMP.body,
             fontWeight: 500,
             cursor: "pointer",
           }}
@@ -357,7 +357,7 @@ export default function CustomCardCreator({
                   border: `1px solid ${COLORS.blue}`,
                   background: active ? COLORS.blue : "transparent",
                   color: active ? COLORS.bg : COLORS.blue,
-                  fontSize: RAMP.xs,
+                  fontSize: RAMP.caption,
                   fontWeight: 500,
                   cursor: disabled ? "not-allowed" : "pointer",
                 }}
@@ -393,7 +393,7 @@ export default function CustomCardCreator({
         style={{
           width: "100%",
           padding: "14px 16px",
-          fontSize: RAMP.sm,
+          fontSize: RAMP.body,
           fontWeight: 700,
           border: "none",
           background: COLORS.blue,

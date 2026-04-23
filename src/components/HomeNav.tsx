@@ -25,7 +25,7 @@ export default function HomeNav() {
           href="/"
           aria-label="Home"
           style={{
-            fontSize: RAMP.xs,
+            fontSize: RAMP.caption,
             fontWeight: 500,
             color: COLORS.blue,
             textDecoration: "none",
@@ -36,7 +36,7 @@ export default function HomeNav() {
         </Link>
         <p
           style={{
-            fontSize: RAMP.xs,
+            fontSize: RAMP.caption,
             fontWeight: 500,
             color: COLORS.blue,
             margin: 0,

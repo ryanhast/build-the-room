@@ -5,7 +5,7 @@ import type {
   UpcomingCalendarResponse,
   CalendarEvent,
 } from "@/app/api/calendar/upcoming/route";
-import { COLORS, RAMP, CLAMP } from "@/lib/type-scale";
+import { COLORS, RAMP } from "@/lib/type-scale";
 import EditorialLabel from "@/components/editorial/EditorialLabel";
 
 function sameYMD(a: Date, b: Date): boolean {
@@ -74,7 +74,7 @@ export default function NextUpCard() {
     <div style={wrapper}>
       <EditorialLabel>Next up</EditorialLabel>
       {loading ? (
-        <p style={{ fontSize: RAMP.md, margin: "8px 0 0" }}>Loading…</p>
+        <p style={{ fontSize: RAMP.emphasis, margin: "8px 0 0" }}>Loading…</p>
       ) : ev ? (
         <a
           href={ev.htmlLink || "#"}
@@ -84,7 +84,7 @@ export default function NextUpCard() {
         >
           <p
             style={{
-              fontSize: CLAMP.secondary,
+              fontSize: RAMP.display,
               fontWeight: 700,
               lineHeight: 1,
               letterSpacing: "-0.02em",
@@ -93,15 +93,15 @@ export default function NextUpCard() {
           >
             {formatBigDate(ev.start, ev.allDay)}
           </p>
-          <p style={{ fontSize: RAMP.md, fontWeight: 500, margin: "10px 0 0" }}>{ev.title}</p>
-          <p style={{ fontSize: RAMP.xs, margin: "4px 0 0" }}>
+          <p style={{ fontSize: RAMP.emphasis, fontWeight: 500, margin: "10px 0 0" }}>{ev.title}</p>
+          <p style={{ fontSize: RAMP.caption, margin: "4px 0 0" }}>
             {formatSubtitle(ev, labelByEmail)}
           </p>
         </a>
       ) : (
         <>
-          <p style={{ fontSize: RAMP.md, fontWeight: 500, margin: "8px 0 0" }}>All clear</p>
-          <p style={{ fontSize: RAMP.xs, margin: "4px 0 0" }}>Nothing on your calendar</p>
+          <p style={{ fontSize: RAMP.emphasis, fontWeight: 500, margin: "8px 0 0" }}>All clear</p>
+          <p style={{ fontSize: RAMP.caption, margin: "4px 0 0" }}>Nothing on your calendar</p>
         </>
       )}
     </div>

@@ -22,7 +22,7 @@ function Stat({ value, label }: { value: number | null; label: string }) {
     <div>
       <p
         style={{
-          fontSize: RAMP.xl,
+          fontSize: RAMP.display,
           fontWeight: 700,
           lineHeight: 1,
           letterSpacing: "-0.02em",
@@ -32,7 +32,7 @@ function Stat({ value, label }: { value: number | null; label: string }) {
       >
         {value ?? "—"}
       </p>
-      <p style={{ fontSize: RAMP.xs, color: COLORS.blue, margin: "6px 0 0" }}>
+      <p style={{ fontSize: RAMP.caption, color: COLORS.blue, margin: "6px 0 0" }}>
         {label}
       </p>
     </div>
@@ -50,7 +50,7 @@ export function ReviewCard({ review }: { review: WeeklyReview | null }) {
         <EditorialLabel>Weekly Review</EditorialLabel>
         <p
           style={{
-            fontSize: RAMP.sm,
+            fontSize: RAMP.body,
             margin: "8px 0 0",
           }}
         >
@@ -89,7 +89,7 @@ function ScaleSelector({
       <label
         style={{
           display: "block",
-          fontSize: RAMP.xs,
+          fontSize: RAMP.caption,
           color: COLORS.blue,
           marginBottom: 8,
         }}
@@ -107,7 +107,7 @@ function ScaleSelector({
               style={{
                 width: 40,
                 height: 40,
-                fontSize: RAMP.sm,
+                fontSize: RAMP.body,
                 fontWeight: active ? 700 : 500,
                 border: `1px solid ${COLORS.blue}`,
                 background: active ? COLORS.blue : "transparent",
@@ -130,7 +130,7 @@ function ScaleSelector({
 const textareaStyle: React.CSSProperties = {
   width: "100%",
   padding: "10px 12px",
-  fontSize: RAMP.sm,
+  fontSize: RAMP.body,
   lineHeight: 1.4,
   minHeight: 80,
   resize: "none",
@@ -243,7 +243,7 @@ export function ReviewDetail({
               review[key] && (
                 <div key={key} style={{ marginBottom: 20 }}>
                   <EditorialLabel>{label}</EditorialLabel>
-                  <p style={{ fontSize: RAMP.sm, lineHeight: 1.4, margin: "6px 0 0" }}>
+                  <p style={{ fontSize: RAMP.body, lineHeight: 1.4, margin: "6px 0 0" }}>
                     {review[key]}
                   </p>
                 </div>
@@ -255,7 +255,7 @@ export function ReviewDetail({
             style={{
               marginTop: 16,
               padding: "8px 16px",
-              fontSize: RAMP.xs,
+              fontSize: RAMP.caption,
               fontWeight: 500,
               background: "transparent",
               color: COLORS.blue,
@@ -312,7 +312,7 @@ export function ReviewDetail({
               onClick={save}
               style={{
                 padding: "12px 24px",
-                fontSize: RAMP.sm,
+                fontSize: RAMP.body,
                 fontWeight: 700,
                 background: COLORS.blue,
                 color: COLORS.bg,
@@ -327,7 +327,7 @@ export function ReviewDetail({
                 onClick={() => setEditing(false)}
                 style={{
                   padding: "12px 16px",
-                  fontSize: RAMP.sm,
+                  fontSize: RAMP.body,
                   fontWeight: 500,
                   background: "transparent",
                   color: COLORS.blue,

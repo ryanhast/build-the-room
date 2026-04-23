@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import type { WeatherResponse } from "@/app/api/weather/route";
-import { COLORS, RAMP, CLAMP } from "@/lib/type-scale";
+import { COLORS, RAMP } from "@/lib/type-scale";
 import EditorialLabel from "@/components/editorial/EditorialLabel";
 
 export default function WeatherCard() {
@@ -24,7 +24,7 @@ export default function WeatherCard() {
     return (
       <div style={wrapperStyle}>
         <EditorialLabel>Weather</EditorialLabel>
-        <p style={{ fontSize: RAMP.md, margin: "8px 0 0" }}>Loading…</p>
+        <p style={{ fontSize: RAMP.emphasis, margin: "8px 0 0" }}>Loading…</p>
       </div>
     );
   }
@@ -33,8 +33,8 @@ export default function WeatherCard() {
     return (
       <div style={wrapperStyle}>
         <EditorialLabel>Weather</EditorialLabel>
-        <p style={{ fontSize: RAMP.md, margin: "8px 0 0" }}>Add WEATHER_API_KEY</p>
-        <p style={{ fontSize: RAMP.xs, margin: "4px 0 0" }}>openweathermap.org</p>
+        <p style={{ fontSize: RAMP.emphasis, margin: "8px 0 0" }}>Add WEATHER_API_KEY</p>
+        <p style={{ fontSize: RAMP.caption, margin: "4px 0 0" }}>openweathermap.org</p>
       </div>
     );
   }
@@ -44,7 +44,7 @@ export default function WeatherCard() {
       <EditorialLabel>Weather · {weather.location}</EditorialLabel>
       <p
         style={{
-          fontSize: CLAMP.secondary,
+          fontSize: RAMP.display,
           fontWeight: 700,
           lineHeight: 1,
           letterSpacing: "-0.02em",
@@ -54,8 +54,8 @@ export default function WeatherCard() {
       >
         {weather.temp}°
       </p>
-      <p style={{ fontSize: RAMP.md, margin: "8px 0 0" }}>{weather.condition}</p>
-      <p style={{ fontSize: RAMP.xs, margin: "4px 0 0" }}>
+      <p style={{ fontSize: RAMP.emphasis, margin: "8px 0 0" }}>{weather.condition}</p>
+      <p style={{ fontSize: RAMP.caption, margin: "4px 0 0" }}>
         H {weather.tempHigh}° · L {weather.tempLow}°
       </p>
     </div>

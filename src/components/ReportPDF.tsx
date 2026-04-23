@@ -31,13 +31,15 @@ const WHITE = "#FFFFFF";
 const BLUE_RULE = "#0037FF";
 const BLUE_RULE_MUTED = "#0037FF";
 
-// Perfect-fourth ramp, port of RAMP values for 72dpi PDF use.
+// PDF-scaled port of the 5-size editorial ramp. Responsive tokens
+// collapse to fixed px for 72dpi print; proportions mirror the on-screen
+// ramp roughly.
 const RAMP = {
-  xs: 10,
-  sm: 12,
-  md: 16,
-  lg: 22,
-  xl: 28,
+  caption: 10,
+  body: 12,
+  emphasis: 16,
+  display: 22,
+  hero: 28,
 } as const;
 
 const styles = StyleSheet.create({
@@ -46,7 +48,7 @@ const styles = StyleSheet.create({
     backgroundColor: WHITE,
     color: BLUE,
     fontFamily: "Space Grotesk",
-    fontSize: RAMP.sm,
+    fontSize: RAMP.body,
   },
   masthead: {
     flexDirection: "row",
@@ -58,13 +60,13 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   title: {
-    fontSize: RAMP.lg,
+    fontSize: RAMP.emphasis,
     fontWeight: 700,
     letterSpacing: -0.3,
     color: BLUE,
   },
   meta: {
-    fontSize: RAMP.xs,
+    fontSize: RAMP.caption,
     fontWeight: 500,
     color: BLUE,
   },
@@ -76,20 +78,20 @@ const styles = StyleSheet.create({
     borderTopColor: BLUE_RULE,
   },
   shortName: {
-    fontSize: RAMP.xs,
+    fontSize: RAMP.caption,
     fontWeight: 500,
     color: BLUE,
     marginBottom: 4,
   },
   goalTitle: {
-    fontSize: RAMP.md,
+    fontSize: RAMP.emphasis,
     fontWeight: 700,
     color: BLUE,
     marginBottom: 4,
     letterSpacing: -0.2,
   },
   periodText: {
-    fontSize: RAMP.xs,
+    fontSize: RAMP.caption,
     color: BLUE,
     marginBottom: 14,
   },
@@ -107,24 +109,24 @@ const styles = StyleSheet.create({
     paddingRight: 12,
   },
   statLabel: {
-    fontSize: RAMP.xs,
+    fontSize: RAMP.caption,
     fontWeight: 500,
     color: BLUE,
     marginBottom: 4,
   },
   statValue: {
-    fontSize: RAMP.lg,
+    fontSize: RAMP.emphasis,
     fontWeight: 700,
     color: BLUE,
     letterSpacing: -0.3,
   },
   statTarget: {
-    fontSize: RAMP.xs,
+    fontSize: RAMP.caption,
     fontWeight: 400,
     color: BLUE,
   },
   statSuffix: {
-    fontSize: RAMP.xs,
+    fontSize: RAMP.caption,
     color: BLUE,
     marginTop: 3,
   },
@@ -132,7 +134,7 @@ const styles = StyleSheet.create({
     marginBottom: 14,
   },
   trendLabel: {
-    fontSize: RAMP.xs,
+    fontSize: RAMP.caption,
     fontWeight: 500,
     color: BLUE,
     marginBottom: 6,
@@ -155,7 +157,7 @@ const styles = StyleSheet.create({
     borderColor: BLUE_RULE_MUTED,
   },
   boxLabel: {
-    fontSize: RAMP.xs,
+    fontSize: RAMP.caption,
     fontWeight: 500,
     color: BLUE,
     marginBottom: 6,
@@ -166,22 +168,22 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   reviewScore: {
-    fontSize: RAMP.sm,
+    fontSize: RAMP.body,
     fontWeight: 700,
     color: BLUE,
   },
   reviewScoreLabel: {
-    fontSize: RAMP.xs,
+    fontSize: RAMP.caption,
     color: BLUE,
   },
   reviewText: {
-    fontSize: RAMP.xs,
+    fontSize: RAMP.caption,
     color: BLUE,
     marginBottom: 3,
     lineHeight: 1.4,
   },
   synthesisText: {
-    fontSize: RAMP.xs,
+    fontSize: RAMP.caption,
     color: BLUE,
     lineHeight: 1.5,
   },

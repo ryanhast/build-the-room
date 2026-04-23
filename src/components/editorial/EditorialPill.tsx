@@ -16,7 +16,7 @@ export default function EditorialPill({
     <span
       className={`inline-block ${className}`}
       style={{
-        fontSize: RAMP.xs,
+        fontSize: RAMP.caption,
         fontWeight: 500,
         color: COLORS.blue,
         border: `1px solid ${COLORS.blue}`,

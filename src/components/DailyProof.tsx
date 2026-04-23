@@ -16,7 +16,7 @@ import AnimatedNumber from "./AnimatedNumber";
 import { getSetting } from "@/lib/card-settings";
 
 const heroStat: React.CSSProperties = {
-  fontSize: RAMP["4xl"],
+  fontSize: RAMP.hero,
   fontWeight: 700,
   color: COLORS.blue,
   lineHeight: 1,
@@ -26,7 +26,7 @@ const heroStat: React.CSSProperties = {
 };
 
 const summaryStat: React.CSSProperties = {
-  fontSize: RAMP.xl,
+  fontSize: RAMP.display,
   fontWeight: 700,
   color: COLORS.blue,
   lineHeight: 1,
@@ -38,7 +38,7 @@ const summaryStat: React.CSSProperties = {
 const inputStyle: React.CSSProperties = {
   width: "100%",
   padding: "10px 12px",
-  fontSize: RAMP.sm,
+  fontSize: RAMP.body,
   lineHeight: 1.3,
 };
 
@@ -60,16 +60,16 @@ export function DailyProofCard({
       <div style={{ marginTop: 8 }}>
         <AnimatedNumber value={streak} className="" style={summaryStat} />
       </div>
-      <p style={{ fontSize: RAMP.xs, color: COLORS.blue, margin: "6px 0 0" }}>
+      <p style={{ fontSize: RAMP.caption, color: COLORS.blue, margin: "6px 0 0" }}>
         {streak === 0 ? "Start your streak" : "day streak"}
       </p>
       {goal && weekCount !== undefined && (
-        <p style={{ fontSize: RAMP.xs, color: COLORS.blue, margin: "6px 0 0", fontVariantNumeric: "tabular-nums" }}>
+        <p style={{ fontSize: RAMP.caption, color: COLORS.blue, margin: "6px 0 0", fontVariantNumeric: "tabular-nums" }}>
           {weekCount}/{weeklyTarget} this week
         </p>
       )}
       {!goal && todayCount > 0 && (
-        <p style={{ fontSize: RAMP.xs, color: COLORS.blue, margin: "6px 0 0", fontVariantNumeric: "tabular-nums" }}>
+        <p style={{ fontSize: RAMP.caption, color: COLORS.blue, margin: "6px 0 0", fontVariantNumeric: "tabular-nums" }}>
           {todayCount} logged today
         </p>
       )}
@@ -190,7 +190,7 @@ export function DailyProofDetail({
     <div>
       <div style={{ textAlign: "center", marginBottom: 32 }}>
         <AnimatedNumber value={streak} className="" style={heroStat} />
-        <p style={{ fontSize: RAMP.sm, color: COLORS.blue, margin: "12px 0 0" }}>
+        <p style={{ fontSize: RAMP.body, color: COLORS.blue, margin: "12px 0 0" }}>
           {streak === 0 ? "Start your streak" : "day streak"}
         </p>
       </div>
@@ -214,7 +214,7 @@ export function DailyProofDetail({
             width: "100%",
             marginTop: 12,
             padding: "12px 16px",
-            fontSize: RAMP.sm,
+            fontSize: RAMP.body,
             fontWeight: 700,
             background: COLORS.blue,
             color: COLORS.bg,
@@ -243,8 +243,8 @@ export function DailyProofDetail({
                 }}
               >
                 <div style={{ flex: 1, minWidth: 0 }}>
-                  <p style={{ fontSize: RAMP.sm, margin: 0, lineHeight: 1.4 }}>{proof.text}</p>
-                  <p style={{ fontSize: RAMP.xs, margin: "6px 0 0", fontVariantNumeric: "tabular-nums" }}>
+                  <p style={{ fontSize: RAMP.body, margin: 0, lineHeight: 1.4 }}>{proof.text}</p>
+                  <p style={{ fontSize: RAMP.caption, margin: "6px 0 0", fontVariantNumeric: "tabular-nums" }}>
                     {formatTime(proof.created_at)}
                   </p>
                 </div>
@@ -257,7 +257,7 @@ export function DailyProofDetail({
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center",
-                    fontSize: RAMP.sm,
+                    fontSize: RAMP.body,
                     background: "transparent",
                     color: COLORS.blue,
                     border: "none",
@@ -279,7 +279,7 @@ export function DailyProofDetail({
           style={{
             width: "100%",
             padding: "12px 0",
-            fontSize: RAMP.xs,
+            fontSize: RAMP.caption,
             color: COLORS.blue,
             background: "transparent",
             border: "none",
@@ -295,7 +295,7 @@ export function DailyProofDetail({
           <div style={{ marginTop: 12 }}>
             {historyDates.map((date) => (
               <div key={date} style={{ marginBottom: 20 }}>
-                <p style={{ fontSize: RAMP.xs, fontWeight: 500, color: COLORS.blue, margin: "0 0 8px" }}>
+                <p style={{ fontSize: RAMP.caption, fontWeight: 500, color: COLORS.blue, margin: "0 0 8px" }}>
                   {formatDateHuman(date)}
                 </p>
                 <div>
@@ -312,8 +312,8 @@ export function DailyProofDetail({
                       }}
                     >
                       <div style={{ flex: 1, minWidth: 0 }}>
-                        <p style={{ fontSize: RAMP.sm, margin: 0, lineHeight: 1.4 }}>{proof.text}</p>
-                        <p style={{ fontSize: RAMP.xs, margin: "4px 0 0", fontVariantNumeric: "tabular-nums" }}>
+                        <p style={{ fontSize: RAMP.body, margin: 0, lineHeight: 1.4 }}>{proof.text}</p>
+                        <p style={{ fontSize: RAMP.caption, margin: "4px 0 0", fontVariantNumeric: "tabular-nums" }}>
                           {formatTime(proof.created_at)}
                         </p>
                       </div>
@@ -326,7 +326,7 @@ export function DailyProofDetail({
                           display: "flex",
                           alignItems: "center",
                           justifyContent: "center",
-                          fontSize: RAMP.sm,
+                          fontSize: RAMP.body,
                           background: "transparent",
                           color: COLORS.blue,
                           border: "none",
@@ -342,7 +342,7 @@ export function DailyProofDetail({
               </div>
             ))}
             {historyDates.length === 0 && (
-              <p style={{ fontSize: RAMP.sm, textAlign: "center" }}>
+              <p style={{ fontSize: RAMP.body, textAlign: "center" }}>
                 No past entries yet.
               </p>
             )}

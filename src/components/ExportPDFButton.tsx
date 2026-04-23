@@ -65,7 +65,7 @@ export default function ExportPDFButton({
       disabled={disabled}
       style={{
         padding: "6px 14px",
-        fontSize: RAMP.xs,
+        fontSize: RAMP.caption,
         fontWeight: 500,
         background: "transparent",
         color: COLORS.blue,

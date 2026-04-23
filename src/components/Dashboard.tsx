@@ -287,8 +287,8 @@ export default function Dashboard({ userId, goal, onGoalUpdated, onGoalArchived 
             gap: 12,
           }}
         >
-          <span style={{ fontSize: RAMP.md, fontWeight: 400, lineHeight: 1 }}>+</span>
-          <span style={{ fontSize: RAMP.sm, fontWeight: 500 }}>Create custom card</span>
+          <span style={{ fontSize: RAMP.emphasis, fontWeight: 400, lineHeight: 1 }}>+</span>
+          <span style={{ fontSize: RAMP.body, fontWeight: 500 }}>Create custom card</span>
         </button>
 
         {/* Weekly Review */}
@@ -318,8 +318,8 @@ export default function Dashboard({ userId, goal, onGoalUpdated, onGoalArchived 
           }}
         >
           <div>
-            <p style={{ fontSize: RAMP.xs, fontWeight: 500, margin: 0 }}>Reports</p>
-            <p style={{ fontSize: RAMP.md, fontWeight: 500, margin: "6px 0 0" }}>
+            <p style={{ fontSize: RAMP.caption, fontWeight: 500, margin: 0 }}>Reports</p>
+            <p style={{ fontSize: RAMP.emphasis, fontWeight: 500, margin: "6px 0 0" }}>
               View live metrics across goals
             </p>
           </div>

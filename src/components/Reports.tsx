@@ -21,7 +21,7 @@ const pillButton = (active: boolean): React.CSSProperties => ({
   border: `1px solid ${COLORS.blue}`,
   background: active ? COLORS.blue : "transparent",
   color: active ? COLORS.bg : COLORS.blue,
-  fontSize: RAMP.xs,
+  fontSize: RAMP.caption,
   fontWeight: 500,
   cursor: "pointer",
   borderRadius: 0,
@@ -109,13 +109,13 @@ export default function Reports({ userId }: { userId: string }) {
       </div>
 
       {loading && (
-        <p style={{ fontSize: RAMP.sm, textAlign: "center", marginTop: 32 }}>
+        <p style={{ fontSize: RAMP.body, textAlign: "center", marginTop: 32 }}>
           Loading...
         </p>
       )}
 
       {!loading && goals.length === 0 && (
-        <p style={{ fontSize: RAMP.sm, textAlign: "center", marginTop: 32 }}>
+        <p style={{ fontSize: RAMP.body, textAlign: "center", marginTop: 32 }}>
           No active goals to report on.
         </p>
       )}

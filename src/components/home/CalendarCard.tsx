@@ -58,7 +58,7 @@ function EventRow({
     >
       <p
         style={{
-          fontSize: RAMP.sm,
+          fontSize: RAMP.body,
           margin: 0,
           overflow: "hidden",
           textOverflow: "ellipsis",
@@ -68,7 +68,7 @@ function EventRow({
       >
         {ev.title}
       </p>
-      <p style={{ fontSize: RAMP.xs, margin: "2px 0 0", color: COLORS.blue }}>
+      <p style={{ fontSize: RAMP.caption, margin: "2px 0 0", color: COLORS.blue }}>
         {formatEventTime(ev)}
         {" · "}
         {labelByEmail.get(ev.calendarEmail) || ev.calendarEmail}
@@ -126,8 +126,8 @@ export default function CalendarCard() {
     return (
       <div style={wrap}>
         <EditorialLabel>Calendar</EditorialLabel>
-        <p style={{ fontSize: RAMP.md, margin: "8px 0 4px" }}>Not connected</p>
-        <p style={{ fontSize: RAMP.xs, margin: "0 0 12px", maxWidth: 320 }}>
+        <p style={{ fontSize: RAMP.emphasis, margin: "8px 0 4px" }}>Not connected</p>
+        <p style={{ fontSize: RAMP.caption, margin: "0 0 12px", maxWidth: 320 }}>
           Connect a Google account to see upcoming events here.
         </p>
         <a
@@ -135,7 +135,7 @@ export default function CalendarCard() {
           style={{
             display: "inline-block",
             padding: "8px 14px",
-            fontSize: RAMP.xs,
+            fontSize: RAMP.caption,
             fontWeight: 500,
             border: `1px solid ${COLORS.blue}`,
             color: COLORS.blue,
@@ -159,7 +159,7 @@ export default function CalendarCard() {
         <button
           onClick={() => setShowManage((v) => !v)}
           style={{
-            fontSize: RAMP.xs,
+            fontSize: RAMP.caption,
             color: COLORS.blue,
             background: "transparent",
             border: "none",
@@ -172,9 +172,9 @@ export default function CalendarCard() {
       </div>
 
       {loading ? (
-        <p style={{ fontSize: RAMP.md, margin: "8px 0 0" }}>Loading…</p>
+        <p style={{ fontSize: RAMP.emphasis, margin: "8px 0 0" }}>Loading…</p>
       ) : sliced.length === 0 ? (
-        <p style={{ fontSize: RAMP.md, margin: "8px 0 0" }}>
+        <p style={{ fontSize: RAMP.emphasis, margin: "8px 0 0" }}>
           {expanded ? "Nothing in the next 7 days." : "Nothing today."}
         </p>
       ) : (
@@ -195,7 +195,7 @@ export default function CalendarCard() {
           onClick={() => setExpanded((v) => !v)}
           style={{
             marginTop: 12,
-            fontSize: RAMP.xs,
+            fontSize: RAMP.caption,
             color: COLORS.blue,
             background: "transparent",
             border: "none",
@@ -212,13 +212,13 @@ export default function CalendarCard() {
           {accounts.map((a) => (
             <div key={a.email} style={{ marginBottom: 8 }}>
               <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 12 }}>
-                <span style={{ fontSize: RAMP.xs, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                <span style={{ fontSize: RAMP.caption, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                   {a.email} <span>({a.label})</span>
                 </span>
                 <button
                   onClick={() => disconnect(a.email)}
                   style={{
-                    fontSize: RAMP.xs,
+                    fontSize: RAMP.caption,
                     color: COLORS.blue,
                     background: "transparent",
                     border: "none",
@@ -231,7 +231,7 @@ export default function CalendarCard() {
                 </button>
               </div>
               {a.error && (
-                <p style={{ fontSize: RAMP.xs, marginTop: 4, wordBreak: "break-all" }}>
+                <p style={{ fontSize: RAMP.caption, marginTop: 4, wordBreak: "break-all" }}>
                   {a.error}
                 </p>
               )}
@@ -242,7 +242,7 @@ export default function CalendarCard() {
             style={{
               display: "inline-block",
               marginTop: 8,
-              fontSize: RAMP.xs,
+              fontSize: RAMP.caption,
               color: COLORS.blue,
               textDecoration: "none",
             }}

@@ -58,7 +58,7 @@ function getSortDate(job: Job): string | null {
 }
 
 const summaryStat: React.CSSProperties = {
-  fontSize: RAMP.xl,
+  fontSize: RAMP.display,
   fontWeight: 700,
   color: COLORS.blue,
   lineHeight: 1,
@@ -70,7 +70,7 @@ const summaryStat: React.CSSProperties = {
 const inputStyle: React.CSSProperties = {
   width: "100%",
   padding: "10px 12px",
-  fontSize: RAMP.sm,
+  fontSize: RAMP.body,
   lineHeight: 1.3,
 };
 
@@ -79,7 +79,7 @@ const pillButton = (active: boolean, extra?: React.CSSProperties): React.CSSProp
   border: `1px solid ${COLORS.blue}`,
   background: active ? COLORS.blue : "transparent",
   color: active ? COLORS.bg : COLORS.blue,
-  fontSize: RAMP.xs,
+  fontSize: RAMP.caption,
   fontWeight: 500,
   cursor: "pointer",
   borderRadius: 0,
@@ -88,7 +88,7 @@ const pillButton = (active: boolean, extra?: React.CSSProperties): React.CSSProp
 
 const primaryButton: React.CSSProperties = {
   padding: "8px 16px",
-  fontSize: RAMP.xs,
+  fontSize: RAMP.caption,
   fontWeight: 700,
   background: COLORS.blue,
   color: COLORS.bg,
@@ -101,7 +101,7 @@ function statusChipStyle(status: JobStatus): React.CSSProperties {
   const terminal = status === "rejected" || status === "withdrawn";
   return {
     padding: "4px 10px",
-    fontSize: RAMP.xs,
+    fontSize: RAMP.caption,
     fontWeight: 500,
     border: `1px solid ${COLORS.blue}`,
     background: terminal ? "transparent" : COLORS.blue,
@@ -122,7 +122,7 @@ export function JobTrackerCard({ jobs, goal }: { jobs: Job[]; goal: Goal }) {
       <EditorialLabel>Jobs</EditorialLabel>
       <div style={{ display: "flex", alignItems: "baseline", gap: 6, marginTop: 8, marginBottom: 10 }}>
         <AnimatedNumber value={applied} className="" style={summaryStat} />
-        <span style={{ fontSize: RAMP.sm, fontVariantNumeric: "tabular-nums" }}>
+        <span style={{ fontSize: RAMP.body, fontVariantNumeric: "tabular-nums" }}>
           of {target} applications
         </span>
       </div>
@@ -150,7 +150,7 @@ export function JobTrackerCard({ jobs, goal }: { jobs: Job[]; goal: Goal }) {
               key={s}
               style={{
                 padding: "2px 8px",
-                fontSize: RAMP.xs,
+                fontSize: RAMP.caption,
                 border: `1px solid ${COLORS.blue}`,
                 color: COLORS.blue,
                 borderRadius: 0,
@@ -356,7 +356,7 @@ export function JobTrackerDetail({ userId, goalId }: { userId: string; goalId: s
             width: "100%",
             padding: "12px 16px",
             marginBottom: 20,
-            fontSize: RAMP.sm,
+            fontSize: RAMP.body,
             fontWeight: 500,
             background: "transparent",
             color: COLORS.blue,
@@ -488,11 +488,11 @@ export function JobTrackerDetail({ userId, goalId }: { userId: string; goalId: s
                 <>
                   <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 10 }}>
                     <div style={{ flex: 1, minWidth: 0 }}>
-                      <p style={{ fontSize: RAMP.sm, fontWeight: 500, margin: 0, lineHeight: 1.35 }}>
+                      <p style={{ fontSize: RAMP.body, fontWeight: 500, margin: 0, lineHeight: 1.35 }}>
                         {job.company}
                       </p>
                       {job.role_title && (
-                        <p style={{ fontSize: RAMP.xs, margin: "2px 0 0" }}>
+                        <p style={{ fontSize: RAMP.caption, margin: "2px 0 0" }}>
                           {job.role_title}
                         </p>
                       )}
@@ -506,7 +506,7 @@ export function JobTrackerDetail({ userId, goalId }: { userId: string; goalId: s
                             if (e.key === "Enter") updateDate(job, editingDateField.field, (e.target as HTMLInputElement).value);
                           }}
                           autoFocus
-                          style={{ ...inputStyle, marginTop: 6, padding: "4px 8px", fontSize: RAMP.xs, width: "auto" }}
+                          style={{ ...inputStyle, marginTop: 6, padding: "4px 8px", fontSize: RAMP.caption, width: "auto" }}
                         />
                       ) : (
                         <button
@@ -518,7 +518,7 @@ export function JobTrackerDetail({ userId, goalId }: { userId: string; goalId: s
                             setEditingDateField({ jobId: job.id, field });
                           }}
                           style={{
-                            fontSize: RAMP.xs,
+                            fontSize: RAMP.caption,
                             marginTop: 6,
                             background: "transparent",
                             color: COLORS.blue,
@@ -548,7 +548,7 @@ export function JobTrackerDetail({ userId, goalId }: { userId: string; goalId: s
                         borderTop: `1px solid ${COLORS.blue}`,
                       }}
                     >
-                      <p style={{ fontSize: RAMP.xs, margin: "0 0 8px" }}>
+                      <p style={{ fontSize: RAMP.caption, margin: "0 0 8px" }}>
                         Interviews:
                       </p>
                       <div>
@@ -565,13 +565,13 @@ export function JobTrackerDetail({ userId, goalId }: { userId: string; goalId: s
                                     if (e.key === "Enter") updateInterview(job, j, (e.target as HTMLInputElement).value);
                                   }}
                                   autoFocus
-                                  style={{ ...inputStyle, padding: "4px 8px", fontSize: RAMP.xs, width: "auto" }}
+                                  style={{ ...inputStyle, padding: "4px 8px", fontSize: RAMP.caption, width: "auto" }}
                                 />
                               ) : (
                                 <button
                                   onClick={() => setEditingInterview({ jobId: job.id, index: j })}
                                   style={{
-                                    fontSize: RAMP.xs,
+                                    fontSize: RAMP.caption,
                                     background: "transparent",
                                     color: COLORS.blue,
                                     border: "none",
@@ -589,7 +589,7 @@ export function JobTrackerDetail({ userId, goalId }: { userId: string; goalId: s
                       </div>
                       <button
                         onClick={() => addInterview(job)}
-                        style={{ ...pillButton(false), marginTop: 8, padding: "3px 8px", fontSize: RAMP.xs }}
+                        style={{ ...pillButton(false), marginTop: 8, padding: "3px 8px", fontSize: RAMP.caption }}
                       >
                         + Log interview
                       </button>
@@ -602,7 +602,7 @@ export function JobTrackerDetail({ userId, goalId }: { userId: string; goalId: s
                       target="_blank"
                       rel="noopener noreferrer"
                       style={{
-                        fontSize: RAMP.xs,
+                        fontSize: RAMP.caption,
                         color: COLORS.blue,
                         marginTop: 8,
                         display: "inline-block",
@@ -613,7 +613,7 @@ export function JobTrackerDetail({ userId, goalId }: { userId: string; goalId: s
                     </a>
                   )}
                   {job.notes && (
-                    <p style={{ fontSize: RAMP.xs, margin: "8px 0 0", lineHeight: 1.4 }}>
+                    <p style={{ fontSize: RAMP.caption, margin: "8px 0 0", lineHeight: 1.4 }}>
                       {job.notes}
                     </p>
                   )}
@@ -651,7 +651,7 @@ export function JobTrackerDetail({ userId, goalId }: { userId: string; goalId: s
           );
         })}
         {filtered.length === 0 && !showForm && (
-          <p style={{ fontSize: RAMP.sm, textAlign: "center", marginTop: 16 }}>
+          <p style={{ fontSize: RAMP.body, textAlign: "center", marginTop: 16 }}>
             No jobs yet.
           </p>
         )}

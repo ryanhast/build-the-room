@@ -98,7 +98,7 @@ function GoalPageContent({ user, goalId }: { user: User; goalId: string }) {
               window.location.href = "/login";
             }}
             style={{
-              fontSize: RAMP.xs,
+              fontSize: RAMP.caption,
               color: COLORS.blue,
               background: "transparent",
               border: "none",
