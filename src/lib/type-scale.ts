@@ -26,10 +26,12 @@ export const RAMP = {
 } as const;
 
 // Single weight per size. Do not override at call sites.
+// Utility tier (caption/body/emphasis) all regular 400 — hierarchy comes
+// from size alone. Display tier (display/hero) is bold.
 export const WEIGHT = {
-  caption: 500,
+  caption: 400,
   body: 400,
-  emphasis: 500,
+  emphasis: 400,
   display: 700,
   hero: 700,
 } as const;

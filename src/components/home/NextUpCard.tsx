@@ -85,7 +85,6 @@ export default function NextUpCard() {
           <p
             style={{
               ...TYPE.display,
-              
               lineHeight: 1,
               letterSpacing: "-0.02em",
               margin: "12px 0 0",
@@ -93,8 +92,10 @@ export default function NextUpCard() {
           >
             {formatBigDate(ev.start, ev.allDay)}
           </p>
-          <p style={{ ...TYPE.emphasis, margin: "10px 0 0" }}>{ev.title}</p>
-          <p style={{ ...TYPE.caption, margin: "4px 0 0" }}>
+          <p style={{ ...TYPE.emphasis, lineHeight: 1.3, margin: "8px 0 0" }}>
+            {ev.title}
+          </p>
+          <p style={{ ...TYPE.caption, lineHeight: 1.3, margin: "4px 0 0" }}>
             {formatSubtitle(ev, labelByEmail)}
           </p>
         </a>

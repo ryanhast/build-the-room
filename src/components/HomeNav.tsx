@@ -1,14 +1,30 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect, useState } from "react";
 import { COLORS, TYPE } from "@/lib/type-scale";
 
 /**
  * Editorial-style masthead. Sticky, white bg, thin blue rule below.
  * Left: a small home link (text, not an icon — the whole nav is tiny).
- * Right: "Build the Room · Vol. 1" wordmark-style label.
+ * Right: today's date, formatted "Thu April 23, 2026".
  */
+function formatToday(d: Date): string {
+  const weekday = d.toLocaleDateString(undefined, { weekday: "short" });
+  const month = d.toLocaleDateString(undefined, { month: "long" });
+  const day = d.getDate();
+  const year = d.getFullYear();
+  return `${weekday} ${month} ${day}, ${year}`;
+}
+
 export default function HomeNav() {
+  // Render empty on the server to avoid a locale/tz-driven hydration mismatch.
+  // Flip to the real date once we're on the client.
+  const [today, setToday] = useState<string>("");
+  useEffect(() => {
+    setToday(formatToday(new Date()));
+  }, []);
+
   return (
     <div
       className="sticky top-0 z-40"
@@ -26,7 +42,6 @@ export default function HomeNav() {
           aria-label="Home"
           style={{
             ...TYPE.caption,
-            
             color: COLORS.blue,
             textDecoration: "none",
             letterSpacing: "-0.005em",
@@ -35,14 +50,14 @@ export default function HomeNav() {
           Home
         </Link>
         <p
+          suppressHydrationWarning
           style={{
             ...TYPE.caption,
-            
             color: COLORS.blue,
             margin: 0,
           }}
         >
-          Ryan&apos;s Goals
+          {today}
         </p>
       </div>
     </div>
