@@ -1,14 +1,19 @@
-// Editorial type scale — five tokens. All fixed pixel sizes; no
-// responsive clamps. Each size carries one weight and one line-height.
-// Call sites should always spread `...TYPE.X` rather than set size,
-// weight, or line-height individually so nothing drifts.
+// Editorial type scale — five tokens.
 //
-// Ratios between adjacent steps:
+// Utility tier (caption, body, emphasis) is fixed pixels.
+// Display tier (display, hero) is responsive — clamp with a mobile min
+// and the design-target max. Display sits in two-column cards on mobile,
+// so its min has to fit a ~148px column at 390px viewport.
+//
+// Each size carries one weight and one line-height. Always spread
+// `...TYPE.X` rather than set size, weight, or line-height individually.
+//
+// Ratios between adjacent steps (at desktop ends of the clamps):
 //
 //   body      =  18 / 14  = 1.286×  (caption → body)
 //   emphasis  =  24 / 18  = 1.333×  (body → emphasis)
-//   display   =  52 / 24  = 2.167×  (emphasis → display)
-//   hero      =  72 / 52  = 1.385×  (display → hero)
+//   display   =  52 / 24  = 2.167×  (emphasis → display, desktop max)
+//   hero      =  72 / 52  = 1.385×  (display → hero, desktop max)
 //
 // Tight jumps at the utility tier, a wide leap at display, a shorter
 // final climb to hero.
@@ -17,8 +22,10 @@ export const RAMP = {
   caption: 14,
   body: 18,
   emphasis: 24,
-  display: 52,
-  hero: 72,
+  /** 30px mobile → 52px wide desktop (target max). */
+  display: "clamp(30px, 6.5vw, 52px)",
+  /** 44px mobile → 72px wide desktop (target max). Page titles only. */
+  hero: "clamp(44px, 8vw, 72px)",
 } as const;
 
 // Single weight per size.

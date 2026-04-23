@@ -8,24 +8,28 @@ All type, weight, and line-height decisions live in [`src/lib/type-scale.ts`](sr
 
 ## Type ramp
 
-Five tokens. Fixed pixel sizes (no responsive clamps). Each size has exactly one weight and one line-height locked into the `TYPE` preset.
+Five tokens. Utility tier is fixed pixels; display tier is responsive (clamp) so the big text doesn't overflow a ~148px two-column cell on a 390px iPhone.
 
-| Token      | Size | Weight | Line-height | Role |
-|------------|------|--------|-------------|------|
-| `caption`  | 14   | 400    | 1.45        | Labels (`EditorialLabel`), meta, tags, chrome buttons, small UI text |
-| `body`     | 18   | 400    | 1.4         | Rows, paragraphs, descriptions, task input |
-| `emphasis` | 24   | 400    | 1.25        | Emphasized names, synthesis sentence, overdue person names, weather condition |
-| `display`  | 52   | 700    | 1.05        | Goal row title, big stats, weather temp, section heroes, countdowns |
-| `hero`     | 72   | 700    | 1.0         | Page titles only — login, goal detail page name |
+| Token      | Size                        | Weight | Line-height | Role |
+|------------|-----------------------------|--------|-------------|------|
+| `caption`  | 14                          | 400    | 1.45        | Labels (`EditorialLabel`), meta, tags, chrome buttons, small UI text |
+| `body`     | 18                          | 400    | 1.4         | Rows, paragraphs, descriptions, task input |
+| `emphasis` | 24                          | 400    | 1.25        | Emphasized names, synthesis sentence, overdue person names, weather condition |
+| `display`  | `clamp(30px, 6.5vw, 52px)`  | 700    | 1.05        | Goal row title, big stats, weather temp, section heroes, countdowns |
+| `hero`     | `clamp(44px, 8vw, 72px)`    | 700    | 1.0         | Page titles only — login, goal detail page name |
 
-### Ratios
+### Ratios (at desktop max)
 
 - caption → body: **1.286×**
 - body → emphasis: **1.333×**
-- emphasis → display: **2.167×**
-- display → hero: **1.385×**
+- emphasis → display (max): **2.167×**
+- display (max) → hero (max): **1.385×**
 
 Tight jumps at the utility tier, a wide leap at display, a shorter climb to hero.
+
+### Why display / hero are responsive
+
+Two-column cards (Weather + Next Up, Gmail + Calendar) leave each column ~148px wide on a 390px viewport after gap + horizontal padding. A fixed 52px display runs the big word "Tomorrow" past the column edge. The `clamp(min, vw, max)` shape keeps the design-target sizes on desktop while shrinking cleanly on mobile. Every size has exactly one weight and one line-height locked into the `TYPE` preset regardless.
 
 ## Usage — the one rule
 
