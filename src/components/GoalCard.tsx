@@ -3,14 +3,14 @@
 import { useState, useEffect } from "react";
 import { createClient } from "@/lib/supabase";
 import { daysUntil, formatDateHuman } from "@/lib/dates";
-import { COLORS, RAMP } from "@/lib/type-scale";
+import { COLORS, TYPE } from "@/lib/type-scale";
 import EditorialLabel from "./editorial/EditorialLabel";
 import type { Goal } from "@/lib/types";
 
 const inputStyle: React.CSSProperties = {
   width: "100%",
   padding: "10px 12px",
-  fontSize: RAMP.body,
+  ...TYPE.body,
   lineHeight: 1.3,
 };
 
@@ -19,8 +19,8 @@ const pillButton = (active: boolean, extra?: React.CSSProperties): React.CSSProp
   border: `1px solid ${COLORS.blue}`,
   background: active ? COLORS.blue : "transparent",
   color: active ? COLORS.bg : COLORS.blue,
-  fontSize: RAMP.caption,
-  fontWeight: 500,
+  ...TYPE.caption,
+  
   cursor: "pointer",
   borderRadius: 0,
   ...extra,
@@ -28,8 +28,8 @@ const pillButton = (active: boolean, extra?: React.CSSProperties): React.CSSProp
 
 const primaryButton: React.CSSProperties = {
   padding: "10px 18px",
-  fontSize: RAMP.body,
-  fontWeight: 700,
+  ...TYPE.body,
+  
   background: COLORS.blue,
   color: COLORS.bg,
   border: "none",
@@ -43,8 +43,8 @@ export function GoalCardSummary({ goal }: { goal: Goal }) {
       <EditorialLabel>Goal</EditorialLabel>
       <h3
         style={{
-          fontSize: RAMP.emphasis,
-          fontWeight: 700,
+          ...TYPE.emphasis,
+          
           lineHeight: 1.1,
           letterSpacing: "-0.01em",
           color: COLORS.blue,
@@ -56,7 +56,7 @@ export function GoalCardSummary({ goal }: { goal: Goal }) {
       {goal.measurement && (
         <p
           style={{
-            fontSize: RAMP.body,
+            ...TYPE.body,
             lineHeight: 1.45,
             margin: "0 0 12px",
             display: "-webkit-box",
@@ -69,7 +69,7 @@ export function GoalCardSummary({ goal }: { goal: Goal }) {
         </p>
       )}
       {days !== null && (
-        <p style={{ fontSize: RAMP.caption, margin: 0, fontVariantNumeric: "tabular-nums" }}>
+        <p style={{ ...TYPE.caption, margin: 0, fontVariantNumeric: "tabular-nums" }}>
           {days} days left
         </p>
       )}
@@ -276,8 +276,8 @@ export function GoalCardDetail({
 
       <h3
         style={{
-          fontSize: RAMP.display,
-          fontWeight: 700,
+          ...TYPE.display,
+          
           lineHeight: 1.05,
           letterSpacing: "-0.02em",
           color: COLORS.blue,
@@ -290,7 +290,7 @@ export function GoalCardDetail({
       {goal.measurement && (
         <p
           style={{
-            fontSize: RAMP.emphasis,
+            ...TYPE.emphasis,
             lineHeight: 1.45,
             margin: "0 0 24px",
           }}
@@ -310,8 +310,8 @@ export function GoalCardDetail({
         >
           <span
             style={{
-              fontSize: RAMP.display,
-              fontWeight: 700,
+              ...TYPE.display,
+              
               lineHeight: 1,
               letterSpacing: "-0.02em",
               fontVariantNumeric: "tabular-nums",
@@ -319,7 +319,7 @@ export function GoalCardDetail({
           >
             {days}
           </span>
-          <span style={{ fontSize: RAMP.body }}>
+          <span style={{ ...TYPE.body }}>
             days left{goal.deadline ? ` (due ${formatDateHuman(goal.deadline)})` : ""}
           </span>
         </div>
@@ -345,8 +345,8 @@ export function GoalCardDetail({
           <div key={s.label} style={{ padding: "4px 0" }}>
             <p
               style={{
-                fontSize: RAMP.display,
-                fontWeight: 700,
+                ...TYPE.display,
+                
                 lineHeight: 1,
                 letterSpacing: "-0.02em",
                 fontVariantNumeric: "tabular-nums",
@@ -355,7 +355,7 @@ export function GoalCardDetail({
             >
               {s.value}
             </p>
-            <p style={{ fontSize: RAMP.caption, margin: "6px 0 0" }}>{s.label}</p>
+            <p style={{ ...TYPE.caption, margin: "6px 0 0" }}>{s.label}</p>
           </div>
         ))}
       </div>
@@ -364,7 +364,7 @@ export function GoalCardDetail({
       <div style={{ paddingTop: 20, borderTop: `1px solid ${COLORS.blue}` }}>
         {confirmArchive ? (
           <div>
-            <p style={{ fontSize: RAMP.caption, margin: "0 0 12px" }}>
+            <p style={{ ...TYPE.caption, margin: "0 0 12px" }}>
               Archive this goal? It will be hidden from the dashboard but all data is preserved.
             </p>
             <div style={{ display: "flex", gap: 8 }}>
@@ -372,8 +372,8 @@ export function GoalCardDetail({
                 onClick={archiveGoal}
                 style={{
                   padding: "8px 16px",
-                  fontSize: RAMP.caption,
-                  fontWeight: 700,
+                  ...TYPE.caption,
+                  
                   background: COLORS.blue,
                   color: COLORS.bg,
                   border: "none",
@@ -391,7 +391,7 @@ export function GoalCardDetail({
           <button
             onClick={() => setConfirmArchive(true)}
             style={{
-              fontSize: RAMP.caption,
+              ...TYPE.caption,
               background: "transparent",
               color: COLORS.blue,
               border: "none",

@@ -10,7 +10,7 @@ import type {
   BriefGoalDeadline,
 } from "@/app/api/daily-brief/route";
 import { createClient } from "@/lib/supabase";
-import { COLORS, RAMP } from "@/lib/type-scale";
+import { COLORS, TYPE } from "@/lib/type-scale";
 import EditorialLabel from "@/components/editorial/EditorialLabel";
 import EditorialDetail from "@/components/editorial/EditorialDetail";
 import { TasksDetail } from "@/components/Tasks";
@@ -63,10 +63,10 @@ function TaskRow({
 
   const textStyle: React.CSSProperties = {
     flex: 1,
-    fontSize: RAMP.body,
+    ...TYPE.caption,
     color: COLORS.blue,
     minWidth: 0,
-    lineHeight: 1.35,
+    lineHeight: 1.4,
     textDecoration: completed ? "line-through" : "none",
     textDecorationColor: COLORS.blue,
   };
@@ -111,7 +111,7 @@ function TaskRow({
           <span
             style={{
               marginLeft: 10,
-              fontSize: RAMP.caption,
+              ...TYPE.caption,
               color: COLORS.blue,
               verticalAlign: "baseline",
             }}
@@ -126,7 +126,7 @@ function TaskRow({
             <span
               style={{
                 marginLeft: 10,
-                fontSize: RAMP.caption,
+                ...TYPE.caption,
                 color: COLORS.blue,
                 verticalAlign: "baseline",
               }}
@@ -151,8 +151,8 @@ function OverdueRow({
 }) {
   const inner = (
     <div style={{ flex: 1, minWidth: 0 }}>
-      <p style={{ fontSize: RAMP.emphasis, color: COLORS.blue, margin: 0, fontWeight: 500 }}>{label}</p>
-      <p style={{ fontSize: RAMP.caption, color: COLORS.blue, margin: "2px 0 0" }}>{subtitle}</p>
+      <p style={{ ...TYPE.emphasis, color: COLORS.blue, margin: 0 }}>{label}</p>
+      <p style={{ ...TYPE.caption, color: COLORS.blue, margin: "2px 0 0" }}>{subtitle}</p>
     </div>
   );
 
@@ -335,11 +335,11 @@ export default function DailyBriefCard({ userId }: { userId: string }) {
       <EditorialLabel>Today · {formatDate(new Date())}</EditorialLabel>
 
       {loading ? (
-        <p style={{ fontSize: RAMP.body, fontWeight: 500, color: COLORS.blue, margin: "12px 0 0" }}>
+        <p style={{ ...TYPE.body, color: COLORS.blue, margin: "12px 0 0" }}>
           Gathering your day…
         </p>
       ) : !brief ? (
-        <p style={{ fontSize: RAMP.body, fontWeight: 500, color: COLORS.blue, margin: "12px 0 0" }}>
+        <p style={{ ...TYPE.body, color: COLORS.blue, margin: "12px 0 0" }}>
           Brief unavailable.
         </p>
       ) : (
@@ -347,7 +347,7 @@ export default function DailyBriefCard({ userId }: { userId: string }) {
           {!hasContent && (
             <p
               style={{
-                fontSize: RAMP.emphasis,
+                ...TYPE.emphasis,
                 color: COLORS.blue,
                 margin: "16px 0 32px",
                 lineHeight: 1.3,
@@ -361,7 +361,7 @@ export default function DailyBriefCard({ userId }: { userId: string }) {
           {hasContent && brief.synthesis && (
             <p
               style={{
-                fontSize: RAMP.emphasis,
+                ...TYPE.emphasis,
                 color: COLORS.blue,
                 lineHeight: 1.35,
                 margin: "16px 0 32px",
@@ -389,8 +389,8 @@ export default function DailyBriefCard({ userId }: { userId: string }) {
                   display: "inline-flex",
                   alignItems: "center",
                   gap: 6,
-                  fontSize: RAMP.caption,
-                  fontWeight: 500,
+                  ...TYPE.caption,
+                  
                   color: COLORS.blue,
                   background: "transparent",
                   border: "none",
@@ -400,7 +400,12 @@ export default function DailyBriefCard({ userId }: { userId: string }) {
                   lineHeight: 1.2,
                 }}
               >
-                <span>Tasks{allTasksCount !== null ? ` (${allTasksCount})` : ""}</span>
+                <span>
+                  Tasks
+                  {allTasksCount !== null && allTasksCount > 0 && (
+                    <span style={{ marginLeft: 8 }}>{allTasksCount}</span>
+                  )}
+                </span>
                 {(hasHiddenTasks || tasksExpanded) && (
                   <svg
                     width="10"
@@ -422,8 +427,8 @@ export default function DailyBriefCard({ userId }: { userId: string }) {
               <button
                 onClick={() => setAddOpen(true)}
                 style={{
-                  fontSize: RAMP.caption,
-                  fontWeight: 500,
+                  ...TYPE.caption,
+                  
                   color: COLORS.blue,
                   background: "transparent",
                   border: "none",
@@ -455,7 +460,7 @@ export default function DailyBriefCard({ userId }: { userId: string }) {
               </div>
             )}
             {allTasksCount === 0 && (
-              <p style={{ fontSize: RAMP.caption, color: COLORS.blue, margin: "10px 0 0" }}>
+              <p style={{ ...TYPE.caption, color: COLORS.blue, margin: "10px 0 0" }}>
                 No open tasks. Add one to get started.
               </p>
             )}
@@ -509,8 +514,8 @@ export default function DailyBriefCard({ userId }: { userId: string }) {
                     }}
                   >
                     <div style={{ flex: 1, minWidth: 0 }}>
-                      <p style={{ fontSize: RAMP.emphasis, color: COLORS.blue, margin: 0, fontWeight: 500 }}>{d.title}</p>
-                      <p style={{ fontSize: RAMP.caption, color: COLORS.blue, margin: "2px 0 0" }}>
+                      <p style={{ ...TYPE.emphasis, color: COLORS.blue, margin: 0 }}>{d.title}</p>
+                      <p style={{ ...TYPE.caption, color: COLORS.blue, margin: "2px 0 0" }}>
                         {d.daysLeft === 0
                           ? "due today"
                           : d.daysLeft === 1
@@ -546,13 +551,13 @@ export default function DailyBriefCard({ userId }: { userId: string }) {
                             borderBottom:
                               i === allDaySingle.length - 1 ? "none" : FAINT_RULE,
                             alignItems: "baseline",
-                            fontSize: RAMP.body,
+                            ...TYPE.caption,
                             color: COLORS.blue,
                           }}
                         >
                           <span
                             style={{
-                              fontWeight: 500,
+                              
                               overflow: "hidden",
                               textOverflow: "ellipsis",
                               whiteSpace: "nowrap",
@@ -561,7 +566,7 @@ export default function DailyBriefCard({ userId }: { userId: string }) {
                           >
                             {ev.title}
                           </span>
-                          <span style={{ fontSize: RAMP.caption, whiteSpace: "nowrap" }}>
+                          <span style={{ ...TYPE.caption, whiteSpace: "nowrap" }}>
                             {ev.accountLabel}
                           </span>
                         </div>
@@ -585,13 +590,13 @@ export default function DailyBriefCard({ userId }: { userId: string }) {
                             borderBottom:
                               i === ongoing.length - 1 ? "none" : FAINT_RULE,
                             alignItems: "baseline",
-                            fontSize: RAMP.body,
+                            ...TYPE.caption,
                             color: COLORS.blue,
                           }}
                         >
                           <span
                             style={{
-                              fontWeight: 500,
+                              
                               overflow: "hidden",
                               textOverflow: "ellipsis",
                               whiteSpace: "nowrap",
@@ -600,7 +605,7 @@ export default function DailyBriefCard({ userId }: { userId: string }) {
                           >
                             {ev.title}
                           </span>
-                          <span style={{ fontSize: RAMP.caption, whiteSpace: "nowrap" }}>
+                          <span style={{ ...TYPE.caption, whiteSpace: "nowrap" }}>
                             {ev.spanDays} days · {ev.accountLabel}
                           </span>
                         </div>
@@ -615,7 +620,7 @@ export default function DailyBriefCard({ userId }: { userId: string }) {
       )}
 
       {brief && (
-        <p style={{ fontSize: RAMP.caption, color: COLORS.blue, margin: "20px 0 0" }}>
+        <p style={{ ...TYPE.caption, color: COLORS.blue, margin: "20px 0 0" }}>
           Updated {formatRelativeTime(brief.generatedAt)}
         </p>
       )}

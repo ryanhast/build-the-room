@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import { createClient } from "@/lib/supabase";
 import EditorialModal from "./editorial/EditorialModal";
-import { COLORS, RAMP } from "@/lib/type-scale";
+import { COLORS, TYPE } from "@/lib/type-scale";
 import type {
   CustomCard,
   CardField,
@@ -56,8 +56,8 @@ interface Props {
 }
 
 const labelStyle: React.CSSProperties = {
-  fontSize: RAMP.caption,
-  fontWeight: 500,
+  ...TYPE.caption,
+  
   color: COLORS.blue,
   lineHeight: 1.2,
   margin: "0 0 10px",
@@ -66,7 +66,7 @@ const labelStyle: React.CSSProperties = {
 const inputStyle: React.CSSProperties = {
   width: "100%",
   padding: "10px 12px",
-  fontSize: RAMP.body,
+  ...TYPE.body,
   lineHeight: 1.3,
 };
 
@@ -258,7 +258,7 @@ export default function CustomCardCreator({
                     display: "inline-flex",
                     alignItems: "center",
                     gap: 8,
-                    fontSize: RAMP.caption,
+                    ...TYPE.caption,
                     color: COLORS.blue,
                     cursor: "pointer",
                   }}
@@ -281,7 +281,7 @@ export default function CustomCardCreator({
                       border: `1px solid ${COLORS.blue}`,
                       background: "transparent",
                       color: COLORS.blue,
-                      fontSize: RAMP.caption,
+                      ...TYPE.caption,
                       cursor: i === 0 ? "not-allowed" : "pointer",
                     }}
                   >
@@ -296,7 +296,7 @@ export default function CustomCardCreator({
                       border: `1px solid ${COLORS.blue}`,
                       background: "transparent",
                       color: COLORS.blue,
-                      fontSize: RAMP.caption,
+                      ...TYPE.caption,
                       cursor: i === fields.length - 1 ? "not-allowed" : "pointer",
                     }}
                   >
@@ -310,7 +310,7 @@ export default function CustomCardCreator({
                       border: `1px solid ${COLORS.blue}`,
                       background: "transparent",
                       color: COLORS.blue,
-                      fontSize: RAMP.body,
+                      ...TYPE.body,
                       cursor: "pointer",
                     }}
                   >
@@ -330,8 +330,8 @@ export default function CustomCardCreator({
             border: `1px solid ${COLORS.blue}`,
             background: "transparent",
             color: COLORS.blue,
-            fontSize: RAMP.body,
-            fontWeight: 500,
+            ...TYPE.body,
+            
             cursor: "pointer",
           }}
         >
@@ -357,8 +357,8 @@ export default function CustomCardCreator({
                   border: `1px solid ${COLORS.blue}`,
                   background: active ? COLORS.blue : "transparent",
                   color: active ? COLORS.bg : COLORS.blue,
-                  fontSize: RAMP.caption,
-                  fontWeight: 500,
+                  ...TYPE.caption,
+                  
                   cursor: disabled ? "not-allowed" : "pointer",
                 }}
               >
@@ -393,8 +393,8 @@ export default function CustomCardCreator({
         style={{
           width: "100%",
           padding: "14px 16px",
-          fontSize: RAMP.body,
-          fontWeight: 700,
+          ...TYPE.body,
+          
           border: "none",
           background: COLORS.blue,
           color: COLORS.bg,

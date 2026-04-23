@@ -9,7 +9,7 @@ import {
   MOCK_OVERDUE,
   MOCK_NEXT_UP,
 } from "../_mock";
-import { RAMP } from "@/lib/type-scale";
+import { TYPE } from "@/lib/type-scale";
 
 const grotesk = Space_Grotesk({ subsets: ["latin"], weight: ["400", "500", "700"] });
 
@@ -18,7 +18,7 @@ const RULE = `1px solid ${BLUE}`;
 
 function Label({ children }: { children: React.ReactNode }) {
   return (
-    <p style={{ fontSize: RAMP.caption, fontWeight: 500, color: BLUE, lineHeight: 1.2, margin: 0 }}>
+    <p style={{ ...TYPE.caption, fontWeight: 500, color: BLUE, lineHeight: 1.2, margin: 0 }}>
       {children}
     </p>
   );
@@ -38,8 +38,8 @@ export default function EditorialHome() {
       <div style={{ maxWidth: 880, margin: "0 auto" }}>
         {/* Masthead */}
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", paddingBottom: 14, borderBottom: RULE }}>
-          <p style={{ fontSize: RAMP.caption, fontWeight: 500, margin: 0 }}>Build the Room · Vol. 1</p>
-          <Link href="/design-preview" style={{ fontSize: RAMP.caption, color: BLUE, textDecoration: "none" }}>
+          <p style={{ ...TYPE.caption, fontWeight: 500, margin: 0 }}>Build the Room · Vol. 1</p>
+          <Link href="/design-preview" style={{ ...TYPE.caption, color: BLUE, textDecoration: "none" }}>
             ← all previews
           </Link>
         </div>
@@ -49,7 +49,7 @@ export default function EditorialHome() {
           <Label>Today</Label>
           <h1
             style={{
-              fontSize: RAMP.hero,
+              ...TYPE.hero,
               fontWeight: 700,
               lineHeight: 0.95,
               letterSpacing: "-0.02em",
@@ -59,7 +59,7 @@ export default function EditorialHome() {
           >
             {MOCK_DATE_LABEL}
           </h1>
-          <p style={{ fontSize: RAMP.emphasis, lineHeight: 1.3, fontWeight: 400, maxWidth: 720, margin: 0 }}>
+          <p style={{ ...TYPE.emphasis, lineHeight: 1.3, fontWeight: 400, maxWidth: 720, margin: 0 }}>
             {MOCK_SYNTHESIS}
           </p>
         </section>
@@ -81,11 +81,11 @@ export default function EditorialHome() {
                     alignItems: "baseline",
                   }}
                 >
-                  <span style={{ fontSize: RAMP.caption, fontWeight: 400, color: BLUE, fontVariantNumeric: "tabular-nums" }}>
+                  <span style={{ ...TYPE.caption, fontWeight: 400, color: BLUE, fontVariantNumeric: "tabular-nums" }}>
                     {String(i + 1).padStart(2, "0")}
                   </span>
-                  <span style={{ fontSize: RAMP.body, lineHeight: 1.35 }}>{t.text}</span>
-                  <span style={{ fontSize: RAMP.caption, fontWeight: 500, color: BLUE }}>{t.goalShortName}</span>
+                  <span style={{ ...TYPE.body, lineHeight: 1.35 }}>{t.text}</span>
+                  <span style={{ ...TYPE.caption, fontWeight: 500, color: BLUE }}>{t.goalShortName}</span>
                 </li>
               ))}
             </ol>
@@ -107,8 +107,8 @@ export default function EditorialHome() {
                     borderBottom: i === MOCK_OVERDUE.length - 1 ? "none" : `1px solid ${BLUE}`,
                   }}
                 >
-                  <span style={{ fontSize: RAMP.emphasis, fontWeight: 500 }}>{o.label}</span>
-                  <span style={{ fontSize: RAMP.caption, fontVariantNumeric: "tabular-nums", color: BLUE }}>
+                  <span style={{ ...TYPE.emphasis, fontWeight: 500 }}>{o.label}</span>
+                  <span style={{ ...TYPE.caption, fontVariantNumeric: "tabular-nums", color: BLUE }}>
                     {o.days} days late
                   </span>
                 </div>
@@ -123,7 +123,7 @@ export default function EditorialHome() {
             <Label>Next up</Label>
             <p
               style={{
-                fontSize: RAMP.display,
+                ...TYPE.display,
                 fontWeight: 700,
                 color: BLUE,
                 lineHeight: 1,
@@ -133,8 +133,8 @@ export default function EditorialHome() {
             >
               {MOCK_NEXT_UP.when}
             </p>
-            <p style={{ fontSize: RAMP.emphasis, fontWeight: 500, margin: "0 0 4px" }}>{MOCK_NEXT_UP.title}</p>
-            <p style={{ fontSize: RAMP.caption, color: BLUE, margin: 0 }}>{MOCK_NEXT_UP.detail}</p>
+            <p style={{ ...TYPE.emphasis, fontWeight: 500, margin: "0 0 4px" }}>{MOCK_NEXT_UP.title}</p>
+            <p style={{ ...TYPE.caption, color: BLUE, margin: 0 }}>{MOCK_NEXT_UP.detail}</p>
           </div>
           <div>
             <Label>On your calendar</Label>
@@ -151,9 +151,9 @@ export default function EditorialHome() {
                     alignItems: "baseline",
                   }}
                 >
-                  <span style={{ fontSize: RAMP.caption, fontVariantNumeric: "tabular-nums", fontWeight: 500 }}>{ev.time}</span>
-                  <span style={{ fontSize: RAMP.body }}>{ev.title}</span>
-                  <span style={{ fontSize: RAMP.caption, color: BLUE }}>{ev.account}</span>
+                  <span style={{ ...TYPE.caption, fontVariantNumeric: "tabular-nums", fontWeight: 500 }}>{ev.time}</span>
+                  <span style={{ ...TYPE.body }}>{ev.title}</span>
+                  <span style={{ ...TYPE.caption, color: BLUE }}>{ev.account}</span>
                 </div>
               ))}
             </div>
@@ -181,7 +181,7 @@ export default function EditorialHome() {
                   <div>
                     <h3
                       style={{
-                        fontSize: RAMP.display,
+                        ...TYPE.display,
                         fontWeight: 700,
                         lineHeight: 0.95,
                         letterSpacing: "-0.02em",
@@ -191,12 +191,12 @@ export default function EditorialHome() {
                     >
                       {g.shortName}
                     </h3>
-                    <p style={{ fontSize: RAMP.body, margin: 0, maxWidth: 520, color: BLUE }}>{g.title}</p>
+                    <p style={{ ...TYPE.body, margin: 0, maxWidth: 520, color: BLUE }}>{g.title}</p>
                   </div>
                   <div style={{ textAlign: "right" }}>
                     <p
                       style={{
-                        fontSize: RAMP.display,
+                        ...TYPE.display,
                         fontWeight: 700,
                         margin: 0,
                         fontVariantNumeric: "tabular-nums",
@@ -205,7 +205,7 @@ export default function EditorialHome() {
                     >
                       {g.daysLeft}
                     </p>
-                    <p style={{ fontSize: RAMP.caption, color: BLUE, margin: "6px 0 0" }}>days left</p>
+                    <p style={{ ...TYPE.caption, color: BLUE, margin: "6px 0 0" }}>days left</p>
                   </div>
                 </>
               );
@@ -220,7 +220,7 @@ export default function EditorialHome() {
               );
             })}
           </div>
-          <p style={{ marginTop: 32, fontSize: RAMP.caption, color: BLUE }}>
+          <p style={{ marginTop: 32, ...TYPE.caption, color: BLUE }}>
             Tap <span style={{ textDecoration: "underline" }}>Career</span> to see a goal detail in this style →
           </p>
         </section>

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { COLORS, RAMP } from "@/lib/type-scale";
+import { COLORS, TYPE } from "@/lib/type-scale";
 
 interface EditorialModalProps {
   isOpen: boolean;
@@ -144,7 +144,7 @@ export default function EditorialModal({
                 borderBottom: `1px solid ${COLORS.blue}`,
               }}
             >
-              <h2 style={{ fontSize: RAMP.emphasis, fontWeight: 700, letterSpacing: "-0.01em", margin: 0 }}>
+              <h2 style={{ ...TYPE.emphasis, letterSpacing: "-0.01em", margin: 0 }}>
                 {title}
               </h2>
               <button

@@ -2,28 +2,18 @@
 // emphasis) for utility and reading text; two responsive clamps
 // (display, hero) for headlines and page-level titles.
 //
+// Each size has ONE weight. Don't override fontWeight at call sites.
+// Use the TYPE presets below which bundle size + weight together.
+//
 // Ratios between adjacent steps (at desktop end of responsive tokens):
 //
 //   body      =  18 / 14  = 1.286×  (caption → body)
 //   emphasis  =  24 / 18  = 1.333×  (body → emphasis)
 //   display   =  64 / 24  = 2.67×   (emphasis → display, desktop max)
-//   hero      = 136 / 64  = 2.125×  (display → hero, desktop max)
+//   hero      =  76 / 64  = 1.19×   (display → hero, desktop max)
 //
-// Tight jumps at the utility tier, wide jumps at the display tier —
-// that's the editorial shape. To tweak, change numbers below and
-// update the ratio comments so this stays an honest self-documenting
-// source of truth.
-//
-// Weights pair with the ramp as:
-//   caption         → 500 medium for labels/chrome, 400 regular for meta
-//   body            → 400 regular
-//   emphasis        → 500 medium
-//   display, hero   → 700 bold
-//
-// Line heights (roughly):
-//   caption         → 1.2
-//   body, emphasis  → 1.3–1.45
-//   display, hero   → 0.9–1.0
+// To tweak, change numbers below and update the ratio comments so this
+// stays an honest self-documenting source of truth.
 
 export const RAMP = {
   caption: 14,
@@ -31,15 +21,39 @@ export const RAMP = {
   emphasis: 24,
   /** Responsive display: 32px on mobile, 64px on wide desktop. */
   display: "clamp(32px, 5vw, 64px)",
-  /** Responsive hero: 52px on mobile, 136px on wide desktop. Page titles only. */
-  hero: "clamp(52px, 11vw, 136px)",
+  /** Responsive hero: 48px on mobile, 76px on wide desktop. Page titles only. */
+  hero: "clamp(48px, 5vw, 76px)",
+} as const;
+
+// Single weight per size. Do not override at call sites.
+export const WEIGHT = {
+  caption: 500,
+  body: 400,
+  emphasis: 500,
+  display: 700,
+  hero: 700,
+} as const;
+
+/**
+ * Bundled size + weight presets — spread these into style to guarantee
+ * both size and weight stay in sync with the ramp.
+ *
+ * Example:
+ *   <p style={{ ...TYPE.caption, color: COLORS.blue }}>…</p>
+ */
+export const TYPE = {
+  caption: { fontSize: RAMP.caption, fontWeight: WEIGHT.caption },
+  body: { fontSize: RAMP.body, fontWeight: WEIGHT.body },
+  emphasis: { fontSize: RAMP.emphasis, fontWeight: WEIGHT.emphasis },
+  display: { fontSize: RAMP.display, fontWeight: WEIGHT.display },
+  hero: { fontSize: RAMP.hero, fontWeight: WEIGHT.hero },
 } as const;
 
 export const RATIOS = {
   captionToBody: 18 / 14,
   bodyToEmphasis: 24 / 18,
   emphasisToDisplayMax: 64 / 24,
-  displayMaxToHeroMax: 136 / 64,
+  displayMaxToHeroMax: 76 / 64,
 } as const;
 
 // Editorial color tokens. One blue, one background. Deliberately small palette.

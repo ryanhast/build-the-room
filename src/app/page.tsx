@@ -16,7 +16,7 @@ import EditorialLabel from "@/components/editorial/EditorialLabel";
 import { createClient } from "@/lib/supabase";
 import { seedGoalsIfNeeded } from "@/lib/seed-goals";
 import { persistGoalOrder } from "@/lib/reorder-goals";
-import { COLORS, RAMP } from "@/lib/type-scale";
+import { COLORS, TYPE } from "@/lib/type-scale";
 import type { Goal } from "@/lib/types";
 import type { User } from "@supabase/supabase-js";
 
@@ -59,7 +59,7 @@ function HomeContent({ user }: { user: User }) {
           <h1
             style={{
               fontSize: "clamp(51px, 10vw, 90px)",
-              fontWeight: 700,
+              
               letterSpacing: "-0.03em",
               lineHeight: 0.95,
               color: COLORS.blue,
@@ -68,15 +68,15 @@ function HomeContent({ user }: { user: User }) {
           >
             Build the Room.
           </h1>
-          <p style={{ fontSize: RAMP.emphasis, color: COLORS.blue, margin: "24px 0 40px", maxWidth: 640, lineHeight: 1.3 }}>
+          <p style={{ ...TYPE.emphasis, color: COLORS.blue, margin: "24px 0 40px", maxWidth: 640, lineHeight: 1.3 }}>
             Create your first goal to get started.
           </p>
           <button
             onClick={() => setShowCreator(true)}
             style={{
               padding: "14px 20px",
-              fontSize: RAMP.emphasis,
-              fontWeight: 500,
+              ...TYPE.emphasis,
+              
               background: COLORS.blue,
               color: COLORS.bg,
               border: "none",
@@ -163,8 +163,8 @@ function HomeContent({ user }: { user: User }) {
             >
               <h3
                 style={{
-                  fontSize: RAMP.display,
-                  fontWeight: 700,
+                  ...TYPE.display,
+                  
                   lineHeight: 0.95,
                   letterSpacing: "-0.02em",
                   color: COLORS.blue,
@@ -204,8 +204,8 @@ function HomeContent({ user }: { user: User }) {
             <button
               onClick={() => setShowCreator(true)}
               style={{
-                fontSize: RAMP.emphasis,
-                fontWeight: 500,
+                ...TYPE.emphasis,
+                
                 padding: "14px 20px",
                 background: COLORS.blue,
                 color: COLORS.bg,
@@ -242,7 +242,7 @@ function HomeContent({ user }: { user: User }) {
               window.location.href = "/login";
             }}
             style={{
-              fontSize: RAMP.caption,
+              ...TYPE.caption,
               color: COLORS.blue,
               background: "transparent",
               border: "none",

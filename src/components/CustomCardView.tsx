@@ -9,7 +9,7 @@ import {
   computeStreak,
   getWeekRange,
 } from "@/lib/dates";
-import { COLORS, RAMP } from "@/lib/type-scale";
+import { COLORS, TYPE } from "@/lib/type-scale";
 import EditorialLabel from "./editorial/EditorialLabel";
 import type {
   CustomCard,
@@ -19,8 +19,8 @@ import type {
 import AnimatedNumber from "./AnimatedNumber";
 
 const summaryStat: React.CSSProperties = {
-  fontSize: RAMP.display,
-  fontWeight: 700,
+  ...TYPE.display,
+  
   color: COLORS.blue,
   lineHeight: 1,
   letterSpacing: "-0.02em",
@@ -31,14 +31,14 @@ const summaryStat: React.CSSProperties = {
 const inputStyle: React.CSSProperties = {
   width: "100%",
   padding: "10px 12px",
-  fontSize: RAMP.body,
+  ...TYPE.body,
   lineHeight: 1.3,
 };
 
 const primaryButton: React.CSSProperties = {
   padding: "8px 16px",
-  fontSize: RAMP.caption,
-  fontWeight: 700,
+  ...TYPE.caption,
+  
   background: COLORS.blue,
   color: COLORS.bg,
   border: "none",
@@ -50,8 +50,8 @@ const pillButton = (active: boolean, extra?: React.CSSProperties): React.CSSProp
   border: `1px solid ${COLORS.blue}`,
   background: active ? COLORS.blue : "transparent",
   color: active ? COLORS.bg : COLORS.blue,
-  fontSize: RAMP.caption,
-  fontWeight: 500,
+  ...TYPE.caption,
+  
   cursor: "pointer",
   borderRadius: 0,
   ...extra,
@@ -122,13 +122,13 @@ export function CustomCardSummary({
       <div style={{ marginTop: 8 }}>
         <AnimatedNumber value={typeof value === "number" ? value : 0} className="" style={summaryStat} />
       </div>
-      <p style={{ fontSize: RAMP.caption, color: COLORS.blue, margin: "6px 0 0" }}>
+      <p style={{ ...TYPE.caption, color: COLORS.blue, margin: "6px 0 0" }}>
         {sub}
       </p>
       {latestText && (
         <p
           style={{
-            fontSize: RAMP.caption,
+            ...TYPE.caption,
             color: COLORS.blue,
             margin: "8px 0 0",
             display: "-webkit-box",
@@ -197,7 +197,7 @@ function renderFieldInput(
             display: "inline-flex",
             alignItems: "center",
             gap: 8,
-            fontSize: RAMP.body,
+            ...TYPE.body,
             cursor: "pointer",
           }}
         >
@@ -222,7 +222,7 @@ function renderFieldInput(
               style={{
                 width: 36,
                 height: 36,
-                fontSize: RAMP.body,
+                ...TYPE.body,
                 fontWeight: n === r ? 700 : 500,
                 border: `1px solid ${COLORS.blue}`,
                 background: n === r ? COLORS.blue : "transparent",
@@ -422,8 +422,8 @@ export function CustomCardDetail({
             width: "100%",
             padding: "12px 16px",
             marginBottom: 20,
-            fontSize: RAMP.body,
-            fontWeight: 500,
+            ...TYPE.body,
+            
             background: "transparent",
             color: COLORS.blue,
             border: `1px solid ${COLORS.blue}`,
@@ -442,7 +442,7 @@ export function CustomCardDetail({
             border: `1px solid ${COLORS.blue}`,
           }}
         >
-          <p style={{ fontSize: RAMP.caption, margin: 0, lineHeight: 1.4 }}>
+          <p style={{ ...TYPE.caption, margin: 0, lineHeight: 1.4 }}>
             This card has no fields yet. Tap the edit icon to add fields.
           </p>
         </div>
@@ -455,8 +455,8 @@ export function CustomCardDetail({
               <label
                 style={{
                   display: "block",
-                  fontSize: RAMP.caption,
-                  fontWeight: 500,
+                  ...TYPE.caption,
+                  
                   color: COLORS.blue,
                   marginBottom: 6,
                 }}
@@ -474,8 +474,8 @@ export function CustomCardDetail({
             <label
               style={{
                 display: "block",
-                fontSize: RAMP.caption,
-                fontWeight: 500,
+                ...TYPE.caption,
+                
                 color: COLORS.blue,
                 marginBottom: 6,
               }}
@@ -508,7 +508,7 @@ export function CustomCardDetail({
             }}
           >
             <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 8, marginBottom: 8 }}>
-              <p style={{ fontSize: RAMP.caption, margin: 0, fontVariantNumeric: "tabular-nums" }}>
+              <p style={{ ...TYPE.caption, margin: 0, fontVariantNumeric: "tabular-nums" }}>
                 {formatDateHuman(entry.entry_date)} · {formatTime(entry.created_at)}
               </p>
               <button
@@ -520,7 +520,7 @@ export function CustomCardDetail({
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
-                  fontSize: RAMP.body,
+                  ...TYPE.body,
                   background: "transparent",
                   color: COLORS.blue,
                   border: "none",
@@ -538,7 +538,7 @@ export function CustomCardDetail({
                 return (
                   <div
                     key={field.key}
-                    style={{ display: "flex", gap: 8, fontSize: RAMP.body, padding: "2px 0" }}
+                    style={{ display: "flex", gap: 8, ...TYPE.body, padding: "2px 0" }}
                   >
                     <span style={{ minWidth: 90 }}>{field.label}:</span>
                     {field.type === "url" ? (
@@ -560,7 +560,7 @@ export function CustomCardDetail({
           </div>
         ))}
         {entries.length === 0 && (
-          <p style={{ fontSize: RAMP.body, textAlign: "center", marginTop: 24 }}>
+          <p style={{ ...TYPE.body, textAlign: "center", marginTop: 24 }}>
             No entries yet.
           </p>
         )}
@@ -576,7 +576,7 @@ export function CustomCardDetail({
       >
         {confirmDelete ? (
           <div>
-            <p style={{ fontSize: RAMP.caption, margin: "0 0 12px" }}>
+            <p style={{ ...TYPE.caption, margin: "0 0 12px" }}>
               Delete this card and all its entries? This cannot be undone.
             </p>
             <div style={{ display: "flex", gap: 8 }}>
@@ -584,8 +584,8 @@ export function CustomCardDetail({
                 onClick={deleteCard}
                 style={{
                   padding: "8px 16px",
-                  fontSize: RAMP.caption,
-                  fontWeight: 700,
+                  ...TYPE.caption,
+                  
                   background: COLORS.blue,
                   color: COLORS.bg,
                   border: "none",
@@ -606,7 +606,7 @@ export function CustomCardDetail({
           <button
             onClick={() => setConfirmDelete(true)}
             style={{
-              fontSize: RAMP.caption,
+              ...TYPE.caption,
               background: "transparent",
               color: COLORS.blue,
               border: "none",

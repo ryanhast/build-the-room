@@ -8,7 +8,7 @@ import {
   getWeekStart,
   isSunday,
 } from "@/lib/dates";
-import { COLORS, RAMP } from "@/lib/type-scale";
+import { COLORS, TYPE } from "@/lib/type-scale";
 import EditorialLabel from "./editorial/EditorialLabel";
 import type { WeeklyReview } from "@/lib/types";
 
@@ -22,8 +22,8 @@ function Stat({ value, label }: { value: number | null; label: string }) {
     <div>
       <p
         style={{
-          fontSize: RAMP.display,
-          fontWeight: 700,
+          ...TYPE.display,
+          
           lineHeight: 1,
           letterSpacing: "-0.02em",
           fontVariantNumeric: "tabular-nums",
@@ -32,7 +32,7 @@ function Stat({ value, label }: { value: number | null; label: string }) {
       >
         {value ?? "—"}
       </p>
-      <p style={{ fontSize: RAMP.caption, color: COLORS.blue, margin: "6px 0 0" }}>
+      <p style={{ ...TYPE.caption, color: COLORS.blue, margin: "6px 0 0" }}>
         {label}
       </p>
     </div>
@@ -50,7 +50,7 @@ export function ReviewCard({ review }: { review: WeeklyReview | null }) {
         <EditorialLabel>Weekly Review</EditorialLabel>
         <p
           style={{
-            fontSize: RAMP.body,
+            ...TYPE.body,
             margin: "8px 0 0",
           }}
         >
@@ -89,7 +89,7 @@ function ScaleSelector({
       <label
         style={{
           display: "block",
-          fontSize: RAMP.caption,
+          ...TYPE.caption,
           color: COLORS.blue,
           marginBottom: 8,
         }}
@@ -107,7 +107,7 @@ function ScaleSelector({
               style={{
                 width: 40,
                 height: 40,
-                fontSize: RAMP.body,
+                ...TYPE.body,
                 fontWeight: active ? 700 : 500,
                 border: `1px solid ${COLORS.blue}`,
                 background: active ? COLORS.blue : "transparent",
@@ -130,7 +130,7 @@ function ScaleSelector({
 const textareaStyle: React.CSSProperties = {
   width: "100%",
   padding: "10px 12px",
-  fontSize: RAMP.body,
+  ...TYPE.body,
   lineHeight: 1.4,
   minHeight: 80,
   resize: "none",
@@ -243,7 +243,7 @@ export function ReviewDetail({
               review[key] && (
                 <div key={key} style={{ marginBottom: 20 }}>
                   <EditorialLabel>{label}</EditorialLabel>
-                  <p style={{ fontSize: RAMP.body, lineHeight: 1.4, margin: "6px 0 0" }}>
+                  <p style={{ ...TYPE.body, lineHeight: 1.4, margin: "6px 0 0" }}>
                     {review[key]}
                   </p>
                 </div>
@@ -255,8 +255,8 @@ export function ReviewDetail({
             style={{
               marginTop: 16,
               padding: "8px 16px",
-              fontSize: RAMP.caption,
-              fontWeight: 500,
+              ...TYPE.caption,
+              
               background: "transparent",
               color: COLORS.blue,
               border: `1px solid ${COLORS.blue}`,
@@ -312,8 +312,8 @@ export function ReviewDetail({
               onClick={save}
               style={{
                 padding: "12px 24px",
-                fontSize: RAMP.body,
-                fontWeight: 700,
+                ...TYPE.body,
+                
                 background: COLORS.blue,
                 color: COLORS.bg,
                 border: "none",
@@ -327,8 +327,8 @@ export function ReviewDetail({
                 onClick={() => setEditing(false)}
                 style={{
                   padding: "12px 16px",
-                  fontSize: RAMP.body,
-                  fontWeight: 500,
+                  ...TYPE.body,
+                  
                   background: "transparent",
                   color: COLORS.blue,
                   border: `1px solid ${COLORS.blue}`,

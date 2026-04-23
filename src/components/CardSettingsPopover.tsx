@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import { SETTINGS_CONFIG, getSetting, mergeSettings } from "@/lib/card-settings";
 import EditorialModal from "./editorial/EditorialModal";
-import { COLORS, RAMP } from "@/lib/type-scale";
+import { COLORS, TYPE } from "@/lib/type-scale";
 import type { CardModule, Goal, CardSettings } from "@/lib/types";
 
 interface CardSettingsPopoverProps {
@@ -25,7 +25,7 @@ const CARD_LABELS: Record<string, string> = {
 const inputStyle: React.CSSProperties = {
   width: "100%",
   padding: "10px 12px",
-  fontSize: RAMP.body,
+  ...TYPE.body,
   lineHeight: 1.3,
 };
 
@@ -88,8 +88,8 @@ export default function CardSettingsPopover({
           <label
             style={{
               display: "block",
-              fontSize: RAMP.caption,
-              fontWeight: 500,
+              ...TYPE.caption,
+              
               color: COLORS.blue,
               marginBottom: 8,
             }}
@@ -129,8 +129,8 @@ export default function CardSettingsPopover({
           width: "100%",
           marginTop: 8,
           padding: "12px 16px",
-          fontSize: RAMP.body,
-          fontWeight: 700,
+          ...TYPE.body,
+          
           background: COLORS.blue,
           color: COLORS.bg,
           border: "none",

@@ -9,7 +9,7 @@ import Dashboard from "@/components/Dashboard";
 import HomeNav from "@/components/HomeNav";
 import { createClient } from "@/lib/supabase";
 import { seedGoalsIfNeeded } from "@/lib/seed-goals";
-import { COLORS, RAMP } from "@/lib/type-scale";
+import { COLORS, TYPE } from "@/lib/type-scale";
 import type { Goal } from "@/lib/types";
 import type { User } from "@supabase/supabase-js";
 
@@ -98,7 +98,7 @@ function GoalPageContent({ user, goalId }: { user: User; goalId: string }) {
               window.location.href = "/login";
             }}
             style={{
-              fontSize: RAMP.caption,
+              ...TYPE.caption,
               color: COLORS.blue,
               background: "transparent",
               border: "none",

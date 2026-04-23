@@ -1,6 +1,6 @@
 "use client";
 
-import { COLORS, RAMP } from "@/lib/type-scale";
+import { COLORS, TYPE } from "@/lib/type-scale";
 
 export interface CalendarPreviewValue {
   enabled: boolean;
@@ -47,7 +47,7 @@ export default function CalendarPreview({ value, onChange }: Props) {
           alignItems: "center",
           gap: 8,
           cursor: "pointer",
-          fontSize: RAMP.caption,
+          ...TYPE.caption,
           color: COLORS.blue,
         }}
       >
@@ -69,7 +69,7 @@ export default function CalendarPreview({ value, onChange }: Props) {
               display: "flex",
               alignItems: "center",
               gap: 8,
-              fontSize: RAMP.caption,
+              ...TYPE.caption,
               color: COLORS.blue,
             }}
           >
@@ -98,7 +98,7 @@ export default function CalendarPreview({ value, onChange }: Props) {
               }
               style={{
                 padding: "8px 10px",
-                fontSize: RAMP.body,
+                ...TYPE.body,
                 border: `1px solid ${COLORS.blue}`,
                 background: COLORS.bg,
                 color: COLORS.blue,
@@ -112,7 +112,7 @@ export default function CalendarPreview({ value, onChange }: Props) {
               onChange={(e) => onChange({ ...value, localIso: e.target.value })}
               style={{
                 padding: "8px 10px",
-                fontSize: RAMP.body,
+                ...TYPE.body,
                 border: `1px solid ${COLORS.blue}`,
                 background: COLORS.bg,
                 color: COLORS.blue,

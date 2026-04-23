@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { Space_Grotesk } from "next/font/google";
-import { RAMP, COLORS } from "@/lib/type-scale";
+import { COLORS, TYPE } from "@/lib/type-scale";
 import EditorialCard from "@/components/editorial/EditorialCard";
 import EditorialDetail from "@/components/editorial/EditorialDetail";
 import EditorialLabel from "@/components/editorial/EditorialLabel";
@@ -29,7 +29,7 @@ function Section({
       <EditorialLabel>{id}</EditorialLabel>
       <h2
         style={{
-          fontSize: RAMP.display,
+          ...TYPE.display,
           fontWeight: 700,
           letterSpacing: "-0.02em",
           margin: "6px 0 24px",
@@ -63,18 +63,18 @@ export default function EditorialComponentsGallery() {
             borderBottom: `1px solid ${COLORS.blue}`,
           }}
         >
-          <p style={{ fontSize: RAMP.caption, fontWeight: 500, margin: 0 }}>
+          <p style={{ ...TYPE.caption, fontWeight: 500, margin: 0 }}>
             Editorial · Primitive gallery
           </p>
           <Link
             href="/design-preview/editorial"
-            style={{ fontSize: RAMP.caption, color: COLORS.blue, textDecoration: "none" }}
+            style={{ ...TYPE.caption, color: COLORS.blue, textDecoration: "none" }}
           >
             ← home preview
           </Link>
         </div>
 
-        <p style={{ fontSize: RAMP.body, margin: "24px 0 8px", maxWidth: 640 }}>
+        <p style={{ ...TYPE.body, margin: "24px 0 8px", maxWidth: 640 }}>
           Every Editorial primitive rendered against mock data. Click targets
           and modals work so you can feel the interactions before they ship
           into the live app.
@@ -107,7 +107,7 @@ export default function EditorialComponentsGallery() {
             <EditorialLabel>Open tasks</EditorialLabel>
             <p
               style={{
-                fontSize: RAMP.display,
+                ...TYPE.display,
                 fontWeight: 700,
                 color: COLORS.blue,
                 letterSpacing: "-0.02em",
@@ -117,17 +117,17 @@ export default function EditorialComponentsGallery() {
             >
               7<span style={{ fontSize: "0.45em", opacity: 0.5, fontWeight: 400 }}>/15</span>
             </p>
-            <p style={{ fontSize: RAMP.caption, color: COLORS.blue, margin: 0 }}>to do</p>
+            <p style={{ ...TYPE.caption, color: COLORS.blue, margin: 0 }}>to do</p>
           </EditorialCard>
 
           <EditorialCard topRule index={1}>
             <EditorialLabel>Milestones</EditorialLabel>
-            <p style={{ fontSize: RAMP.emphasis, margin: "8px 0 0" }}>
+            <p style={{ ...TYPE.emphasis, margin: "8px 0 0" }}>
               Next: Finish Google onsite prep — Apr 24
             </p>
           </EditorialCard>
 
-          <p style={{ fontSize: RAMP.caption, marginTop: 16, color: COLORS.blue }}>
+          <p style={{ ...TYPE.caption, marginTop: 16, color: COLORS.blue }}>
             Tap the first card to open the Detail overlay. Tap the gear to try
             the onSettings handler.
           </p>
@@ -139,7 +139,7 @@ export default function EditorialComponentsGallery() {
             type="button"
             onClick={() => setDetailOpen(true)}
             style={{
-              fontSize: RAMP.body,
+              ...TYPE.body,
               fontWeight: 500,
               border: `1px solid ${COLORS.blue}`,
               padding: "10px 16px",
@@ -159,7 +159,7 @@ export default function EditorialComponentsGallery() {
               type="button"
               onClick={() => setModalOpen(true)}
               style={{
-                fontSize: RAMP.body,
+                ...TYPE.body,
                 fontWeight: 500,
                 border: `1px solid ${COLORS.blue}`,
                 padding: "10px 16px",
@@ -174,7 +174,7 @@ export default function EditorialComponentsGallery() {
               type="button"
               onClick={() => setSheetOpen(true)}
               style={{
-                fontSize: RAMP.body,
+                ...TYPE.body,
                 fontWeight: 500,
                 border: `1px solid ${COLORS.blue}`,
                 padding: "10px 16px",
@@ -186,7 +186,7 @@ export default function EditorialComponentsGallery() {
               Bottom sheet
             </button>
           </div>
-          <p style={{ fontSize: RAMP.caption, marginTop: 16, color: COLORS.blue }}>
+          <p style={{ ...TYPE.caption, marginTop: 16, color: COLORS.blue }}>
             Press Esc to close. Tab cycles between the Close button and the
             form controls — focus never leaves the modal.
           </p>
@@ -198,12 +198,12 @@ export default function EditorialComponentsGallery() {
         onClose={() => setDetailOpen(false)}
         title="Tasks"
       >
-        <p style={{ fontSize: RAMP.emphasis, maxWidth: 640 }}>
+        <p style={{ ...TYPE.emphasis, maxWidth: 640 }}>
           This is the detail overlay. It slides up from the bottom on open and
           slides back on close. Escape dismisses it. Focus jumps to the close
           button when it opens and is restored on close.
         </p>
-        <p style={{ fontSize: RAMP.body, color: COLORS.blue, marginTop: 24, maxWidth: 640 }}>
+        <p style={{ ...TYPE.body, color: COLORS.blue, marginTop: 24, maxWidth: 640 }}>
           Modules will nest their form controls and content inside here — in
           the live app this replaces the current CardDetail overlay.
         </p>
@@ -214,19 +214,19 @@ export default function EditorialComponentsGallery() {
         onClose={() => setModalOpen(false)}
         title="New goal"
       >
-        <label style={{ display: "block", fontSize: RAMP.caption, marginBottom: 6 }}>
+        <label style={{ display: "block", ...TYPE.caption, marginBottom: 6 }}>
           Goal title
         </label>
         <input
           type="text"
           placeholder="What do you want to be true by year-end?"
-          style={{ width: "100%", padding: "10px 12px", fontSize: RAMP.body }}
+          style={{ width: "100%", padding: "10px 12px", ...TYPE.body }}
         />
         <div style={{ display: "flex", justifyContent: "flex-end", gap: 8, marginTop: 24 }}>
           <button
             onClick={() => setModalOpen(false)}
             style={{
-              fontSize: RAMP.body,
+              ...TYPE.body,
               padding: "10px 16px",
               background: "transparent",
               color: COLORS.blue,
@@ -239,7 +239,7 @@ export default function EditorialComponentsGallery() {
           <button
             onClick={() => setModalOpen(false)}
             style={{
-              fontSize: RAMP.body,
+              ...TYPE.body,
               fontWeight: 500,
               padding: "10px 16px",
               background: COLORS.blue,
@@ -259,19 +259,19 @@ export default function EditorialComponentsGallery() {
         title="Card settings"
         variant="sheet"
       >
-        <label style={{ display: "block", fontSize: RAMP.caption, marginBottom: 6 }}>
+        <label style={{ display: "block", ...TYPE.caption, marginBottom: 6 }}>
           Weekly target
         </label>
         <input
           type="number"
           defaultValue={7}
-          style={{ width: "100%", padding: "10px 12px", fontSize: RAMP.body }}
+          style={{ width: "100%", padding: "10px 12px", ...TYPE.body }}
         />
         <div style={{ display: "flex", justifyContent: "flex-end", gap: 8, marginTop: 24 }}>
           <button
             onClick={() => setSheetOpen(false)}
             style={{
-              fontSize: RAMP.body,
+              ...TYPE.body,
               fontWeight: 500,
               padding: "10px 16px",
               background: COLORS.blue,

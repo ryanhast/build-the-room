@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { formatDateHuman, type ReportPeriod } from "@/lib/dates";
-import { COLORS, RAMP } from "@/lib/type-scale";
+import { COLORS, TYPE } from "@/lib/type-scale";
 import EditorialLabel from "./editorial/EditorialLabel";
 import type { Goal } from "@/lib/types";
 import type { GoalMetrics } from "@/lib/metrics";
@@ -30,8 +30,8 @@ function StatCell({
     <div style={{ padding: "12px 0" }}>
       <p
         style={{
-          fontSize: RAMP.caption,
-          fontWeight: 500,
+          ...TYPE.caption,
+          
           color: COLORS.blue,
           margin: "0 0 6px",
         }}
@@ -41,8 +41,8 @@ function StatCell({
       <div style={{ display: "flex", alignItems: "baseline", gap: 6 }}>
         <span
           style={{
-            fontSize: RAMP.display,
-            fontWeight: 700,
+            ...TYPE.display,
+            
             lineHeight: 1,
             letterSpacing: "-0.02em",
             fontVariantNumeric: "tabular-nums",
@@ -51,13 +51,13 @@ function StatCell({
           {value}
         </span>
         {target != null && (
-          <span style={{ fontSize: RAMP.caption, fontVariantNumeric: "tabular-nums" }}>
+          <span style={{ ...TYPE.caption, fontVariantNumeric: "tabular-nums" }}>
             / {target}
           </span>
         )}
       </div>
       {suffix && (
-        <p style={{ fontSize: RAMP.caption, margin: "4px 0 0" }}>{suffix}</p>
+        <p style={{ ...TYPE.caption, margin: "4px 0 0" }}>{suffix}</p>
       )}
     </div>
   );
@@ -118,8 +118,8 @@ export default function GoalReportCard({
         </div>
         <h3
           style={{
-            fontSize: RAMP.emphasis,
-            fontWeight: 700,
+            ...TYPE.emphasis,
+            
             lineHeight: 1.2,
             letterSpacing: "-0.01em",
             color: COLORS.blue,
@@ -128,7 +128,7 @@ export default function GoalReportCard({
         >
           {goal.title}
         </h3>
-        <p style={{ fontSize: RAMP.caption, margin: 0, fontVariantNumeric: "tabular-nums" }}>
+        <p style={{ ...TYPE.caption, margin: 0, fontVariantNumeric: "tabular-nums" }}>
           {metrics.periodStart
             ? `${formatDateHuman(metrics.periodStart)} — ${formatDateHuman(metrics.periodEnd)}`
             : `Through ${formatDateHuman(metrics.periodEnd)}`}
@@ -240,31 +240,31 @@ export default function GoalReportCard({
           <EditorialLabel>Reviews ({metrics.reviews.count})</EditorialLabel>
           <div style={{ display: "flex", gap: 24, margin: "10px 0" }}>
             <div>
-              <span style={{ fontSize: RAMP.emphasis, fontWeight: 700, fontVariantNumeric: "tabular-nums" }}>
+              <span style={{ ...TYPE.emphasis, fontVariantNumeric: "tabular-nums" }}>
                 {metrics.reviews.avgEnergy ?? "—"}
               </span>
-              <span style={{ fontSize: RAMP.caption, marginLeft: 4 }}>energy</span>
+              <span style={{ ...TYPE.caption, marginLeft: 4 }}>energy</span>
             </div>
             <div>
-              <span style={{ fontSize: RAMP.emphasis, fontWeight: 700, fontVariantNumeric: "tabular-nums" }}>
+              <span style={{ ...TYPE.emphasis, fontVariantNumeric: "tabular-nums" }}>
                 {metrics.reviews.avgConfidence ?? "—"}
               </span>
-              <span style={{ fontSize: RAMP.caption, marginLeft: 4 }}>conf</span>
+              <span style={{ ...TYPE.caption, marginLeft: 4 }}>conf</span>
             </div>
             <div>
-              <span style={{ fontSize: RAMP.emphasis, fontWeight: 700, fontVariantNumeric: "tabular-nums" }}>
+              <span style={{ ...TYPE.emphasis, fontVariantNumeric: "tabular-nums" }}>
                 {metrics.reviews.avgConnection ?? "—"}
               </span>
-              <span style={{ fontSize: RAMP.caption, marginLeft: 4 }}>conn</span>
+              <span style={{ ...TYPE.caption, marginLeft: 4 }}>conn</span>
             </div>
           </div>
           {metrics.reviews.whatMoved.length > 0 && (
-            <p style={{ fontSize: RAMP.caption, margin: "0 0 4px", lineHeight: 1.4 }}>
+            <p style={{ ...TYPE.caption, margin: "0 0 4px", lineHeight: 1.4 }}>
               <span>Moved:</span> {metrics.reviews.whatMoved.join(" · ")}
             </p>
           )}
           {metrics.reviews.whatAvoided.length > 0 && (
-            <p style={{ fontSize: RAMP.caption, margin: 0, lineHeight: 1.4 }}>
+            <p style={{ ...TYPE.caption, margin: 0, lineHeight: 1.4 }}>
               <span>Avoided:</span> {metrics.reviews.whatAvoided.join(" · ")}
             </p>
           )}
@@ -282,7 +282,7 @@ export default function GoalReportCard({
           <EditorialLabel>AI insights</EditorialLabel>
           <p
             style={{
-              fontSize: RAMP.caption,
+              ...TYPE.caption,
               whiteSpace: "pre-wrap",
               lineHeight: 1.5,
               margin: "8px 0 0",
@@ -298,8 +298,8 @@ export default function GoalReportCard({
           style={{
             width: "100%",
             padding: "10px 16px",
-            fontSize: RAMP.caption,
-            fontWeight: 500,
+            ...TYPE.caption,
+            
             background: "transparent",
             color: COLORS.blue,
             border: `1px solid ${COLORS.blue}`,
@@ -310,7 +310,7 @@ export default function GoalReportCard({
         </button>
       )}
       {error && (
-        <p style={{ fontSize: RAMP.caption, marginTop: 8 }}>
+        <p style={{ ...TYPE.caption, marginTop: 8 }}>
           {error}
         </p>
       )}

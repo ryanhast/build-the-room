@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { COLORS, RAMP } from "@/lib/type-scale";
+import { COLORS, TYPE } from "@/lib/type-scale";
 
 interface EditorialDetailProps {
   isOpen: boolean;
@@ -70,7 +70,7 @@ export default function EditorialDetail({
               }}
             >
               <div className="flex items-center" style={{ gap: 12 }}>
-                <h2 style={{ fontSize: RAMP.emphasis, fontWeight: 700, letterSpacing: "-0.01em", margin: 0 }}>
+                <h2 style={{ ...TYPE.emphasis, letterSpacing: "-0.01em", margin: 0 }}>
                   {title}
                 </h2>
               </div>

@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Reorder, useDragControls } from "framer-motion";
 import { daysUntil } from "@/lib/dates";
-import { COLORS, RAMP } from "@/lib/type-scale";
+import { COLORS, TYPE } from "@/lib/type-scale";
 import { useLongPressDrag } from "@/lib/use-long-press-drag";
 import type { Goal } from "@/lib/types";
 
@@ -85,8 +85,8 @@ export default function PinnedGoalCard({ goal }: { goal: Goal }) {
         <div style={{ minWidth: 0 }}>
           <h3
             style={{
-              fontSize: RAMP.display,
-              fontWeight: 700,
+              ...TYPE.display,
+              
               lineHeight: 0.95,
               letterSpacing: "-0.02em",
               color: COLORS.blue,
@@ -97,7 +97,7 @@ export default function PinnedGoalCard({ goal }: { goal: Goal }) {
           </h3>
           <p
             style={{
-              fontSize: RAMP.body,
+              ...TYPE.body,
               margin: "6px 0 0",
               maxWidth: 520,
               color: COLORS.blue,
@@ -112,8 +112,8 @@ export default function PinnedGoalCard({ goal }: { goal: Goal }) {
             <>
               <p
                 style={{
-                  fontSize: RAMP.display,
-                  fontWeight: 700,
+                  ...TYPE.display,
+                  
                   fontVariantNumeric: "tabular-nums",
                   lineHeight: 1,
                   margin: 0,
@@ -122,10 +122,10 @@ export default function PinnedGoalCard({ goal }: { goal: Goal }) {
               >
                 {days}
               </p>
-              <p style={{ fontSize: RAMP.caption, margin: "6px 0 0" }}>days left</p>
+              <p style={{ ...TYPE.caption, margin: "6px 0 0" }}>days left</p>
             </>
           ) : (
-            <p style={{ fontSize: RAMP.caption, margin: 0 }}>No deadline</p>
+            <p style={{ ...TYPE.caption, margin: 0 }}>No deadline</p>
           )}
         </div>
       </div>

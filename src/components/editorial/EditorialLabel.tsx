@@ -1,6 +1,6 @@
 "use client";
 
-import { COLORS, RAMP } from "@/lib/type-scale";
+import { COLORS, TYPE } from "@/lib/type-scale";
 
 /**
  * Small blue label used above a section of content. Sentence case,
@@ -17,8 +17,8 @@ export default function EditorialLabel({
     <p
       className={className}
       style={{
-        fontSize: RAMP.caption,
-        fontWeight: 500,
+        ...TYPE.caption,
+        
         color: COLORS.blue,
         lineHeight: 1.2,
         margin: 0,

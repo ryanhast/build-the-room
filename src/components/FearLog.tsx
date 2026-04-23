@@ -3,15 +3,15 @@
 import { useState, useEffect } from "react";
 import { createClient } from "@/lib/supabase";
 import { getDateFields, formatDateHuman } from "@/lib/dates";
-import { COLORS, RAMP } from "@/lib/type-scale";
+import { COLORS, TYPE } from "@/lib/type-scale";
 import EditorialLabel from "./editorial/EditorialLabel";
 import type { FearEntry, Goal } from "@/lib/types";
 import AnimatedNumber from "./AnimatedNumber";
 import { getSetting } from "@/lib/card-settings";
 
 const summaryStat: React.CSSProperties = {
-  fontSize: RAMP.display,
-  fontWeight: 700,
+  ...TYPE.display,
+  
   color: COLORS.blue,
   lineHeight: 1,
   letterSpacing: "-0.02em",
@@ -22,7 +22,7 @@ const summaryStat: React.CSSProperties = {
 const inputStyle: React.CSSProperties = {
   width: "100%",
   padding: "10px 12px",
-  fontSize: RAMP.body,
+  ...TYPE.body,
   lineHeight: 1.3,
 };
 
@@ -44,19 +44,19 @@ export function FearLogCard({
       <div style={{ display: "flex", alignItems: "flex-end", gap: 24, marginTop: 8 }}>
         <div>
           <AnimatedNumber value={logged} className="" style={summaryStat} />
-          <p style={{ fontSize: RAMP.caption, color: COLORS.blue, margin: "6px 0 0" }}>
+          <p style={{ ...TYPE.caption, color: COLORS.blue, margin: "6px 0 0" }}>
             logged
           </p>
         </div>
         <div>
           <AnimatedNumber value={survived} className="" style={summaryStat} />
-          <p style={{ fontSize: RAMP.caption, color: COLORS.blue, margin: "6px 0 0" }}>
+          <p style={{ ...TYPE.caption, color: COLORS.blue, margin: "6px 0 0" }}>
             survived
           </p>
         </div>
       </div>
       {weeklyTarget > 0 && weekCount !== undefined && (
-        <p style={{ fontSize: RAMP.caption, color: COLORS.blue, margin: "10px 0 0", fontVariantNumeric: "tabular-nums" }}>
+        <p style={{ ...TYPE.caption, color: COLORS.blue, margin: "10px 0 0", fontVariantNumeric: "tabular-nums" }}>
           {weekCount}/{weeklyTarget} this week
         </p>
       )}
@@ -133,8 +133,8 @@ export function FearLogDetail({ userId, goalId }: { userId: string; goalId: stri
             width: "100%",
             marginTop: 12,
             padding: "12px 16px",
-            fontSize: RAMP.body,
-            fontWeight: 700,
+            ...TYPE.body,
+            
             background: COLORS.blue,
             color: COLORS.bg,
             border: "none",
@@ -156,8 +156,8 @@ export function FearLogDetail({ userId, goalId }: { userId: string; goalId: stri
           >
             <div style={{ display: "flex", alignItems: "flex-start", gap: 8 }}>
               <div style={{ flex: 1, minWidth: 0 }}>
-                <p style={{ fontSize: RAMP.body, margin: 0, lineHeight: 1.4 }}>{fear.text}</p>
-                <p style={{ fontSize: RAMP.caption, margin: "4px 0 0", fontVariantNumeric: "tabular-nums" }}>
+                <p style={{ ...TYPE.body, margin: 0, lineHeight: 1.4 }}>{fear.text}</p>
+                <p style={{ ...TYPE.caption, margin: "4px 0 0", fontVariantNumeric: "tabular-nums" }}>
                   {formatDateHuman(fear.entry_date)}
                 </p>
               </div>
@@ -170,7 +170,7 @@ export function FearLogDetail({ userId, goalId }: { userId: string; goalId: stri
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
-                  fontSize: RAMP.body,
+                  ...TYPE.body,
                   background: "transparent",
                   color: COLORS.blue,
                   border: "none",
@@ -190,14 +190,14 @@ export function FearLogDetail({ userId, goalId }: { userId: string; goalId: stri
                     border: `1px solid ${COLORS.blue}`,
                     background: COLORS.blue,
                     color: COLORS.bg,
-                    fontSize: RAMP.caption,
-                    fontWeight: 500,
+                    ...TYPE.caption,
+                    
                   }}
                 >
                   Survived
                 </span>
                 {fear.survived_note && (
-                  <p style={{ fontSize: RAMP.caption, margin: "8px 0 0", lineHeight: 1.4 }}>
+                  <p style={{ ...TYPE.caption, margin: "8px 0 0", lineHeight: 1.4 }}>
                     {fear.survived_note}
                   </p>
                 )}
@@ -218,8 +218,8 @@ export function FearLogDetail({ userId, goalId }: { userId: string; goalId: stri
                     onClick={() => markSurvived(fear.id)}
                     style={{
                       padding: "6px 14px",
-                      fontSize: RAMP.caption,
-                      fontWeight: 700,
+                      ...TYPE.caption,
+                      
                       background: COLORS.blue,
                       color: COLORS.bg,
                       border: "none",
@@ -232,8 +232,8 @@ export function FearLogDetail({ userId, goalId }: { userId: string; goalId: stri
                     onClick={() => { setSurvivingId(null); setSurvivalNote(""); }}
                     style={{
                       padding: "6px 14px",
-                      fontSize: RAMP.caption,
-                      fontWeight: 500,
+                      ...TYPE.caption,
+                      
                       background: "transparent",
                       color: COLORS.blue,
                       border: `1px solid ${COLORS.blue}`,
@@ -249,7 +249,7 @@ export function FearLogDetail({ userId, goalId }: { userId: string; goalId: stri
                 onClick={() => setSurvivingId(fear.id)}
                 style={{
                   marginTop: 8,
-                  fontSize: RAMP.caption,
+                  ...TYPE.caption,
                   color: COLORS.blue,
                   background: "transparent",
                   border: "none",
@@ -264,7 +264,7 @@ export function FearLogDetail({ userId, goalId }: { userId: string; goalId: stri
           </div>
         ))}
         {fears.length === 0 && (
-          <p style={{ fontSize: RAMP.body, textAlign: "center", marginTop: 16 }}>
+          <p style={{ ...TYPE.body, textAlign: "center", marginTop: 16 }}>
             No fears logged yet.
           </p>
         )}

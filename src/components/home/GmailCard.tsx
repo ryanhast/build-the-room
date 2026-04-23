@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import type { GmailInboxResponse, GmailMessage } from "@/app/api/gmail/inbox/route";
-import { COLORS, RAMP } from "@/lib/type-scale";
+import { COLORS, TYPE } from "@/lib/type-scale";
 import EditorialLabel from "@/components/editorial/EditorialLabel";
 
 const FAINT = `1px solid ${COLORS.blue}`;
@@ -46,7 +46,7 @@ function MessageRow({
     >
       <p
         style={{
-          fontSize: RAMP.body,
+          ...TYPE.body,
           margin: 0,
           overflow: "hidden",
           textOverflow: "ellipsis",
@@ -54,12 +54,12 @@ function MessageRow({
           color: COLORS.blue,
         }}
       >
-        <span style={{ fontWeight: 500 }}>{sender}</span>
+        <span style={{  }}>{sender}</span>
         <span> · {msg.subject}</span>
       </p>
       <p
         style={{
-          fontSize: RAMP.caption,
+          ...TYPE.caption,
           margin: "2px 0 0",
           overflow: "hidden",
           textOverflow: "ellipsis",
@@ -106,8 +106,8 @@ export default function GmailCard() {
     return (
       <div style={wrap}>
         <EditorialLabel>Gmail</EditorialLabel>
-        <p style={{ fontSize: RAMP.body, fontWeight: 500, margin: "8px 0 4px" }}>Not connected</p>
-        <p style={{ fontSize: RAMP.caption, margin: "0 0 12px", maxWidth: 320 }}>
+        <p style={{ ...TYPE.body, margin: "8px 0 4px" }}>Not connected</p>
+        <p style={{ ...TYPE.caption, margin: "0 0 12px", maxWidth: 320 }}>
           Connect a Google account to see unread inbox here.
         </p>
         <a
@@ -115,8 +115,8 @@ export default function GmailCard() {
           style={{
             display: "inline-block",
             padding: "8px 14px",
-            fontSize: RAMP.caption,
-            fontWeight: 500,
+            ...TYPE.caption,
+            
             border: `1px solid ${COLORS.blue}`,
             color: COLORS.blue,
             textDecoration: "none",
@@ -143,8 +143,8 @@ export default function GmailCard() {
           target="_blank"
           rel="noopener noreferrer"
           style={{
-            fontSize: RAMP.caption,
-            fontWeight: 500,
+            ...TYPE.caption,
+            
             color: COLORS.blue,
             textDecoration: "none",
           }}
@@ -159,7 +159,7 @@ export default function GmailCard() {
             marginTop: 12,
             padding: "10px 12px",
             border: `1px solid ${COLORS.blue}`,
-            fontSize: RAMP.caption,
+            ...TYPE.caption,
             color: COLORS.blue,
           }}
         >
@@ -169,8 +169,8 @@ export default function GmailCard() {
             style={{
               display: "inline-block",
               padding: "6px 12px",
-              fontSize: RAMP.caption,
-              fontWeight: 500,
+              ...TYPE.caption,
+              
               border: `1px solid ${COLORS.blue}`,
               color: COLORS.blue,
               textDecoration: "none",
@@ -182,9 +182,9 @@ export default function GmailCard() {
       )}
 
       {loading ? (
-        <p style={{ fontSize: RAMP.body, fontWeight: 500, margin: "8px 0 0" }}>Loading…</p>
+        <p style={{ ...TYPE.body, margin: "8px 0 0" }}>Loading…</p>
       ) : messages.length === 0 ? (
-        <p style={{ fontSize: RAMP.body, fontWeight: 500, margin: "8px 0 0" }}>
+        <p style={{ ...TYPE.body, margin: "8px 0 0" }}>
           {anyNeedsReconnect ? "Waiting for access." : "Inbox zero."}
         </p>
       ) : (
@@ -205,7 +205,7 @@ export default function GmailCard() {
           onClick={() => setExpanded((v) => !v)}
           style={{
             marginTop: 12,
-            fontSize: RAMP.caption,
+            ...TYPE.caption,
             color: COLORS.blue,
             background: "transparent",
             border: "none",

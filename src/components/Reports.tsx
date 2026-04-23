@@ -4,7 +4,7 @@ import { useState, useEffect, useCallback } from "react";
 import { createClient } from "@/lib/supabase";
 import { computeGoalMetrics, type GoalMetrics } from "@/lib/metrics";
 import { getPeriodLabel, type ReportPeriod } from "@/lib/dates";
-import { COLORS, RAMP } from "@/lib/type-scale";
+import { COLORS, TYPE } from "@/lib/type-scale";
 import type { Goal } from "@/lib/types";
 import GoalReportCard from "./GoalReportCard";
 import ExportPDFButton from "./ExportPDFButton";
@@ -21,8 +21,8 @@ const pillButton = (active: boolean): React.CSSProperties => ({
   border: `1px solid ${COLORS.blue}`,
   background: active ? COLORS.blue : "transparent",
   color: active ? COLORS.bg : COLORS.blue,
-  fontSize: RAMP.caption,
-  fontWeight: 500,
+  ...TYPE.caption,
+  
   cursor: "pointer",
   borderRadius: 0,
 });
@@ -109,13 +109,13 @@ export default function Reports({ userId }: { userId: string }) {
       </div>
 
       {loading && (
-        <p style={{ fontSize: RAMP.body, textAlign: "center", marginTop: 32 }}>
+        <p style={{ ...TYPE.body, textAlign: "center", marginTop: 32 }}>
           Loading...
         </p>
       )}
 
       {!loading && goals.length === 0 && (
-        <p style={{ fontSize: RAMP.body, textAlign: "center", marginTop: 32 }}>
+        <p style={{ ...TYPE.body, textAlign: "center", marginTop: 32 }}>
           No active goals to report on.
         </p>
       )}

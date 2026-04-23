@@ -9,15 +9,15 @@ import {
   computeStreak,
   getDateFields,
 } from "@/lib/dates";
-import { COLORS, RAMP } from "@/lib/type-scale";
+import { COLORS, TYPE } from "@/lib/type-scale";
 import EditorialLabel from "./editorial/EditorialLabel";
 import type { DailyProof as DailyProofType, Goal } from "@/lib/types";
 import AnimatedNumber from "./AnimatedNumber";
 import { getSetting } from "@/lib/card-settings";
 
 const heroStat: React.CSSProperties = {
-  fontSize: RAMP.hero,
-  fontWeight: 700,
+  ...TYPE.hero,
+  
   color: COLORS.blue,
   lineHeight: 1,
   letterSpacing: "-0.02em",
@@ -26,8 +26,8 @@ const heroStat: React.CSSProperties = {
 };
 
 const summaryStat: React.CSSProperties = {
-  fontSize: RAMP.display,
-  fontWeight: 700,
+  ...TYPE.display,
+  
   color: COLORS.blue,
   lineHeight: 1,
   letterSpacing: "-0.02em",
@@ -38,7 +38,7 @@ const summaryStat: React.CSSProperties = {
 const inputStyle: React.CSSProperties = {
   width: "100%",
   padding: "10px 12px",
-  fontSize: RAMP.body,
+  ...TYPE.body,
   lineHeight: 1.3,
 };
 
@@ -60,16 +60,16 @@ export function DailyProofCard({
       <div style={{ marginTop: 8 }}>
         <AnimatedNumber value={streak} className="" style={summaryStat} />
       </div>
-      <p style={{ fontSize: RAMP.caption, color: COLORS.blue, margin: "6px 0 0" }}>
+      <p style={{ ...TYPE.caption, color: COLORS.blue, margin: "6px 0 0" }}>
         {streak === 0 ? "Start your streak" : "day streak"}
       </p>
       {goal && weekCount !== undefined && (
-        <p style={{ fontSize: RAMP.caption, color: COLORS.blue, margin: "6px 0 0", fontVariantNumeric: "tabular-nums" }}>
+        <p style={{ ...TYPE.caption, color: COLORS.blue, margin: "6px 0 0", fontVariantNumeric: "tabular-nums" }}>
           {weekCount}/{weeklyTarget} this week
         </p>
       )}
       {!goal && todayCount > 0 && (
-        <p style={{ fontSize: RAMP.caption, color: COLORS.blue, margin: "6px 0 0", fontVariantNumeric: "tabular-nums" }}>
+        <p style={{ ...TYPE.caption, color: COLORS.blue, margin: "6px 0 0", fontVariantNumeric: "tabular-nums" }}>
           {todayCount} logged today
         </p>
       )}
@@ -190,7 +190,7 @@ export function DailyProofDetail({
     <div>
       <div style={{ textAlign: "center", marginBottom: 32 }}>
         <AnimatedNumber value={streak} className="" style={heroStat} />
-        <p style={{ fontSize: RAMP.body, color: COLORS.blue, margin: "12px 0 0" }}>
+        <p style={{ ...TYPE.body, color: COLORS.blue, margin: "12px 0 0" }}>
           {streak === 0 ? "Start your streak" : "day streak"}
         </p>
       </div>
@@ -214,8 +214,8 @@ export function DailyProofDetail({
             width: "100%",
             marginTop: 12,
             padding: "12px 16px",
-            fontSize: RAMP.body,
-            fontWeight: 700,
+            ...TYPE.body,
+            
             background: COLORS.blue,
             color: COLORS.bg,
             border: "none",
@@ -243,8 +243,8 @@ export function DailyProofDetail({
                 }}
               >
                 <div style={{ flex: 1, minWidth: 0 }}>
-                  <p style={{ fontSize: RAMP.body, margin: 0, lineHeight: 1.4 }}>{proof.text}</p>
-                  <p style={{ fontSize: RAMP.caption, margin: "6px 0 0", fontVariantNumeric: "tabular-nums" }}>
+                  <p style={{ ...TYPE.body, margin: 0, lineHeight: 1.4 }}>{proof.text}</p>
+                  <p style={{ ...TYPE.caption, margin: "6px 0 0", fontVariantNumeric: "tabular-nums" }}>
                     {formatTime(proof.created_at)}
                   </p>
                 </div>
@@ -257,7 +257,7 @@ export function DailyProofDetail({
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center",
-                    fontSize: RAMP.body,
+                    ...TYPE.body,
                     background: "transparent",
                     color: COLORS.blue,
                     border: "none",
@@ -279,7 +279,7 @@ export function DailyProofDetail({
           style={{
             width: "100%",
             padding: "12px 0",
-            fontSize: RAMP.caption,
+            ...TYPE.caption,
             color: COLORS.blue,
             background: "transparent",
             border: "none",
@@ -295,7 +295,7 @@ export function DailyProofDetail({
           <div style={{ marginTop: 12 }}>
             {historyDates.map((date) => (
               <div key={date} style={{ marginBottom: 20 }}>
-                <p style={{ fontSize: RAMP.caption, fontWeight: 500, color: COLORS.blue, margin: "0 0 8px" }}>
+                <p style={{ ...TYPE.caption, color: COLORS.blue, margin: "0 0 8px" }}>
                   {formatDateHuman(date)}
                 </p>
                 <div>
@@ -312,8 +312,8 @@ export function DailyProofDetail({
                       }}
                     >
                       <div style={{ flex: 1, minWidth: 0 }}>
-                        <p style={{ fontSize: RAMP.body, margin: 0, lineHeight: 1.4 }}>{proof.text}</p>
-                        <p style={{ fontSize: RAMP.caption, margin: "4px 0 0", fontVariantNumeric: "tabular-nums" }}>
+                        <p style={{ ...TYPE.body, margin: 0, lineHeight: 1.4 }}>{proof.text}</p>
+                        <p style={{ ...TYPE.caption, margin: "4px 0 0", fontVariantNumeric: "tabular-nums" }}>
                           {formatTime(proof.created_at)}
                         </p>
                       </div>
@@ -326,7 +326,7 @@ export function DailyProofDetail({
                           display: "flex",
                           alignItems: "center",
                           justifyContent: "center",
-                          fontSize: RAMP.body,
+                          ...TYPE.body,
                           background: "transparent",
                           color: COLORS.blue,
                           border: "none",
@@ -342,7 +342,7 @@ export function DailyProofDetail({
               </div>
             ))}
             {historyDates.length === 0 && (
-              <p style={{ fontSize: RAMP.body, textAlign: "center" }}>
+              <p style={{ ...TYPE.body, textAlign: "center" }}>
                 No past entries yet.
               </p>
             )}

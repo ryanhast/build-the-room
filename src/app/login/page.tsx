@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { createClient } from "@/lib/supabase";
-import { COLORS, RAMP } from "@/lib/type-scale";
+import { COLORS, TYPE } from "@/lib/type-scale";
 
 export default function LoginPage() {
   const [email, setEmail] = useState("");
@@ -43,8 +43,8 @@ export default function LoginPage() {
       <div style={{ width: "100%", maxWidth: 400 }}>
         <h1
           style={{
-            fontSize: RAMP.display,
-            fontWeight: 700,
+            ...TYPE.display,
+            
             letterSpacing: "-0.02em",
             lineHeight: 1,
             textAlign: "center",
@@ -55,7 +55,7 @@ export default function LoginPage() {
         </h1>
         <p
           style={{
-            fontSize: RAMP.caption,
+            ...TYPE.caption,
             color: COLORS.blue,
             textAlign: "center",
             margin: "0 0 48px",
@@ -72,7 +72,7 @@ export default function LoginPage() {
               textAlign: "center",
             }}
           >
-            <p style={{ fontSize: RAMP.body, fontWeight: 500, margin: 0 }}>
+            <p style={{ ...TYPE.body, margin: 0 }}>
               Check your email for the login link.
             </p>
           </div>
@@ -87,12 +87,12 @@ export default function LoginPage() {
               style={{
                 width: "100%",
                 padding: "12px 14px",
-                fontSize: RAMP.body,
+                ...TYPE.body,
                 lineHeight: 1.3,
               }}
             />
             {error && (
-              <p style={{ fontSize: RAMP.caption, color: COLORS.blue, margin: 0 }}>
+              <p style={{ ...TYPE.caption, color: COLORS.blue, margin: 0 }}>
                 {error}
               </p>
             )}
@@ -101,8 +101,8 @@ export default function LoginPage() {
               style={{
                 width: "100%",
                 padding: "12px 16px",
-                fontSize: RAMP.body,
-                fontWeight: 700,
+                ...TYPE.body,
+                
                 background: COLORS.blue,
                 color: COLORS.bg,
                 border: "none",

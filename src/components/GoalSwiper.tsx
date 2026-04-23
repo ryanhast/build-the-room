@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { COLORS, RAMP } from "@/lib/type-scale";
+import { COLORS, TYPE } from "@/lib/type-scale";
 import type { Goal } from "@/lib/types";
 
 interface GoalSwiperProps {
@@ -66,8 +66,8 @@ export default function GoalSwiper({
                 border: `1px solid ${COLORS.blue}`,
                 background: isActive ? COLORS.blue : "transparent",
                 color: isActive ? COLORS.bg : COLORS.blue,
-                fontSize: RAMP.caption,
-                fontWeight: 500,
+                ...TYPE.caption,
+                
                 whiteSpace: "nowrap",
                 cursor: "pointer",
                 borderRadius: 0,
@@ -91,7 +91,7 @@ export default function GoalSwiper({
               border: `1px solid ${COLORS.blue}`,
               background: "transparent",
               color: COLORS.blue,
-              fontSize: RAMP.body,
+              ...TYPE.body,
               lineHeight: 1,
               cursor: "pointer",
               flexShrink: 0,

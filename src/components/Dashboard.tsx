@@ -10,7 +10,7 @@ import {
   getWeekRange,
 } from "@/lib/dates";
 import { mergeSettings, hasSettings } from "@/lib/card-settings";
-import { COLORS, RAMP } from "@/lib/type-scale";
+import { COLORS, TYPE } from "@/lib/type-scale";
 import type { Goal, WeeklyReview, Job, Contact, Event, Milestone, NetworkingMoment, CardModule, CustomCard, CustomCardEntry } from "@/lib/types";
 
 import EditorialCard from "./editorial/EditorialCard";
@@ -287,8 +287,8 @@ export default function Dashboard({ userId, goal, onGoalUpdated, onGoalArchived 
             gap: 12,
           }}
         >
-          <span style={{ fontSize: RAMP.emphasis, fontWeight: 400, lineHeight: 1 }}>+</span>
-          <span style={{ fontSize: RAMP.body, fontWeight: 500 }}>Create custom card</span>
+          <span style={{ ...TYPE.emphasis, lineHeight: 1 }}>+</span>
+          <span style={{ ...TYPE.body }}>Create custom card</span>
         </button>
 
         {/* Weekly Review */}
@@ -318,8 +318,8 @@ export default function Dashboard({ userId, goal, onGoalUpdated, onGoalArchived 
           }}
         >
           <div>
-            <p style={{ fontSize: RAMP.caption, fontWeight: 500, margin: 0 }}>Reports</p>
-            <p style={{ fontSize: RAMP.emphasis, fontWeight: 500, margin: "6px 0 0" }}>
+            <p style={{ ...TYPE.caption, margin: 0 }}>Reports</p>
+            <p style={{ ...TYPE.emphasis, margin: "6px 0 0" }}>
               View live metrics across goals
             </p>
           </div>

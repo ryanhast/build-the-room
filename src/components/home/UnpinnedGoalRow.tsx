@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Reorder, useDragControls } from "framer-motion";
-import { COLORS, RAMP } from "@/lib/type-scale";
+import { COLORS, TYPE } from "@/lib/type-scale";
 import { useLongPressDrag } from "@/lib/use-long-press-drag";
 import type { Goal } from "@/lib/types";
 
@@ -75,7 +75,7 @@ export default function UnpinnedGoalRow({
           touchAction: "pan-y",
         }}
       >
-        <span style={{ fontSize: RAMP.body, flex: 1 }}>
+        <span style={{ ...TYPE.body, flex: 1 }}>
           {goal.short_name || goal.title}
         </span>
         <svg

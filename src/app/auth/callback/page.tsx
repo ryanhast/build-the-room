@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase";
-import { COLORS, RAMP } from "@/lib/type-scale";
+import { COLORS, TYPE } from "@/lib/type-scale";
 
 export default function AuthCallback() {
   const router = useRouter();
@@ -50,7 +50,7 @@ export default function AuthCallback() {
         justifyContent: "center",
       }}
     >
-      <p style={{ fontSize: RAMP.body, color: COLORS.blue, margin: 0 }}>
+      <p style={{ ...TYPE.body, color: COLORS.blue, margin: 0 }}>
         Signing in...
       </p>
     </main>

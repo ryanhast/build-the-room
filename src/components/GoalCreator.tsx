@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { createClient } from "@/lib/supabase";
-import { COLORS, RAMP } from "@/lib/type-scale";
+import { COLORS, TYPE } from "@/lib/type-scale";
 import EditorialModal from "@/components/editorial/EditorialModal";
 import EditorialLabel from "@/components/editorial/EditorialLabel";
 import type { Goal, CardModule } from "@/lib/types";
@@ -128,14 +128,14 @@ export default function GoalCreator({
           onChange={(e) => setTitle(e.target.value)}
           placeholder="What are you building toward?"
           autoFocus
-          style={{ width: "100%", padding: "10px 12px", fontSize: RAMP.emphasis, marginTop: 10 }}
+          style={{ width: "100%", padding: "10px 12px", ...TYPE.emphasis, marginTop: 10 }}
         />
         <input
           value={shortName}
           onChange={(e) => setShortName(e.target.value)}
           placeholder="Short name for tab (e.g. Career, Donkey)"
           maxLength={20}
-          style={{ width: "100%", padding: "10px 12px", fontSize: RAMP.body, marginTop: 8 }}
+          style={{ width: "100%", padding: "10px 12px", ...TYPE.body, marginTop: 8 }}
         />
         <textarea
           value={measurement}
@@ -144,7 +144,7 @@ export default function GoalCreator({
           style={{
             width: "100%",
             padding: "10px 12px",
-            fontSize: RAMP.body,
+            ...TYPE.body,
             marginTop: 8,
             minHeight: 88,
             resize: "none",
@@ -155,7 +155,7 @@ export default function GoalCreator({
           type="date"
           value={deadline}
           onChange={(e) => setDeadline(e.target.value)}
-          style={{ width: "100%", padding: "10px 12px", fontSize: RAMP.body, marginTop: 8 }}
+          style={{ width: "100%", padding: "10px 12px", ...TYPE.body, marginTop: 8 }}
         />
       </div>
 
@@ -206,14 +206,14 @@ export default function GoalCreator({
                   )}
                 </span>
                 <div>
-                  <p style={{ fontSize: RAMP.emphasis, fontWeight: 500, margin: 0 }}>{card.label}</p>
-                  <p style={{ fontSize: RAMP.caption, margin: "2px 0 0" }}>{card.description}</p>
+                  <p style={{ ...TYPE.emphasis, margin: 0 }}>{card.label}</p>
+                  <p style={{ ...TYPE.caption, margin: "2px 0 0" }}>{card.description}</p>
                 </div>
               </button>
             );
           })}
         </div>
-        <p style={{ fontSize: RAMP.caption, marginTop: 10 }}>
+        <p style={{ ...TYPE.caption, marginTop: 10 }}>
           Weekly Review always appears regardless.
         </p>
       </div>
@@ -231,11 +231,11 @@ export default function GoalCreator({
         }}
       >
         <div style={{ minWidth: 0 }}>
-          <p style={{ fontSize: RAMP.emphasis, fontWeight: 700, margin: 0, letterSpacing: "-0.01em" }}>
+          <p style={{ ...TYPE.emphasis, margin: 0, letterSpacing: "-0.01em" }}>
             {title || "Your goal title"}
           </p>
           {measurement && (
-            <p style={{ fontSize: RAMP.body, margin: "4px 0 0", lineHeight: 1.3 }}>
+            <p style={{ ...TYPE.body, margin: "4px 0 0", lineHeight: 1.3 }}>
               {measurement}
             </p>
           )}
@@ -248,8 +248,8 @@ export default function GoalCreator({
         style={{
           width: "100%",
           padding: "14px",
-          fontSize: RAMP.emphasis,
-          fontWeight: 500,
+          ...TYPE.emphasis,
+          
           background: COLORS.blue,
           color: COLORS.bg,
           border: "none",

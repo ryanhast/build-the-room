@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { COLORS, RAMP } from "@/lib/type-scale";
+import { COLORS, TYPE } from "@/lib/type-scale";
 import type { Goal } from "@/lib/types";
 import type { GoalMetrics } from "@/lib/metrics";
 import type { ReportPeriod } from "@/lib/dates";
@@ -65,8 +65,8 @@ export default function ExportPDFButton({
       disabled={disabled}
       style={{
         padding: "6px 14px",
-        fontSize: RAMP.caption,
-        fontWeight: 500,
+        ...TYPE.caption,
+        
         background: "transparent",
         color: COLORS.blue,
         border: `1px solid ${COLORS.blue}`,

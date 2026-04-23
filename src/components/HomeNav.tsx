@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { COLORS, RAMP } from "@/lib/type-scale";
+import { COLORS, TYPE } from "@/lib/type-scale";
 
 /**
  * Editorial-style masthead. Sticky, white bg, thin blue rule below.
@@ -25,8 +25,8 @@ export default function HomeNav() {
           href="/"
           aria-label="Home"
           style={{
-            fontSize: RAMP.caption,
-            fontWeight: 500,
+            ...TYPE.caption,
+            
             color: COLORS.blue,
             textDecoration: "none",
             letterSpacing: "-0.005em",
@@ -36,8 +36,8 @@ export default function HomeNav() {
         </Link>
         <p
           style={{
-            fontSize: RAMP.caption,
-            fontWeight: 500,
+            ...TYPE.caption,
+            
             color: COLORS.blue,
             margin: 0,
           }}
