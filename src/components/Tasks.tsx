@@ -110,7 +110,7 @@ function PendingTaskRow({
               marginLeft: 8,
             }}
           >
-            · {goalTag ?? "Inbox"}
+            · {goalTag ?? "General"}
           </span>
         )}
       </p>

@@ -3,8 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import type {
   DailyBrief,
-  BriefEvent,
   BriefTask,
+  BriefGoalRef,
   BriefOverdueMoment,
   BriefOverdueContact,
   BriefGoalDeadline,
@@ -34,14 +34,6 @@ function formatRelativeTime(iso: string): string {
   if (diff < 1) return "just now";
   if (diff < 60) return `${Math.floor(diff)}m ago`;
   return `${Math.floor(diff / 60)}h ago`;
-}
-
-function formatEventClock(ev: BriefEvent): string {
-  if (ev.allDay) return "All day";
-  return new Date(ev.start).toLocaleTimeString(undefined, {
-    hour: "numeric",
-    minute: "2-digit",
-  });
 }
 
 function daysSince(dateStr: string): number {
@@ -114,7 +106,19 @@ function TaskRow({
         )}
       </button>
       {disabled ? (
-        <span style={textStyle}>{task.text}</span>
+        <span style={textStyle}>
+          {task.text}
+          <span
+            style={{
+              marginLeft: 10,
+              fontSize: RAMP.xs,
+              color: COLORS.blue,
+              verticalAlign: "baseline",
+            }}
+          >
+            · General
+          </span>
+        </span>
       ) : (
         <a href={href} style={{ ...textStyle, color: COLORS.blue, textDecoration: completed ? "line-through" : "none" }}>
           {task.text}
@@ -177,6 +181,9 @@ export default function DailyBriefCard({ userId }: { userId: string }) {
   const [completedIds, setCompletedIds] = useState<Set<string>>(new Set());
   const [hiddenIds, setHiddenIds] = useState<Set<string>>(new Set());
   const [addOpen, setAddOpen] = useState(false);
+  const [tasksExpanded, setTasksExpanded] = useState(false);
+  const [allTasks, setAllTasks] = useState<BriefTask[] | null>(null);
+  const [allTasksCount, setAllTasksCount] = useState<number | null>(null);
   const rotateTimers = useRef<Map<string, ReturnType<typeof setTimeout>>>(new Map());
   const supabase = createClient();
 
@@ -193,6 +200,69 @@ export default function DailyBriefCard({ userId }: { userId: string }) {
       })
       .catch(() => setLoading(false));
   }, []);
+
+  // Fetch the full cross-goal pending task list for the "Tasks" expand/
+  // contract toggle. Sorted by [goal sort_order, task sort_order] so the
+  // inline list honors the same priority as the brief's top 5.
+  useEffect(() => {
+    (async () => {
+      const [tasksRes, goalsRes] = await Promise.all([
+        supabase
+          .from("tasks")
+          .select("id, text, goal_id, sort_order, created_at")
+          .eq("user_id", userId)
+          .eq("completed", false),
+        supabase
+          .from("goals")
+          .select("id, title, short_name, color, sort_order")
+          .eq("user_id", userId)
+          .eq("active", true),
+      ]);
+      const goalsData =
+        (goalsRes.data as {
+          id: string;
+          title: string;
+          short_name: string | null;
+          color: string;
+          sort_order: number;
+        }[]) || [];
+      const goalOrderById = new Map<string, number>();
+      const goalRefById = new Map<string, BriefGoalRef>();
+      for (const g of goalsData) {
+        goalOrderById.set(g.id, g.sort_order);
+        goalRefById.set(g.id, {
+          id: g.id,
+          shortName: g.short_name || g.title,
+          color: g.color,
+        });
+      }
+      const priorityOf = (goalId: string | null): number =>
+        goalId ? goalOrderById.get(goalId) ?? Number.MAX_SAFE_INTEGER : Number.MAX_SAFE_INTEGER;
+
+      const tasksData =
+        (tasksRes.data as {
+          id: string;
+          text: string;
+          goal_id: string | null;
+          sort_order: number;
+          created_at: string;
+        }[]) || [];
+      const sorted = tasksData.slice().sort((a, b) => {
+        const p = priorityOf(a.goal_id) - priorityOf(b.goal_id);
+        if (p !== 0) return p;
+        const so = (a.sort_order ?? 0) - (b.sort_order ?? 0);
+        if (so !== 0) return so;
+        return (b.created_at || "").localeCompare(a.created_at || "");
+      });
+      const mapped: BriefTask[] = sorted.map((t) => ({
+        id: t.id,
+        text: t.text,
+        goal: t.goal_id ? goalRefById.get(t.goal_id) || null : null,
+      }));
+      setAllTasks(mapped);
+      setAllTasksCount(mapped.length);
+    })();
+  }, [supabase, userId]);
 
   useEffect(() => {
     const timers = rotateTimers.current;
@@ -245,14 +315,14 @@ export default function DailyBriefCard({ userId }: { userId: string }) {
     }
   }
 
-  const tasks = (brief?.tasks || []).filter((t) => !hiddenIds.has(t.id)).slice(0, 5);
+  const visibleAllTasks = (allTasks || []).filter((t) => !hiddenIds.has(t.id));
   const overdueMoments = brief?.overdueMomentsList || [];
   const overdueContacts = brief?.overdueContactsList || [];
   const deadlines = brief?.goalsNearDeadlineList || [];
   const events = brief?.todayEvents || [];
 
   const hasContent =
-    tasks.length > 0 ||
+    (allTasksCount ?? 0) > 0 ||
     overdueMoments.length > 0 ||
     overdueContacts.length > 0 ||
     deadlines.length > 0 ||
@@ -309,7 +379,40 @@ export default function DailyBriefCard({ userId }: { userId: string }) {
                 gap: 12,
               }}
             >
-              <EditorialLabel>Tasks</EditorialLabel>
+              <button
+                onClick={() => setTasksExpanded((v) => !v)}
+                aria-expanded={tasksExpanded}
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: 6,
+                  fontSize: RAMP.xs,
+                  fontWeight: 500,
+                  color: COLORS.blue,
+                  background: "transparent",
+                  border: "none",
+                  padding: 0,
+                  cursor: "pointer",
+                  lineHeight: 1.2,
+                }}
+              >
+                <span>Tasks{allTasksCount !== null ? ` (${allTasksCount})` : ""}</span>
+                <svg
+                  width="10"
+                  height="10"
+                  viewBox="0 0 14 14"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  style={{
+                    transform: tasksExpanded ? "rotate(90deg)" : "rotate(0deg)",
+                    transition: "transform 180ms ease",
+                  }}
+                >
+                  <polyline points="5 2 10 7 5 12" />
+                </svg>
+              </button>
               <button
                 onClick={() => setAddOpen(true)}
                 style={{
@@ -326,14 +429,14 @@ export default function DailyBriefCard({ userId }: { userId: string }) {
                 + add a task
               </button>
             </div>
-            {tasks.length > 0 && (
+            {tasksExpanded && visibleAllTasks.length > 0 && (
               <div style={{ marginTop: 10 }}>
-                {tasks.map((t, i) => (
+                {visibleAllTasks.map((t, i) => (
                   <div
                     key={t.id}
                     style={{
                       padding: "4px 0",
-                      borderBottom: i === tasks.length - 1 ? "none" : FAINT_RULE,
+                      borderBottom: i === visibleAllTasks.length - 1 ? "none" : FAINT_RULE,
                     }}
                   >
                     <TaskRow
@@ -344,6 +447,11 @@ export default function DailyBriefCard({ userId }: { userId: string }) {
                   </div>
                 ))}
               </div>
+            )}
+            {tasksExpanded && visibleAllTasks.length === 0 && (
+              <p style={{ fontSize: RAMP.xs, color: COLORS.blue, margin: "10px 0 0" }}>
+                No open tasks. Add one to get started.
+              </p>
             )}
           </div>
 
@@ -411,43 +519,12 @@ export default function DailyBriefCard({ userId }: { userId: string }) {
           )}
 
           {(() => {
-            const timedEvents = events.filter((e) => !e.allDay);
+            // Timed events are already surfaced at the top (Next Up) and
+            // in the full Calendar card at the bottom — skip them here.
             const allDaySingle = events.filter((e) => e.allDay && (e.spanDays ?? 1) === 1);
             const ongoing = events.filter((e) => e.allDay && (e.spanDays ?? 1) > 1);
             return (
               <>
-                {timedEvents.length > 0 && (
-                  <div style={{ marginBottom: 24 }}>
-                    <EditorialLabel>On your calendar</EditorialLabel>
-                    <div style={{ marginTop: 8 }}>
-                      {timedEvents.map((ev, i) => (
-                        <div
-                          key={`timed-${i}`}
-                          style={{
-                            display: "grid",
-                            gridTemplateColumns: "80px 1fr auto",
-                            gap: 12,
-                            padding: "8px 0",
-                            borderBottom:
-                              i === timedEvents.length - 1 ? "none" : FAINT_RULE,
-                            alignItems: "baseline",
-                            fontSize: RAMP.sm,
-                            color: COLORS.blue,
-                          }}
-                        >
-                          <span style={{ fontVariantNumeric: "tabular-nums", fontWeight: 500, whiteSpace: "nowrap" }}>
-                            {formatEventClock(ev)}
-                          </span>
-                          <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                            {ev.title}
-                          </span>
-                          <span style={{ fontSize: RAMP.xs }}>{ev.accountLabel}</span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
                 {allDaySingle.length > 0 && (
                   <div style={{ marginBottom: 24 }}>
                     <EditorialLabel>All day</EditorialLabel>
