@@ -1,0 +1,133 @@
+# Design System
+
+Editorial aesthetic. Blue on white. Five type tokens. One rule set. Keep it narrow.
+
+## Single source of truth
+
+All type, weight, and line-height decisions live in [`src/lib/type-scale.ts`](src/lib/type-scale.ts). Never duplicate values elsewhere.
+
+## Type ramp
+
+Five tokens. Fixed pixel sizes (no responsive clamps). Each size has exactly one weight and one line-height locked into the `TYPE` preset.
+
+| Token      | Size | Weight | Line-height | Role |
+|------------|------|--------|-------------|------|
+| `caption`  | 14   | 400    | 1.45        | Labels (`EditorialLabel`), meta, tags, chrome buttons, small UI text |
+| `body`     | 18   | 400    | 1.4         | Rows, paragraphs, descriptions, task input |
+| `emphasis` | 24   | 400    | 1.25        | Emphasized names, synthesis sentence, overdue person names, weather condition |
+| `display`  | 52   | 700    | 1.05        | Goal row title, big stats, weather temp, section heroes, countdowns |
+| `hero`     | 72   | 700    | 1.0         | Page titles only — login, goal detail page name |
+
+### Ratios
+
+- caption → body: **1.286×**
+- body → emphasis: **1.333×**
+- emphasis → display: **2.167×**
+- display → hero: **1.385×**
+
+Tight jumps at the utility tier, a wide leap at display, a shorter climb to hero.
+
+## Usage — the one rule
+
+**Always spread `...TYPE.X` into a style object. Never set `fontSize`, `fontWeight`, or `lineHeight` directly on text elements.**
+
+```tsx
+// ✓ Right
+<p style={{ ...TYPE.caption, color: COLORS.blue }}>Label</p>
+
+// ✗ Wrong
+<p style={{ fontSize: 14, fontWeight: 500, color: COLORS.blue }}>Label</p>
+<p style={{ ...TYPE.caption, fontWeight: 700 }}>Label</p>
+```
+
+Violating this breaks the invariant that each size has one weight and one line-height. If a surface genuinely needs something different (e.g. a very tight hero block), discuss the exception first rather than inline-override.
+
+## Colors
+
+```ts
+export const COLORS = {
+  blue: "#0037FF",
+  bg:   "#FFFFFF",
+};
+```
+
+Two-color strict. No tonal shading. Hierarchy comes from size, weight, and spacing — not color variation.
+
+## Grid & alignment
+
+- **Max content width:** 880px (`max-w-[880px]`), centered via `mx-auto`.
+- **Horizontal padding:** 24px each side (`px-6`), so effective content column is **832px**.
+- **Every rule / divider aligns to the 832px column**, not the full viewport width. Exception: nothing. The masthead, which is sticky and has a full-viewport-width white background, still puts its `border-bottom` on an inner element *inside* the `px-6` padding so the rule crops to 832px.
+
+### The masthead pattern
+
+```tsx
+<div style={{ backgroundColor: COLORS.bg }}>       {/* full-width sticky bg */}
+  <div className="max-w-[880px] mx-auto px-6">    {/* horizontal padding */}
+    <div style={{ borderBottom: `1px solid ${COLORS.blue}` }}>  {/* rule cropped */}
+      ...
+    </div>
+  </div>
+</div>
+```
+
+### Card + section rhythm
+
+Vertical spacing between stacked content rows in any card, top to bottom:
+
+- Label → display: **12px**
+- Display → emphasis: **8px**
+- Emphasis → caption: **4px**
+
+Weather and Next-Up cards follow this rhythm exactly so their rows align across the 2-column grid.
+
+## Dividers
+
+- Style: `1px solid COLORS.blue`.
+- Width: 832px content column (never full viewport).
+- Only one rule between sections; never double-rule.
+
+## Home page structure (the canonical layout)
+
+```
+HomeNav                       ← sticky, div cropped to 832
+├─ Home link (caption)        ← left
+└─ Today's date (caption)     ← right, format "Thu April 23, 2026"
+
+Weather + Next Up             ← 2-col grid, gap 32, padding 24/0/16
+DailyBrief                    ← section, padding 32/0, bottom rule
+  ├─ "Today · <date>" label
+  ├─ Synthesis paragraph (emphasis, lineHeight 1.08 exception)
+  ├─ Tasks N  ▸                ← toggle button (caption), count floats no parens
+  │  └─ top 5 by default, full list when expanded
+  ├─ Overdue
+  ├─ Deadlines
+  ├─ All day
+  └─ Ongoing                  ← section's bottom rule sits under this
+Pinned goals                  ← Reorder.Group, tap-and-hold to drag
+More goals                    ← Reorder.Group
+Gmail + Calendar              ← 2-col grid
+Sign out
+```
+
+## Drag & reorder
+
+- Long-press (~450ms) to grab. Rows scale to 1.03–1.04 with a blue drop-shadow as the "grabbed" affordance the moment the timer fires.
+- On iOS, the `useLongPressDrag` hook attaches a non-passive `touchmove` listener (React's synthetic handler is passive). Once the long-press fires, `preventDefault` on touchmove stops the browser stealing the gesture for scroll.
+- Goal rows are plain `<div role="link">`, not `<Link>`/`<a>` — iOS's long-press callout on anchors competes with the drag gesture.
+
+## Tasks
+
+- Schema: `tasks.goal_id` is nullable. Tasks with `goal_id IS NULL` are "General" (not "Inbox" in user-facing copy).
+- Priority: tasks sort by `[goal.sort_order, task.sort_order]` in the Daily Brief and wherever tasks are listed cross-goal. User drags set both layers.
+- Task list text renders at `caption` (14) — compact, scannable.
+
+## Line-height audit history
+
+Before standardization: 13 distinct line-height values across the site. After: 5, one per `TYPE` token, all inside `TYPE` presets. The single legitimate override today is the synthesis paragraph at 1.08 (a deliberate display-tight exception for the single declarative hero sentence).
+
+## Tuning
+
+To change type: edit `src/lib/type-scale.ts`. Update the ratio comments when sizes change so the file stays an honest self-documenting source of truth.
+
+To change grid width: one change, in `page.tsx` + `HomeNav.tsx` (both use `max-w-[880px]`). All rule widths follow.
