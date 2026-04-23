@@ -29,13 +29,6 @@ function formatDate(now: Date): string {
   });
 }
 
-function formatRelativeTime(iso: string): string {
-  const diff = (new Date().getTime() - new Date(iso).getTime()) / 60000;
-  if (diff < 1) return "just now";
-  if (diff < 60) return `${Math.floor(diff)}m ago`;
-  return `${Math.floor(diff / 60)}h ago`;
-}
-
 function daysSince(dateStr: string): number {
   const d = new Date(dateStr + "T00:00:00");
   const now = new Date();
@@ -350,7 +343,7 @@ export default function DailyBriefCard({ userId }: { userId: string }) {
                 ...TYPE.emphasis,
                 color: COLORS.blue,
                 margin: "16px 0 32px",
-                lineHeight: 1.3,
+                lineHeight: 1.08,
                 maxWidth: 720,
               }}
             >
@@ -363,7 +356,7 @@ export default function DailyBriefCard({ userId }: { userId: string }) {
               style={{
                 ...TYPE.emphasis,
                 color: COLORS.blue,
-                lineHeight: 1.35,
+                lineHeight: 1.08,
                 margin: "16px 0 32px",
                 maxWidth: 780,
               }}
@@ -617,12 +610,6 @@ export default function DailyBriefCard({ userId }: { userId: string }) {
             );
           })()}
         </>
-      )}
-
-      {brief && (
-        <p style={{ ...TYPE.caption, color: COLORS.blue, margin: "20px 0 0" }}>
-          Updated {formatRelativeTime(brief.generatedAt)}
-        </p>
       )}
 
       <EditorialDetail

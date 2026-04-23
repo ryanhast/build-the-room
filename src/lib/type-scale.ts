@@ -36,6 +36,17 @@ export const WEIGHT = {
   hero: 700,
 } as const;
 
+// One line-height per size. Display tier is tight; utility tier is
+// reading-friendly. Don't override lineHeight at call sites unless you're
+// doing something intentionally special (e.g. a very tight hero block).
+export const LINE_HEIGHT = {
+  caption: 1.3,
+  body: 1.4,
+  emphasis: 1.3,
+  display: 1,
+  hero: 0.95,
+} as const;
+
 /**
  * Bundled size + weight presets — spread these into style to guarantee
  * both size and weight stay in sync with the ramp.
@@ -44,11 +55,31 @@ export const WEIGHT = {
  *   <p style={{ ...TYPE.caption, color: COLORS.blue }}>…</p>
  */
 export const TYPE = {
-  caption: { fontSize: RAMP.caption, fontWeight: WEIGHT.caption },
-  body: { fontSize: RAMP.body, fontWeight: WEIGHT.body },
-  emphasis: { fontSize: RAMP.emphasis, fontWeight: WEIGHT.emphasis },
-  display: { fontSize: RAMP.display, fontWeight: WEIGHT.display },
-  hero: { fontSize: RAMP.hero, fontWeight: WEIGHT.hero },
+  caption: {
+    fontSize: RAMP.caption,
+    fontWeight: WEIGHT.caption,
+    lineHeight: LINE_HEIGHT.caption,
+  },
+  body: {
+    fontSize: RAMP.body,
+    fontWeight: WEIGHT.body,
+    lineHeight: LINE_HEIGHT.body,
+  },
+  emphasis: {
+    fontSize: RAMP.emphasis,
+    fontWeight: WEIGHT.emphasis,
+    lineHeight: LINE_HEIGHT.emphasis,
+  },
+  display: {
+    fontSize: RAMP.display,
+    fontWeight: WEIGHT.display,
+    lineHeight: LINE_HEIGHT.display,
+  },
+  hero: {
+    fontSize: RAMP.hero,
+    fontWeight: WEIGHT.hero,
+    lineHeight: LINE_HEIGHT.hero,
+  },
 } as const;
 
 export const RATIOS = {

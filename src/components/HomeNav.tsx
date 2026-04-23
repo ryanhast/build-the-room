@@ -28,14 +28,15 @@ export default function HomeNav() {
   return (
     <div
       className="sticky top-0 z-40"
-      style={{
-        backgroundColor: COLORS.bg,
-        borderBottom: `1px solid ${COLORS.blue}`,
-      }}
+      style={{ backgroundColor: COLORS.bg }}
     >
       <div
         className="max-w-[880px] mx-auto px-6 flex items-center justify-between"
-        style={{ paddingTop: 14, paddingBottom: 14 }}
+        style={{
+          paddingTop: 14,
+          paddingBottom: 14,
+          borderBottom: `1px solid ${COLORS.blue}`,
+        }}
       >
         <Link
           href="/"
