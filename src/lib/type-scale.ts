@@ -1,33 +1,27 @@
-// Editorial type scale — five tokens. Three fixed (caption, body,
-// emphasis) for utility and reading text; two responsive clamps
-// (display, hero) for headlines and page-level titles.
+// Editorial type scale — five tokens. All fixed pixel sizes; no
+// responsive clamps. Each size carries one weight and one line-height.
+// Call sites should always spread `...TYPE.X` rather than set size,
+// weight, or line-height individually so nothing drifts.
 //
-// Each size has ONE weight. Don't override fontWeight at call sites.
-// Use the TYPE presets below which bundle size + weight together.
-//
-// Ratios between adjacent steps (at desktop end of responsive tokens):
+// Ratios between adjacent steps:
 //
 //   body      =  18 / 14  = 1.286×  (caption → body)
 //   emphasis  =  24 / 18  = 1.333×  (body → emphasis)
-//   display   =  64 / 24  = 2.67×   (emphasis → display, desktop max)
-//   hero      =  76 / 64  = 1.19×   (display → hero, desktop max)
+//   display   =  52 / 24  = 2.167×  (emphasis → display)
+//   hero      =  72 / 52  = 1.385×  (display → hero)
 //
-// To tweak, change numbers below and update the ratio comments so this
-// stays an honest self-documenting source of truth.
+// Tight jumps at the utility tier, a wide leap at display, a shorter
+// final climb to hero.
 
 export const RAMP = {
   caption: 14,
   body: 18,
   emphasis: 24,
-  /** Responsive display: 32px on mobile, 64px on wide desktop. */
-  display: "clamp(32px, 5vw, 64px)",
-  /** Responsive hero: 48px on mobile, 76px on wide desktop. Page titles only. */
-  hero: "clamp(48px, 5vw, 76px)",
+  display: 52,
+  hero: 72,
 } as const;
 
-// Single weight per size. Do not override at call sites.
-// Utility tier (caption/body/emphasis) all regular 400 — hierarchy comes
-// from size alone. Display tier (display/hero) is bold.
+// Single weight per size.
 export const WEIGHT = {
   caption: 400,
   body: 400,
@@ -36,20 +30,19 @@ export const WEIGHT = {
   hero: 700,
 } as const;
 
-// One line-height per size. Currently 1 across the board — intentionally
-// flat so the site reads consistent; tune individual tiers from here once
-// we know which sizes need more breathing room.
+// Single line-height per size. Tight at display/hero, roomier for
+// reading-sized body/caption.
 export const LINE_HEIGHT = {
-  caption: 1,
-  body: 1,
-  emphasis: 1,
-  display: 1,
+  caption: 1.45,
+  body: 1.4,
+  emphasis: 1.25,
+  display: 1.05,
   hero: 1,
 } as const;
 
 /**
- * Bundled size + weight presets — spread these into style to guarantee
- * both size and weight stay in sync with the ramp.
+ * Bundled size + weight + line-height presets — spread these into style
+ * to guarantee all three stay in sync with the ramp.
  *
  * Example:
  *   <p style={{ ...TYPE.caption, color: COLORS.blue }}>…</p>
@@ -85,8 +78,8 @@ export const TYPE = {
 export const RATIOS = {
   captionToBody: 18 / 14,
   bodyToEmphasis: 24 / 18,
-  emphasisToDisplayMax: 64 / 24,
-  displayMaxToHeroMax: 76 / 64,
+  emphasisToDisplay: 52 / 24,
+  displayToHero: 72 / 52,
 } as const;
 
 // Editorial color tokens. One blue, one background. Deliberately small palette.
