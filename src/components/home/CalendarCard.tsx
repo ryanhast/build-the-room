@@ -151,6 +151,7 @@ export default function CalendarCard() {
   const visibleEvents = expanded ? events : todayEvents;
   const sliced = visibleEvents.slice(0, expanded ? 20 : 6);
   const laterCount = laterEvents.length;
+  const reconnectAccount = accounts.find((a) => a.needsReconnect);
 
   return (
     <div style={wrap}>
@@ -171,6 +172,35 @@ export default function CalendarCard() {
           {showManage ? "Done" : "Manage"}
         </button>
       </div>
+
+      {!loading && reconnectAccount && (
+        <div
+          style={{
+            marginTop: 10,
+            padding: "10px 12px",
+            border: `1px solid ${COLORS.blue}`,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: 12,
+          }}
+        >
+          <span style={{ ...TYPE.caption, color: COLORS.blue }}>
+            Google access expired for {reconnectAccount.label}.
+          </span>
+          <a
+            href="/api/auth/google/start"
+            style={{
+              ...TYPE.caption,
+              color: COLORS.blue,
+              textDecoration: "underline",
+              flexShrink: 0,
+            }}
+          >
+            Reconnect
+          </a>
+        </div>
+      )}
 
       {loading ? (
         <p style={{ ...TYPE.body, margin: "8px 0 0" }}>Loading…</p>
@@ -216,20 +246,33 @@ export default function CalendarCard() {
                 <span style={{ ...TYPE.caption, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                   {a.email} <span>({a.label})</span>
                 </span>
-                <button
-                  onClick={() => disconnect(a.email)}
-                  style={{
-                    ...TYPE.caption,
-                    color: COLORS.blue,
-                    background: "transparent",
-                    border: "none",
-                    padding: 0,
-                    cursor: "pointer",
-                    flexShrink: 0,
-                  }}
-                >
-                  Disconnect
-                </button>
+                <div style={{ display: "flex", gap: 12, flexShrink: 0 }}>
+                  {a.needsReconnect && (
+                    <a
+                      href="/api/auth/google/start"
+                      style={{
+                        ...TYPE.caption,
+                        color: COLORS.blue,
+                        textDecoration: "underline",
+                      }}
+                    >
+                      Reconnect
+                    </a>
+                  )}
+                  <button
+                    onClick={() => disconnect(a.email)}
+                    style={{
+                      ...TYPE.caption,
+                      color: COLORS.blue,
+                      background: "transparent",
+                      border: "none",
+                      padding: 0,
+                      cursor: "pointer",
+                    }}
+                  >
+                    Disconnect
+                  </button>
+                </div>
               </div>
               {a.error && (
                 <p style={{ ...TYPE.caption, marginTop: 4, wordBreak: "break-all" }}>

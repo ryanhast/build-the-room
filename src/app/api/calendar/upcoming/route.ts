@@ -9,7 +9,7 @@ import {
 export type { CalendarEvent };
 
 export interface UpcomingCalendarResponse {
-  accounts: { email: string; label: string; error?: string }[];
+  accounts: { email: string; label: string; error?: string; needsReconnect?: boolean }[];
   events: CalendarEvent[];
   error?: string;
 }
@@ -43,6 +43,7 @@ export async function GET() {
       email: a.email,
       label: accountLabel(a.email),
       error: a.error,
+      needsReconnect: a.needsReconnect,
     })),
     events: merged,
   } as UpcomingCalendarResponse);

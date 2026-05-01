@@ -2,7 +2,10 @@
 // connected google_accounts. Used by /api/calendar/upcoming and /api/daily-brief.
 
 import type { createServerSupabaseClient } from "@/lib/supabase-server";
-import { refreshAccessToken } from "@/lib/google-oauth";
+import {
+  getValidAccessTokenForAccount,
+  GoogleAccountNeedsReconnectError,
+} from "@/lib/google-oauth";
 
 type ServerSupabase = Awaited<ReturnType<typeof createServerSupabaseClient>>;
 
@@ -23,6 +26,7 @@ interface GoogleAccountRow {
   access_token: string;
   refresh_token: string;
   expires_at: string;
+  needs_reconnect: boolean | null;
 }
 
 interface GCalListEntry {
@@ -57,22 +61,6 @@ export function accountLabel(email: string): string {
   if (!domain) return email;
   if (PERSONAL_DOMAINS.has(domain)) return local;
   return domain.split(".")[0];
-}
-
-async function getValidAccessToken(
-  account: GoogleAccountRow,
-  supabase: ServerSupabase
-): Promise<string> {
-  const expires = new Date(account.expires_at).getTime();
-  if (expires - Date.now() > 60_000) return account.access_token;
-
-  const refreshed = await refreshAccessToken(account.refresh_token);
-  const newExpires = new Date(Date.now() + refreshed.expires_in * 1000).toISOString();
-  await supabase
-    .from("google_accounts")
-    .update({ access_token: refreshed.access_token, expires_at: newExpires })
-    .eq("id", account.id);
-  return refreshed.access_token;
 }
 
 async function fetchCalendarIds(accessToken: string): Promise<string[]> {
@@ -135,6 +123,7 @@ export interface AccountEventResult {
   email: string;
   events: CalendarEvent[];
   error?: string;
+  needsReconnect?: boolean;
 }
 
 export async function fetchEventsForUser(
@@ -145,7 +134,7 @@ export async function fetchEventsForUser(
 ): Promise<AccountEventResult[]> {
   const { data: accounts } = await supabase
     .from("google_accounts")
-    .select("id, google_email, access_token, refresh_token, expires_at")
+    .select("id, google_email, access_token, refresh_token, expires_at, needs_reconnect")
     .eq("user_id", userId);
 
   if (!accounts || accounts.length === 0) return [];
@@ -153,7 +142,7 @@ export async function fetchEventsForUser(
   return Promise.all(
     (accounts as GoogleAccountRow[]).map(async (a) => {
       try {
-        const token = await getValidAccessToken(a, supabase);
+        const token = await getValidAccessTokenForAccount(a, supabase);
         const calendarIds = await fetchCalendarIds(token);
         const perCal = await Promise.all(
           calendarIds.map((id) =>
@@ -162,6 +151,14 @@ export async function fetchEventsForUser(
         );
         return { email: a.google_email, events: perCal.flat() };
       } catch (e) {
+        if (e instanceof GoogleAccountNeedsReconnectError) {
+          return {
+            email: a.google_email,
+            events: [],
+            error: "Google access expired — reconnect to refresh.",
+            needsReconnect: true,
+          };
+        }
         const message = e instanceof Error ? e.message : "unknown";
         return { email: a.google_email, events: [], error: message };
       }

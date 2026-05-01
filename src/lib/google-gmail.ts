@@ -2,7 +2,10 @@
 // connected google_accounts. Used by /api/gmail/inbox.
 
 import type { createServerSupabaseClient } from "@/lib/supabase-server";
-import { refreshAccessToken } from "@/lib/google-oauth";
+import {
+  getValidAccessTokenForAccount,
+  GoogleAccountNeedsReconnectError,
+} from "@/lib/google-oauth";
 
 type ServerSupabase = Awaited<ReturnType<typeof createServerSupabaseClient>>;
 
@@ -25,6 +28,7 @@ interface GoogleAccountRow {
   refresh_token: string;
   expires_at: string;
   scope: string | null;
+  needs_reconnect: boolean | null;
 }
 
 interface GmailListResponse {
@@ -46,22 +50,6 @@ interface GmailMessageResponse {
   payload?: {
     headers?: GmailHeader[];
   };
-}
-
-async function getValidAccessToken(
-  account: GoogleAccountRow,
-  supabase: ServerSupabase
-): Promise<string> {
-  const expires = new Date(account.expires_at).getTime();
-  if (expires - Date.now() > 60_000) return account.access_token;
-
-  const refreshed = await refreshAccessToken(account.refresh_token);
-  const newExpires = new Date(Date.now() + refreshed.expires_in * 1000).toISOString();
-  await supabase
-    .from("google_accounts")
-    .update({ access_token: refreshed.access_token, expires_at: newExpires })
-    .eq("id", account.id);
-  return refreshed.access_token;
 }
 
 function header(headers: GmailHeader[] | undefined, name: string): string {
@@ -135,7 +123,7 @@ export async function fetchUnreadForUser(
 ): Promise<AccountGmailResult[]> {
   const { data: accounts } = await supabase
     .from("google_accounts")
-    .select("id, google_email, access_token, refresh_token, expires_at, scope")
+    .select("id, google_email, access_token, refresh_token, expires_at, scope, needs_reconnect")
     .eq("user_id", userId);
 
   if (!accounts || accounts.length === 0) return [];
@@ -155,7 +143,7 @@ export async function fetchUnreadForUser(
       }
 
       try {
-        const token = await getValidAccessToken(a, supabase);
+        const token = await getValidAccessTokenForAccount(a, supabase);
         const ids = await fetchUnreadMessageIds(token);
 
         const details = await Promise.all(
@@ -193,6 +181,15 @@ export async function fetchUnreadForUser(
           totalUnread: ids.length,
         };
       } catch (e) {
+        if (e instanceof GoogleAccountNeedsReconnectError) {
+          return {
+            email: a.google_email,
+            messages: [],
+            totalUnread: 0,
+            error: "Google access expired — reconnect to refresh.",
+            needsReconnect: true,
+          };
+        }
         const message = e instanceof Error ? e.message : "unknown";
         // Detect scope-insufficient responses so the card can prompt reconnect.
         const needsReconnect =

@@ -2,7 +2,10 @@
 // access token refreshed on-demand via google-oauth.
 
 import type { createServerSupabaseClient } from "@/lib/supabase-server";
-import { refreshAccessToken, hasCalendarWriteScope } from "@/lib/google-oauth";
+import {
+  getValidAccessTokenForAccount,
+  hasCalendarWriteScope,
+} from "@/lib/google-oauth";
 
 type ServerSupabase = Awaited<ReturnType<typeof createServerSupabaseClient>>;
 
@@ -13,6 +16,7 @@ interface GoogleAccountRow {
   refresh_token: string;
   expires_at: string;
   scope: string | null;
+  needs_reconnect: boolean | null;
 }
 
 export interface CreateEventInput {
@@ -29,29 +33,13 @@ export interface CreateEventResult {
   htmlLink: string | null;
 }
 
-async function getValidAccessToken(
-  account: GoogleAccountRow,
-  supabase: ServerSupabase
-): Promise<string> {
-  const expires = new Date(account.expires_at).getTime();
-  if (expires - Date.now() > 60_000) return account.access_token;
-
-  const refreshed = await refreshAccessToken(account.refresh_token);
-  const newExpires = new Date(Date.now() + refreshed.expires_in * 1000).toISOString();
-  await supabase
-    .from("google_accounts")
-    .update({ access_token: refreshed.access_token, expires_at: newExpires })
-    .eq("id", account.id);
-  return refreshed.access_token;
-}
-
 async function pickWritableAccount(
   supabase: ServerSupabase,
   userId: string
 ): Promise<GoogleAccountRow | null> {
   const { data } = await supabase
     .from("google_accounts")
-    .select("id, google_email, access_token, refresh_token, expires_at, scope")
+    .select("id, google_email, access_token, refresh_token, expires_at, scope, needs_reconnect")
     .eq("user_id", userId);
   if (!data || data.length === 0) return null;
   const accounts = data as GoogleAccountRow[];
@@ -94,7 +82,7 @@ export async function createEventForUser(
   if (!account) {
     throw new Error("no_writable_google_account");
   }
-  const token = await getValidAccessToken(account, supabase);
+  const token = await getValidAccessTokenForAccount(account, supabase);
   const calendarId = input.calendarId || "primary";
   const body = buildEventBody(input);
 
@@ -127,7 +115,7 @@ export async function deleteEventForUser(
   if (!account) {
     throw new Error("no_writable_google_account");
   }
-  const token = await getValidAccessToken(account, supabase);
+  const token = await getValidAccessTokenForAccount(account, supabase);
 
   const res = await fetch(
     `https://www.googleapis.com/calendar/v3/calendars/${encodeURIComponent(

@@ -77,6 +77,7 @@ export async function GET(request: Request) {
         refresh_token: tokens.refresh_token,
         expires_at: expiresAt,
         scope: tokens.scope,
+        needs_reconnect: false,
       },
       { onConflict: "user_id,google_email" }
     );
