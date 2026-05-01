@@ -11,7 +11,7 @@ import AnimatedNumber from "./AnimatedNumber";
 import CalendarPreview, {
   type CalendarPreviewValue,
 } from "./tasks/CalendarPreview";
-import { parseWithFallback, localIsoToUtcIso } from "@/lib/parse-datetime";
+import { parseWithFallback, localIsoToUtcIso, toLocalInputString } from "@/lib/parse-datetime";
 import { persistTaskOrder } from "@/lib/reorder-goals";
 import { useLongPressDrag } from "@/lib/use-long-press-drag";
 
@@ -30,11 +30,39 @@ const inputStyle: React.CSSProperties = {
   ...TYPE.body,
 };
 
+function initialPreviewFor(task: Task): CalendarPreviewValue | null {
+  if (!task.scheduled_at) return null;
+  if (task.all_day) {
+    return {
+      enabled: true,
+      localIso: `${task.scheduled_at.slice(0, 10)}T00:00`,
+      allDay: true,
+    };
+  }
+  return {
+    enabled: true,
+    localIso: toLocalInputString(new Date(task.scheduled_at), true),
+    allDay: false,
+  };
+}
+
+interface EditTaskForm {
+  text: string;
+  notes: string;
+  preview: CalendarPreviewValue | null;
+}
+
 interface PendingTaskRowProps {
   task: Task;
   goalTag: string | null;
   showTag: boolean;
   isLast: boolean;
+  isEditing: boolean;
+  editForm: EditTaskForm;
+  onEditFormChange: (next: EditTaskForm) => void;
+  onStartEdit: () => void;
+  onSaveEdit: () => void;
+  onCancelEdit: () => void;
   onToggle: () => void;
   onDelete: () => void;
 }
@@ -44,6 +72,12 @@ function PendingTaskRow({
   goalTag,
   showTag,
   isLast,
+  isEditing,
+  editForm,
+  onEditFormChange,
+  onStartEdit,
+  onSaveEdit,
+  onCancelEdit,
   onToggle,
   onDelete,
 }: PendingTaskRowProps) {
@@ -69,10 +103,10 @@ function PendingTaskRow({
       }}
       transition={{ type: "spring", stiffness: 350, damping: 28 }}
       style={{
-        display: "flex",
+        display: isEditing ? "block" : "flex",
         alignItems: "flex-start",
         gap: 12,
-        padding: "14px 0",
+        padding: isEditing ? "16px 0" : "14px 0",
         borderBottom: isLast ? "none" : `1px solid ${COLORS.blue}`,
         background: COLORS.bg,
         position: "relative",
@@ -80,56 +114,145 @@ function PendingTaskRow({
         touchAction: active ? "none" : "pan-y",
       }}
     >
-      <Checkbox checked={false} onClick={onToggle} />
-      <p
-        ref={ref}
-        onClick={suppressClickIfPressed}
-        {...pressHandlers}
-        style={{
-          flex: 1,
-          ...TYPE.caption,
-          margin: 0,
-          minWidth: 0,
-          WebkitUserSelect: "none",
-          userSelect: "none",
-          WebkitTouchCallout: "none",
-          WebkitTapHighlightColor: "transparent",
-          cursor: active ? "grabbing" : "pointer",
-          touchAction: "pan-y",
-        }}
-      >
-        {task.text}
-        {showTag && (
-          <span
+      {isEditing ? (
+        <div>
+          <input
+            value={editForm.text}
+            onChange={(e) =>
+              onEditFormChange({ ...editForm, text: e.target.value })
+            }
+            placeholder="Task"
+            style={{ ...inputStyle, marginBottom: 8 }}
+            autoFocus
+          />
+          <textarea
+            value={editForm.notes}
+            onChange={(e) =>
+              onEditFormChange({ ...editForm, notes: e.target.value })
+            }
+            placeholder="Notes"
+            style={{ ...inputStyle, minHeight: 60, resize: "none", marginBottom: 8 }}
+          />
+          {editForm.preview ? (
+            <CalendarPreview
+              value={editForm.preview}
+              onChange={(p) => onEditFormChange({ ...editForm, preview: p })}
+            />
+          ) : (
+            <button
+              onClick={() => {
+                const dateOnly = toLocalInputString(new Date(), false).slice(0, 10);
+                onEditFormChange({
+                  ...editForm,
+                  preview: {
+                    enabled: true,
+                    localIso: `${dateOnly}T09:00`,
+                    allDay: false,
+                  },
+                });
+              }}
+              style={{
+                ...TYPE.caption,
+                background: "transparent",
+                color: COLORS.blue,
+                border: `1px solid ${COLORS.blue}`,
+                padding: "6px 10px",
+                cursor: "pointer",
+                borderRadius: 0,
+              }}
+            >
+              + Schedule
+            </button>
+          )}
+          <div style={{ display: "flex", gap: 8, marginTop: 12 }}>
+            <button
+              onClick={onSaveEdit}
+              disabled={!editForm.text.trim()}
+              style={{
+                padding: "8px 16px",
+                ...TYPE.caption,
+                background: COLORS.blue,
+                color: COLORS.bg,
+                border: "none",
+                cursor: editForm.text.trim() ? "pointer" : "not-allowed",
+              }}
+            >
+              Save
+            </button>
+            <button
+              onClick={onCancelEdit}
+              style={{
+                padding: "8px 16px",
+                ...TYPE.caption,
+                background: "transparent",
+                color: COLORS.blue,
+                border: `1px solid ${COLORS.blue}`,
+                cursor: "pointer",
+                borderRadius: 0,
+              }}
+            >
+              Cancel
+            </button>
+          </div>
+        </div>
+      ) : (
+        <>
+          <Checkbox checked={false} onClick={onToggle} />
+          <p
+            ref={ref}
+            onClick={(e) => {
+              suppressClickIfPressed(e);
+              if (e.defaultPrevented) return;
+              onStartEdit();
+            }}
+            {...pressHandlers}
             style={{
+              flex: 1,
               ...TYPE.caption,
-              color: COLORS.blue,
-              marginLeft: 8,
+              margin: 0,
+              minWidth: 0,
+              WebkitUserSelect: "none",
+              userSelect: "none",
+              WebkitTouchCallout: "none",
+              WebkitTapHighlightColor: "transparent",
+              cursor: active ? "grabbing" : "pointer",
+              touchAction: "pan-y",
             }}
           >
-            · {goalTag ?? "General"}
-          </span>
-        )}
-      </p>
-      <button
-        onClick={onDelete}
-        aria-label="Delete"
-        style={{
-          width: 28,
-          height: 28,
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          ...TYPE.body,
-          background: "transparent",
-          color: COLORS.blue,
-          border: "none",
-          cursor: "pointer",
-          flexShrink: 0,
-        }}
-      >
-        ×
-      </button>
+            {task.text}
+            {showTag && (
+              <span
+                style={{
+                  ...TYPE.caption,
+                  color: COLORS.blue,
+                  marginLeft: 8,
+                }}
+              >
+                · {goalTag ?? "General"}
+              </span>
+            )}
+          </p>
+          <button
+            onClick={onDelete}
+            aria-label="Delete"
+            style={{
+              width: 28,
+              height: 28,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              ...TYPE.body,
+              background: "transparent",
+              color: COLORS.blue,
+              border: "none",
+              cursor: "pointer",
+              flexShrink: 0,
+            }}
+          >
+            ×
+          </button>
+        </>
+      )}
     </Reorder.Item>
   );
 }
@@ -197,7 +320,15 @@ export function TasksDetail({
   const [preview, setPreview] = useState<CalendarPreviewValue | null>(null);
   const [calendarNotice, setCalendarNotice] = useState<string | null>(null);
   const [goalTags, setGoalTags] = useState<Map<string, string>>(new Map());
+  const [editingTaskId, setEditingTaskId] = useState<string | null>(null);
+  const [editForm, setEditForm] = useState<EditTaskForm>({
+    text: "",
+    notes: "",
+    preview: null,
+  });
+  const editOriginalTextRef = useRef("");
   const parseSeqRef = useRef(0);
+  const editParseSeqRef = useRef(0);
   const supabase = createClient();
 
   useEffect(() => {
@@ -257,6 +388,32 @@ export function TasksDetail({
     }, 250);
     return () => clearTimeout(handle);
   }, [input]);
+
+  // NL parsing for the edit-form title — only fires when the user has changed
+  // the title from its original value. Skips the initial render so we don't
+  // overwrite an existing schedule with a false-positive parse of the original
+  // text (e.g. "Send tomorrow's report").
+  useEffect(() => {
+    if (!editingTaskId) return;
+    const text = editForm.text.trim();
+    if (text === editOriginalTextRef.current.trim()) return;
+    if (text.length < 3) return;
+    const seq = ++editParseSeqRef.current;
+    const handle = setTimeout(async () => {
+      const parsed = await parseWithFallback(text);
+      if (seq !== editParseSeqRef.current) return;
+      if (!parsed) return;
+      setEditForm((f) => ({
+        ...f,
+        preview: {
+          enabled: true,
+          localIso: parsed.localIso,
+          allDay: parsed.allDay,
+        },
+      }));
+    }, 250);
+    return () => clearTimeout(handle);
+  }, [editForm.text, editingTaskId]);
 
   async function addTask() {
     const text = input.trim();
@@ -382,6 +539,129 @@ export function TasksDetail({
     }
   }
 
+  function startEdit(task: Task) {
+    editOriginalTextRef.current = task.text;
+    setEditForm({
+      text: task.text,
+      notes: task.notes || "",
+      preview: initialPreviewFor(task),
+    });
+    setEditingTaskId(task.id);
+  }
+
+  function cancelEdit() {
+    setEditingTaskId(null);
+  }
+
+  async function saveTaskEdit(task: Task) {
+    const newText = editForm.text.trim();
+    if (!newText) return;
+
+    const newPreview = editForm.preview?.enabled ? editForm.preview : null;
+    const newScheduledUtc = newPreview
+      ? newPreview.allDay
+        ? `${newPreview.localIso.slice(0, 10)}T00:00:00Z`
+        : localIsoToUtcIso(newPreview.localIso)
+      : null;
+    const newAllDay = newPreview?.allDay ?? false;
+    const newNotes = editForm.notes.trim() || null;
+
+    const oldTime = task.scheduled_at ? new Date(task.scheduled_at).getTime() : null;
+    const newTime = newScheduledUtc ? new Date(newScheduledUtc).getTime() : null;
+    const scheduleChanged = oldTime !== newTime || newAllDay !== task.all_day;
+
+    const updates: Record<string, unknown> = {
+      text: newText,
+      notes: newNotes,
+    };
+    if (scheduleChanged) {
+      updates.scheduled_at = newScheduledUtc;
+      updates.all_day = newAllDay;
+    }
+
+    setTasks((prev) =>
+      prev.map((t) =>
+        t.id === task.id
+          ? {
+              ...t,
+              text: newText,
+              notes: newNotes,
+              ...(scheduleChanged
+                ? { scheduled_at: newScheduledUtc, all_day: newAllDay }
+                : {}),
+            }
+          : t
+      )
+    );
+    setEditingTaskId(null);
+
+    await supabase.from("tasks").update(updates).eq("id", task.id);
+
+    if (!scheduleChanged) return;
+
+    // Calendar sync: delete old event, then create the new one.
+    if (task.google_event_id) {
+      const calendarId = task.google_calendar_id || "primary";
+      fetch(
+        `/api/calendar/events/${encodeURIComponent(task.google_event_id)}?calendarId=${encodeURIComponent(calendarId)}`,
+        { method: "DELETE" }
+      ).catch((e) => console.warn("calendar delete error", e));
+      await supabase
+        .from("tasks")
+        .update({ google_event_id: null, google_calendar_id: null })
+        .eq("id", task.id);
+      setTasks((prev) =>
+        prev.map((t) =>
+          t.id === task.id
+            ? { ...t, google_event_id: null, google_calendar_id: null }
+            : t
+        )
+      );
+    }
+
+    if (newPreview && newScheduledUtc) {
+      try {
+        const res = await fetch("/api/calendar/events", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            summary: newText,
+            start: newPreview.allDay
+              ? newPreview.localIso.slice(0, 10)
+              : newScheduledUtc,
+            allDay: newPreview.allDay,
+          }),
+        });
+        if (res.ok) {
+          const body = (await res.json()) as { eventId: string; calendarId: string };
+          await supabase
+            .from("tasks")
+            .update({
+              google_event_id: body.eventId,
+              google_calendar_id: body.calendarId,
+            })
+            .eq("id", task.id);
+          setTasks((prev) =>
+            prev.map((t) =>
+              t.id === task.id
+                ? { ...t, google_event_id: body.eventId, google_calendar_id: body.calendarId }
+                : t
+            )
+          );
+        } else if (res.status === 412) {
+          setCalendarNotice(
+            "Calendar write permission not granted. Reconnect Google Calendar to enable event creation."
+          );
+        } else {
+          setCalendarNotice("Couldn't update calendar event. Task saved.");
+        }
+      } catch (e) {
+        console.warn("calendar create error", e);
+        setCalendarNotice("Couldn't reach calendar. Task saved.");
+      }
+    }
+  }
+
   function handlePendingReorder(newPending: Task[]) {
     const completedTasks = tasks.filter((t) => t.completed);
     setTasks([...newPending, ...completedTasks]);
@@ -488,6 +768,12 @@ export function TasksDetail({
             showTag={scope === "all"}
             goalTag={task.goal_id ? goalTags.get(task.goal_id) ?? null : null}
             isLast={i === pending.length - 1}
+            isEditing={editingTaskId === task.id}
+            editForm={editForm}
+            onEditFormChange={setEditForm}
+            onStartEdit={() => startEdit(task)}
+            onSaveEdit={() => saveTaskEdit(task)}
+            onCancelEdit={cancelEdit}
             onToggle={() => toggleTask(task)}
             onDelete={() => deleteTask(task.id)}
           />

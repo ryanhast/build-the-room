@@ -57,6 +57,17 @@ function getSortDate(job: Job): string | null {
   return job.applied_date;
 }
 
+function getStatusRank(status: JobStatus): number {
+  switch (status) {
+    case "not_started": return 0;
+    case "applied":
+    case "interviewing":
+    case "offer": return 1;
+    case "rejected":
+    case "withdrawn": return 2;
+  }
+}
+
 const summaryStat: React.CSSProperties = {
   ...TYPE.display,
   
@@ -202,6 +213,9 @@ export function JobTrackerDetail({ userId, goalId }: { userId: string; goalId: s
 
     if (data) {
       const sorted = [...(data as Job[])].sort((a, b) => {
+        const rankA = getStatusRank(a.status);
+        const rankB = getStatusRank(b.status);
+        if (rankA !== rankB) return rankA - rankB;
         const da = getSortDate(a);
         const db = getSortDate(b);
         if (!da && !db) return 0;

@@ -215,6 +215,7 @@ export interface Task {
   user_id: string;
   goal_id: string | null;
   text: string;
+  notes: string | null;
   completed: boolean;
   completed_at: string | null;
   sort_order: number;

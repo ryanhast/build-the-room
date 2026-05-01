@@ -104,7 +104,7 @@ export default function GoalSwiper({
       <motion.div
         drag="x"
         dragConstraints={{ left: 0, right: 0 }}
-        dragElastic={0.15}
+        dragElastic={0}
         onDragStart={handleDragStart}
         onDragEnd={handleDragEnd}
         className="touch-pan-y"
