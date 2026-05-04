@@ -105,6 +105,12 @@ export default function GoalSwiper({
         drag="x"
         dragConstraints={{ left: 0, right: 0 }}
         dragElastic={0}
+        // Without this, a slightly-diagonal swipe on iOS engages the x-drag
+        // and competes with native vertical scroll — perceived as "scroll
+        // jitters / bounces." dragDirectionLock makes the gesture commit to
+        // one axis (x or y) on first move and stick with it, so vertical
+        // pans never trigger the horizontal drag.
+        dragDirectionLock
         onDragStart={handleDragStart}
         onDragEnd={handleDragEnd}
         className="touch-pan-y"
