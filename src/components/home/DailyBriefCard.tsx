@@ -136,35 +136,93 @@ function OverdueRow({
   label,
   subtitle,
   goalHref,
+  completed,
+  onComplete,
+  ariaCompleteLabel,
 }: {
   label: string;
   subtitle: string;
   goalHref: string | null;
+  completed: boolean;
+  onComplete: () => void;
+  ariaCompleteLabel: string;
 }) {
-  const inner = (
-    <div style={{ flex: 1, minWidth: 0 }}>
-      <p style={{ ...TYPE.emphasis, color: COLORS.blue, margin: 0 }}>{label}</p>
-      <p style={{ ...TYPE.caption, color: COLORS.blue, margin: "2px 0 0" }}>{subtitle}</p>
-    </div>
-  );
+  function handleCheck(e: React.MouseEvent) {
+    // Sit inside the row's <a> so without these the checkbox tap also
+    // navigates to the goal page.
+    e.preventDefault();
+    e.stopPropagation();
+    if (!completed) onComplete();
+  }
 
-  const style: React.CSSProperties = {
-    display: "flex",
-    alignItems: "flex-start",
-    gap: 12,
-    padding: "8px 0",
+  const textWrap: React.CSSProperties = {
+    flex: 1,
+    minWidth: 0,
     color: COLORS.blue,
-    textDecoration: "none",
+    textDecoration: completed ? "line-through" : "none",
+    textDecorationColor: COLORS.blue,
   };
 
-  if (goalHref) {
-    return (
-      <a href={goalHref} style={style}>
-        {inner}
-      </a>
-    );
-  }
-  return <div style={style}>{inner}</div>;
+  const inner = (
+    <>
+      <p style={{ ...TYPE.emphasis, color: COLORS.blue, margin: 0 }}>{label}</p>
+      <p style={{ ...TYPE.caption, color: COLORS.blue, margin: "2px 0 0" }}>{subtitle}</p>
+    </>
+  );
+
+  return (
+    <div
+      style={{
+        display: "flex",
+        alignItems: "flex-start",
+        gap: 12,
+        padding: "8px 0",
+      }}
+    >
+      <button
+        onClick={handleCheck}
+        disabled={completed}
+        aria-label={completed ? "Logged" : ariaCompleteLabel}
+        style={{
+          // marginTop nudges checkbox center to align with the emphasis-line
+          // baseline (24px / 1.25 lh = 30px line; checkbox 18px → +6px).
+          width: 18,
+          height: 18,
+          marginTop: 6,
+          border: `2px solid ${COLORS.blue}`,
+          borderRadius: 3,
+          background: completed ? COLORS.blue : "transparent",
+          color: COLORS.bg,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          flexShrink: 0,
+          cursor: completed ? "default" : "pointer",
+          padding: 0,
+          transition: "background-color 150ms",
+        }}
+      >
+        {completed && (
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+            <polyline
+              points="2 6 5 9 10 3"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        )}
+      </button>
+      {goalHref ? (
+        <a href={goalHref} style={{ ...textWrap, textDecoration: completed ? "line-through" : "none" }}>
+          {inner}
+        </a>
+      ) : (
+        <div style={textWrap}>{inner}</div>
+      )}
+    </div>
+  );
 }
 
 export default function DailyBriefCard({ userId }: { userId: string }) {
@@ -172,6 +230,11 @@ export default function DailyBriefCard({ userId }: { userId: string }) {
   const [loading, setLoading] = useState(true);
   const [completedIds, setCompletedIds] = useState<Set<string>>(new Set());
   const [hiddenIds, setHiddenIds] = useState<Set<string>>(new Set());
+  // Overdue rows track separately so checking a task can't collide with
+  // checking a contact / moment that happens to share an id. Keys are
+  // namespaced ("c-<contactId>", "m-<momentId>").
+  const [completedOverdueKeys, setCompletedOverdueKeys] = useState<Set<string>>(new Set());
+  const [hiddenOverdueKeys, setHiddenOverdueKeys] = useState<Set<string>>(new Set());
   const [addOpen, setAddOpen] = useState(false);
   const [tasksExpanded, setTasksExpanded] = useState(false);
   const [allTasks, setAllTasks] = useState<BriefTask[] | null>(null);
@@ -307,11 +370,60 @@ export default function DailyBriefCard({ userId }: { userId: string }) {
     }
   }
 
+  async function completeOverdueContact(id: string) {
+    const key = `c-${id}`;
+    setCompletedOverdueKeys((prev) => new Set(prev).add(key));
+    try {
+      const res = await fetch(`/api/contacts/${id}/log-interaction`, {
+        method: "POST",
+      });
+      if (!res.ok) throw new Error(String(res.status));
+      const timer = setTimeout(() => {
+        setHiddenOverdueKeys((prev) => new Set(prev).add(key));
+        rotateTimers.current.delete(key);
+      }, ROTATE_OUT_MS);
+      rotateTimers.current.set(key, timer);
+    } catch {
+      // Revert the optimistic check so the user can try again.
+      setCompletedOverdueKeys((prev) => {
+        const next = new Set(prev);
+        next.delete(key);
+        return next;
+      });
+    }
+  }
+
+  async function completeOverdueMoment(id: string) {
+    const key = `m-${id}`;
+    setCompletedOverdueKeys((prev) => new Set(prev).add(key));
+    try {
+      const res = await fetch(`/api/networking-moments/${id}/complete`, {
+        method: "POST",
+      });
+      if (!res.ok) throw new Error(String(res.status));
+      const timer = setTimeout(() => {
+        setHiddenOverdueKeys((prev) => new Set(prev).add(key));
+        rotateTimers.current.delete(key);
+      }, ROTATE_OUT_MS);
+      rotateTimers.current.set(key, timer);
+    } catch {
+      setCompletedOverdueKeys((prev) => {
+        const next = new Set(prev);
+        next.delete(key);
+        return next;
+      });
+    }
+  }
+
   const visibleAllTasks = (allTasks || []).filter((t) => !hiddenIds.has(t.id));
   const shownTasks = tasksExpanded ? visibleAllTasks : visibleAllTasks.slice(0, 5);
   const hasHiddenTasks = visibleAllTasks.length > shownTasks.length;
-  const overdueMoments = brief?.overdueMomentsList || [];
-  const overdueContacts = brief?.overdueContactsList || [];
+  const overdueMoments = (brief?.overdueMomentsList || []).filter(
+    (m) => !hiddenOverdueKeys.has(`m-${m.id}`)
+  );
+  const overdueContacts = (brief?.overdueContactsList || []).filter(
+    (c) => !hiddenOverdueKeys.has(`c-${c.id}`)
+  );
   const deadlines = brief?.goalsNearDeadlineList || [];
   const events = brief?.todayEvents || [];
 
@@ -466,6 +578,9 @@ export default function DailyBriefCard({ userId }: { userId: string }) {
                       label={m.personName}
                       subtitle={`${days}d late · ${m.goal?.shortName || "moment"}`}
                       goalHref={m.goal ? `/goal/${m.goal.id}` : null}
+                      completed={completedOverdueKeys.has(`m-${m.id}`)}
+                      onComplete={() => completeOverdueMoment(m.id)}
+                      ariaCompleteLabel={`Mark ${m.personName} moment as done`}
                     />
                   );
                 })}
@@ -477,6 +592,9 @@ export default function DailyBriefCard({ userId }: { userId: string }) {
                       label={c.name}
                       subtitle={`${days}d late · reach-out${c.goal ? ` · ${c.goal.shortName}` : ""}`}
                       goalHref={c.goal ? `/goal/${c.goal.id}` : null}
+                      completed={completedOverdueKeys.has(`c-${c.id}`)}
+                      onComplete={() => completeOverdueContact(c.id)}
+                      ariaCompleteLabel={`Logged outreach to ${c.name}`}
                     />
                   );
                 })}
