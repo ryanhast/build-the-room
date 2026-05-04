@@ -185,8 +185,11 @@ export default function Dashboard({ userId, goal, onGoalUpdated, onGoalArchived 
   const gearHandler = (cardId: CardModule) =>
     hasSettings(cardId) ? () => setSettingsCard(cardId) : undefined;
 
-  // Stacked order: Goal → Daily Proof → Jobs → Events → Milestones →
-  // Fear Log → Networking → Tasks → Custom cards → + Create → Review → Reports
+  // Stacked order: Goal → Jobs → Events → Milestones → Fear Log →
+  // Networking → Tasks → Daily Proof → Custom cards → + Create → Review →
+  // Reports. Daily Proof sits below Tasks because it's a capture log for
+  // off-list work, not a tracked metric — it pairs with Tasks rather
+  // than competing with the goal-progress cards above.
   let idx = 0;
   const cardsList: React.ReactNode[] = [];
 
@@ -200,13 +203,6 @@ export default function Dashboard({ userId, goal, onGoalUpdated, onGoalArchived 
     </EditorialCard>
   );
 
-  if (has("daily_proof")) {
-    cardsList.push(
-      <EditorialCard key="daily" index={idx++} topRule onClick={() => setExpandedCard("daily")} onSettings={gearHandler("daily_proof")}>
-        <DailyProofCard streak={metrics.streak} todayCount={metrics.todayProofCount} weekCount={metrics.weekProofCount} goal={goal} />
-      </EditorialCard>
-    );
-  }
   if (has("jobs")) {
     cardsList.push(
       <EditorialCard key="jobs" index={idx++} topRule onClick={() => setExpandedCard("jobs")} onSettings={gearHandler("jobs")}>
@@ -246,6 +242,13 @@ export default function Dashboard({ userId, goal, onGoalUpdated, onGoalArchived 
     cardsList.push(
       <EditorialCard key="tasks" index={idx++} topRule onClick={() => setExpandedCard("tasks")}>
         <TasksCard pendingCount={metrics.pendingTasks} completedToday={metrics.completedTasksToday} />
+      </EditorialCard>
+    );
+  }
+  if (has("daily_proof")) {
+    cardsList.push(
+      <EditorialCard key="daily" index={idx++} topRule onClick={() => setExpandedCard("daily")} onSettings={gearHandler("daily_proof")}>
+        <DailyProofCard streak={metrics.streak} todayCount={metrics.todayProofCount} weekCount={metrics.weekProofCount} goal={goal} />
       </EditorialCard>
     );
   }
