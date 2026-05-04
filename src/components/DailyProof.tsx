@@ -13,7 +13,6 @@ import { COLORS, TYPE } from "@/lib/type-scale";
 import EditorialLabel from "./editorial/EditorialLabel";
 import type { DailyProof as DailyProofType, Goal } from "@/lib/types";
 import AnimatedNumber from "./AnimatedNumber";
-import { getSetting } from "@/lib/card-settings";
 
 const heroStat: React.CSSProperties = {
   ...TYPE.hero,
@@ -50,7 +49,9 @@ export function DailyProofCard({
   weekCount?: number;
   goal?: Goal;
 }) {
-  const weeklyTarget = goal ? getSetting<number>(goal, "daily_proof", "weekly_target", 7) : 7;
+  // Daily Proof is a capture log, not a target-tracked metric. We show
+  // streak (chain-of-days) and a plain "this week" count for context —
+  // never "X / target" — so it doesn't read like a quota.
   return (
     <div>
       <EditorialLabel>Daily Proof</EditorialLabel>
@@ -60,9 +61,9 @@ export function DailyProofCard({
       <p style={{ ...TYPE.caption, color: COLORS.blue, margin: "6px 0 0" }}>
         {streak === 0 ? "Start your streak" : "day streak"}
       </p>
-      {goal && weekCount !== undefined && (
+      {goal && weekCount !== undefined && weekCount > 0 && (
         <p style={{ ...TYPE.caption, color: COLORS.blue, margin: "6px 0 0", fontVariantNumeric: "tabular-nums" }}>
-          {weekCount}/{weeklyTarget} this week
+          {weekCount} this week
         </p>
       )}
       {!goal && todayCount > 0 && (

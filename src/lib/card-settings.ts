@@ -12,10 +12,11 @@ export interface SettingField {
 }
 
 // Field config per card. Cards not listed have no configurable settings.
+//
+// daily_proof intentionally has no target — it's a capture log for work
+// done outside the task list, not a goal-tracked metric. The streak is
+// informational, not a quota.
 export const SETTINGS_CONFIG: Partial<Record<CardModule, SettingField[]>> = {
-  daily_proof: [
-    { key: "weekly_target", type: "number", label: "Proofs per week", default: 7, min: 1, max: 21 },
-  ],
   fear_log: [
     { key: "weekly_target", type: "number", label: "Fears faced per week", default: 0, min: 0, max: 10 },
   ],

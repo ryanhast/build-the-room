@@ -319,7 +319,7 @@ export async function computeGoalMetrics(
   const reviews = (reviewsRes.data as any[]) || [];
 
   const weeksInPeriod = start ? weeksBetween(start, end) : 1;
-  const proofWeeklyTarget = getSetting<number>(goal, "daily_proof", "weekly_target", 7);
+  // No target for daily_proof — it's a capture log, not a tracked metric.
   const jobsTarget = getSetting<number>(goal, "jobs", "target", 15);
   const networkingWeekly = getSetting<number>(goal, "networking", "weekly_target", 3);
   const fearsWeekly = getSetting<number>(goal, "fear_log", "weekly_target", 0);
@@ -358,7 +358,7 @@ export async function computeGoalMetrics(
     weeksInPeriod,
     proofs: {
       count: uniqueProofDates.length,
-      target: period === "all" ? null : proofWeeklyTarget * weeksInPeriod,
+      target: null,
       dates: uniqueProofDates,
     },
     jobs: {
