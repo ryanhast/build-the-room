@@ -57,6 +57,13 @@ export const COLORS = {
 
 Two-color strict. No tonal shading. Hierarchy comes from size, weight, and spacing — not color variation.
 
+**One exception: tag names.** Tags render as colored text (never a dot or
+box) in a warm ramp — shades of orange only, assigned in order from
+`TAG_COLORS` in `TaskList.tsx` (`#C2410C`, `#7C2D12`, `#B45309`, `#A0522D`,
+`#A34009`, `#8F3B02`). One family on purpose: a red/yellow/green spread
+reads as status (late / at risk / on track), which tags must never imply.
+Every shade holds ≥4.5:1 as text on white and behind white chip text.
+
 ## Grid & alignment
 
 - **Max content width:** 880px (`max-w-[880px]`), centered via `mx-auto`.
@@ -128,7 +135,7 @@ Sign out
 - Schema: `tasks.goal_id` is nullable and now means **tag**. The goals table is the tag vocabulary (name + color); archived goals (`active=false`) keep history but don't show as tags. Untagged tasks carry no label.
 - Priority: one flat `tasks.sort_order` across the whole list. The user's drag order IS priority — position 1 is what matters most, and the Daily Brief synthesis reads it that way.
 - Completing a task holds it in place, struck through, for a 5s grace window (undo a mis-tap), then it moves to the Done list.
-- Task row text renders at `body` (18) — the list is the app now, it earns the reading size. Meta line (tag dot + name, due date, notes) at `caption`.
+- Task row text renders at `body` (18) — the list is the app now, it earns the reading size. Meta line (tag name in its tag color, due date, notes) at `caption`.
 - Checkboxes: 18px visual inside a 44px hit area.
 - Due dates render as "today 3:00 PM", "tomorrow", "Thu Sep 11", or "was Sep 4" when past. No guilt styling; the date is the signal.
 

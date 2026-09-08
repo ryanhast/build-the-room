@@ -19,9 +19,11 @@ const GRACE_MS = 5000;
 
 const RULE = `1px solid ${COLORS.blue}`;
 
-// Tag colors assigned in order as new tags are created (the palette the
-// original goals already use).
-const TAG_COLORS = ["#E85D3A", "#FFE500", "#C8C84B", "#E8DCCC", "#B8D4E8", "#E8C5D8"];
+// Tag colors assigned in order as new tags are created. One warm family —
+// shades of orange only — so no tag ever reads as a status (red = late,
+// green = on track). Every shade holds ≥4.5:1 as text on white and as a
+// filled chip behind white text.
+const TAG_COLORS = ["#C2410C", "#7C2D12", "#B45309", "#A0522D", "#A34009", "#8F3B02"];
 
 const inputStyle: React.CSSProperties = {
   width: "100%",
@@ -164,14 +166,15 @@ function TagChips({
   const [creating, setCreating] = useState(false);
   const [name, setName] = useState("");
 
-  const chip = (active: boolean): React.CSSProperties => ({
+  // Tag identity lives in the text color itself — no dots, no boxes. The
+  // chip borders and selected fill take the tag's own warm shade.
+  const chip = (active: boolean, color: string = COLORS.blue): React.CSSProperties => ({
     display: "inline-flex",
     alignItems: "center",
-    gap: 6,
     padding: "5px 12px",
-    border: RULE,
-    background: active ? COLORS.blue : "transparent",
-    color: active ? COLORS.bg : COLORS.blue,
+    border: `1px solid ${color}`,
+    background: active ? color : "transparent",
+    color: active ? COLORS.bg : color,
     ...TYPE.caption,
     cursor: "pointer",
     borderRadius: 0,
@@ -183,16 +186,7 @@ function TagChips({
       {tags.map((t) => {
         const active = selectedId === t.id;
         return (
-          <button key={t.id} onClick={() => onSelect(active ? null : t.id)} style={chip(active)}>
-            <span
-              aria-hidden
-              style={{
-                width: 8,
-                height: 8,
-                background: t.color,
-                flexShrink: 0,
-              }}
-            />
+          <button key={t.id} onClick={() => onSelect(active ? null : t.id)} style={chip(active, t.color)}>
             {t.short_name || t.title}
           </button>
         );
@@ -451,10 +445,7 @@ function PendingRow({
                 }}
               >
                 {tag && (
-                  <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
-                    <span aria-hidden style={{ width: 8, height: 8, background: tag.color }} />
-                    {tag.short_name || tag.title}
-                  </span>
+                  <span style={{ color: tag.color }}>{tag.short_name || tag.title}</span>
                 )}
                 {tag && due && <span aria-hidden>·</span>}
                 {due && <span>{due}</span>}
@@ -1020,8 +1011,7 @@ export default function TaskList({ userId }: { userId: string }) {
                       >
                         {tag && (
                           <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
-                            <span aria-hidden style={{ width: 8, height: 8, background: tag.color }} />
-                            {tag.short_name || tag.title}
+                            <span style={{ color: tag.color }}>{tag.short_name || tag.title}</span>
                             <span aria-hidden>·</span>
                           </span>
                         )}
