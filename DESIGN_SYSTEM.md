@@ -91,7 +91,10 @@ Weather and Next-Up cards follow this rhythm exactly so their rows align across 
 - Width: 832px content column (never full viewport).
 - Only one rule between sections; never double-rule.
 
-## Home page structure (the canonical layout)
+## The one page (canonical layout — the whole app)
+
+The app is a single page since the Sept 2026 simplification. No goal pages,
+no per-goal dashboards. Goals survive only as **tags** on tasks.
 
 ```
 HomeNav                       ← sticky, div cropped to 832
@@ -101,15 +104,15 @@ HomeNav                       ← sticky, div cropped to 832
 Weather + Next Up             ← 2-col grid, gap 32, padding 24/0/16
 DailyBrief                    ← section, padding 32/0, bottom rule
   ├─ "Today · <date>" label
-  ├─ Synthesis paragraph (emphasis, lineHeight 1.08 exception)
-  ├─ Tasks N  ▸                ← toggle button (caption), count floats no parens
-  │  └─ top 5 by default, full list when expanded
-  ├─ Overdue
-  ├─ Deadlines
+  ├─ Synthesis paragraph      ← the morning plan: what to tackle today from
+  │                             priority order + due dates + calendar room
   ├─ All day
-  └─ Ongoing                  ← section's bottom rule sits under this
-Pinned goals                  ← Reorder.Group, tap-and-hold to drag
-More goals                    ← Reorder.Group
+  └─ Ongoing
+TaskList                      ← THE working core, section, padding 32/0
+  ├─ "Tasks N" label
+  ├─ Add input                ← tag chips + date parse appear while composing
+  ├─ Pending rows             ← Reorder.Group, tap-and-hold to drag, flat order
+  └─ Done N this week  ▸      ← the win column, expandable
 Gmail + Calendar              ← 2-col grid
 Sign out
 ```
@@ -118,13 +121,16 @@ Sign out
 
 - Long-press (~450ms) to grab. Rows scale to 1.03–1.04 with a blue drop-shadow as the "grabbed" affordance the moment the timer fires.
 - On iOS, the `useLongPressDrag` hook attaches a non-passive `touchmove` listener (React's synthetic handler is passive). Once the long-press fires, `preventDefault` on touchmove stops the browser stealing the gesture for scroll.
-- Goal rows are plain `<div role="link">`, not `<Link>`/`<a>` — iOS's long-press callout on anchors competes with the drag gesture.
+- Draggable rows are plain `<div>`s, not `<Link>`/`<a>` — iOS's long-press callout on anchors competes with the drag gesture.
 
 ## Tasks
 
-- Schema: `tasks.goal_id` is nullable. Tasks with `goal_id IS NULL` are "General" (not "Inbox" in user-facing copy).
-- Priority: tasks sort by `[goal.sort_order, task.sort_order]` in the Daily Brief and wherever tasks are listed cross-goal. User drags set both layers.
-- Task list text renders at `caption` (14) — compact, scannable.
+- Schema: `tasks.goal_id` is nullable and now means **tag**. The goals table is the tag vocabulary (name + color); archived goals (`active=false`) keep history but don't show as tags. Untagged tasks carry no label.
+- Priority: one flat `tasks.sort_order` across the whole list. The user's drag order IS priority — position 1 is what matters most, and the Daily Brief synthesis reads it that way.
+- Completing a task holds it in place, struck through, for a 5s grace window (undo a mis-tap), then it moves to the Done list.
+- Task row text renders at `body` (18) — the list is the app now, it earns the reading size. Meta line (tag dot + name, due date, notes) at `caption`.
+- Checkboxes: 18px visual inside a 44px hit area.
+- Due dates render as "today 3:00 PM", "tomorrow", "Thu Sep 11", or "was Sep 4" when past. No guilt styling; the date is the signal.
 
 ## Line-height audit history
 
