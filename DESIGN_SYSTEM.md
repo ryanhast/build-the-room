@@ -138,6 +138,8 @@ Sign out
 - Task row text renders at `body` (18) — the list is the app now, it earns the reading size. Meta line (tag name in its tag color, due date, notes) at `caption`.
 - Checkboxes: 18px visual inside a 44px hit area.
 - Due dates render as "today 3:00 PM", "tomorrow", "Thu Sep 11", or "was Sep 4" when past. No guilt styling; the date is the signal.
+- Send to Claude: the button lives in the row's edit view. State shows on the meta line as "Claude · working… / ready / failed" in plain caption blue (never a tag color). The deliverable renders inside the edit view in a bordered, scrollable block. `/api/claude-task` does the work post-response via `after()` with `maxDuration 300`; the list polls working rows every 7s.
+- The Daily Brief reads more than tasks: important unread mail, precomputed calendar conflicts, and finished send-to-Claude work all feed the synthesis. The prompt hard-bans invented connections between them.
 
 ## Line-height audit history
 

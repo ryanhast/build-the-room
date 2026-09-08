@@ -25,5 +25,11 @@ export interface Task {
   all_day: boolean;
   google_event_id: string | null;
   google_calendar_id: string | null;
+  /** Send-to-Claude state: null (never sent) | working | ready | failed. */
+  claude_status: "queued" | "working" | "ready" | "failed" | null;
+  /** The deliverable Claude produced — research, a draft, or a plan. */
+  claude_result: string | null;
+  claude_requested_at: string | null;
+  claude_completed_at: string | null;
   created_at: string;
 }

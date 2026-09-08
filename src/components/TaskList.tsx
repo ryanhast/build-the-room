@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { Fragment, useState, useEffect, useRef } from "react";
 import { Reorder, useDragControls, motion } from "framer-motion";
 import { createClient } from "@/lib/supabase";
 import { COLORS, TYPE } from "@/lib/type-scale";
@@ -16,6 +16,30 @@ import type { Task, Tag } from "@/lib/types";
 // After a task is checked it stays in place, struck through, for this long
 // before moving to the Done list. Long enough to undo a mis-tap.
 const GRACE_MS = 5000;
+
+// A send-to-Claude run still marked working after this long is presumed
+// dead (server timeout, crash) and shown as failed so it can be resent.
+const CLAUDE_STALE_MS = 10 * 60 * 1000;
+
+type ClaudeState = "working" | "ready" | "failed" | null;
+
+function claudeState(task: Task): ClaudeState {
+  if (!task.claude_status) return null;
+  if (task.claude_status === "ready") return "ready";
+  if (task.claude_status === "failed") return "failed";
+  const started = task.claude_requested_at
+    ? new Date(task.claude_requested_at).getTime()
+    : 0;
+  return Date.now() - started > CLAUDE_STALE_MS ? "failed" : "working";
+}
+
+// Claude results arrive as light markdown; render them as plain text with
+// links and bold flattened to something readable.
+function plainify(md: string): string {
+  return md
+    .replace(/\[([^\]]+)\]\(([^)]+)\)/g, "$1 ($2)")
+    .replace(/\*\*([^*]+)\*\*/g, "$1");
+}
 
 const RULE = `1px solid ${COLORS.blue}`;
 
@@ -251,6 +275,7 @@ function PendingRow({
   onCancelEdit,
   onDeleteEditing,
   onToggle,
+  onSendToClaude,
 }: {
   task: Task;
   tag: Tag | null;
@@ -266,6 +291,7 @@ function PendingRow({
   onCancelEdit: () => void;
   onDeleteEditing: () => void;
   onToggle: () => void;
+  onSendToClaude: () => void;
 }) {
   const controls = useDragControls();
   const [dragging, setDragging] = useState(false);
@@ -273,7 +299,43 @@ function PendingRow({
     useLongPressDrag<HTMLDivElement>(controls);
   const active = grabbed || dragging;
   const due = formatDue(task);
-  const showMeta = Boolean(tag || due || task.notes);
+  const claude = claudeState(task);
+
+  const metaParts: React.ReactNode[] = [];
+  if (tag) {
+    metaParts.push(
+      <span key="tag" style={{ color: tag.color }}>
+        {tag.short_name || tag.title}
+      </span>
+    );
+  }
+  if (due) metaParts.push(<span key="due">{due}</span>);
+  if (claude) {
+    metaParts.push(
+      <span key="claude">
+        {claude === "working"
+          ? "Claude · working…"
+          : claude === "ready"
+            ? "Claude · ready"
+            : "Claude · failed"}
+      </span>
+    );
+  }
+  if (task.notes) {
+    metaParts.push(
+      <span
+        key="notes"
+        style={{
+          overflow: "hidden",
+          textOverflow: "ellipsis",
+          whiteSpace: "nowrap",
+          maxWidth: 220,
+        }}
+      >
+        {task.notes}
+      </span>
+    );
+  }
 
   return (
     <Reorder.Item
@@ -351,7 +413,32 @@ function PendingRow({
               + Due date
             </button>
           )}
-          <div style={{ display: "flex", gap: 8, marginTop: 12, alignItems: "center" }}>
+          {task.claude_result && claude !== "working" && (
+            <div
+              style={{
+                marginTop: 10,
+                padding: "12px 14px",
+                border: RULE,
+                maxHeight: 340,
+                overflowY: "auto",
+              }}
+            >
+              <p style={{ ...TYPE.caption, margin: "0 0 8px" }}>
+                {claude === "failed" ? "Claude · failed" : "From Claude"}
+              </p>
+              <p
+                style={{
+                  ...TYPE.caption,
+                  margin: 0,
+                  whiteSpace: "pre-wrap",
+                  overflowWrap: "break-word",
+                }}
+              >
+                {plainify(task.claude_result)}
+              </p>
+            </div>
+          )}
+          <div style={{ display: "flex", gap: 8, marginTop: 12, alignItems: "center", flexWrap: "wrap" }}>
             <button
               onClick={onSaveEdit}
               disabled={!editForm.text.trim()}
@@ -380,6 +467,26 @@ function PendingRow({
             >
               Cancel
             </button>
+            {claude === "working" ? (
+              <span style={{ ...TYPE.caption, color: COLORS.blue, padding: "8px 4px" }}>
+                Claude · working…
+              </span>
+            ) : (
+              <button
+                onClick={onSendToClaude}
+                style={{
+                  padding: "8px 16px",
+                  ...TYPE.caption,
+                  background: "transparent",
+                  color: COLORS.blue,
+                  border: RULE,
+                  cursor: "pointer",
+                  borderRadius: 0,
+                }}
+              >
+                {claude ? "Send to Claude again" : "Send to Claude"}
+              </button>
+            )}
             <button
               onClick={onDeleteEditing}
               aria-label="Delete task"
@@ -433,7 +540,7 @@ function PendingRow({
             >
               {task.text}
             </p>
-            {showMeta && (
+            {metaParts.length > 0 && (
               <p
                 style={{
                   ...TYPE.caption,
@@ -444,24 +551,12 @@ function PendingRow({
                   flexWrap: "wrap",
                 }}
               >
-                {tag && (
-                  <span style={{ color: tag.color }}>{tag.short_name || tag.title}</span>
-                )}
-                {tag && due && <span aria-hidden>·</span>}
-                {due && <span>{due}</span>}
-                {(tag || due) && task.notes && <span aria-hidden>·</span>}
-                {task.notes && (
-                  <span
-                    style={{
-                      overflow: "hidden",
-                      textOverflow: "ellipsis",
-                      whiteSpace: "nowrap",
-                      maxWidth: 220,
-                    }}
-                  >
-                    {task.notes}
-                  </span>
-                )}
+                {metaParts.map((node, i) => (
+                  <Fragment key={i}>
+                    {i > 0 && <span aria-hidden>·</span>}
+                    {node}
+                  </Fragment>
+                ))}
               </p>
             )}
           </div>
@@ -523,6 +618,40 @@ export default function TaskList({ userId }: { userId: string }) {
       timers.clear();
     };
   }, []);
+
+  // While any task is out with Claude, poll those rows until they land.
+  const tasksRef = useRef<Task[]>(tasks);
+  useEffect(() => {
+    tasksRef.current = tasks;
+  }, [tasks]);
+  const hasClaudeWorking = tasks.some((t) => claudeState(t) === "working");
+  useEffect(() => {
+    if (!hasClaudeWorking) return;
+    const iv = setInterval(async () => {
+      const ids = tasksRef.current
+        .filter((t) => claudeState(t) === "working")
+        .map((t) => t.id);
+      if (ids.length === 0) return;
+      const { data } = await supabase
+        .from("tasks")
+        .select("id, claude_status, claude_result, claude_requested_at, claude_completed_at")
+        .in("id", ids);
+      if (!data) return;
+      const byId = new Map(
+        (data as Pick<
+          Task,
+          "id" | "claude_status" | "claude_result" | "claude_requested_at" | "claude_completed_at"
+        >[]).map((d) => [d.id, d])
+      );
+      setTasks((prev) =>
+        prev.map((t) => {
+          const u = byId.get(t.id);
+          return u ? { ...t, ...u } : t;
+        })
+      );
+    }, 7000);
+    return () => clearInterval(iv);
+  }, [hasClaudeWorking, supabase]);
 
   // Debounced natural-language date parsing on the add input.
   useEffect(() => {
@@ -780,6 +909,31 @@ export default function TaskList({ userId }: { userId: string }) {
     }
   }
 
+  function sendToClaude(task: Task) {
+    // Optimistic: flip to working now; the route confirms and the poll
+    // brings the result home. Fire-and-forget — the server keeps going
+    // even if the phone locks.
+    setTasks((prev) =>
+      prev.map((t) =>
+        t.id === task.id
+          ? {
+              ...t,
+              claude_status: "working" as const,
+              claude_result: null,
+              claude_requested_at: new Date().toISOString(),
+              claude_completed_at: null,
+            }
+          : t
+      )
+    );
+    setEditingTaskId(null);
+    fetch("/api/claude-task", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ taskId: task.id }),
+    }).catch(() => {});
+  }
+
   async function deleteTask(id: string) {
     const target = tasks.find((t) => t.id === id);
     setTasks((prev) => prev.filter((t) => t.id !== id));
@@ -924,6 +1078,7 @@ export default function TaskList({ userId }: { userId: string }) {
             onCancelEdit={() => setEditingTaskId(null)}
             onDeleteEditing={() => deleteTask(task.id)}
             onToggle={() => toggleTask(task)}
+            onSendToClaude={() => sendToClaude(task)}
           />
         ))}
       </Reorder.Group>

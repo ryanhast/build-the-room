@@ -3,6 +3,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { createServerSupabaseClient } from "@/lib/supabase-server";
 import { formatDateISO } from "@/lib/dates";
 import { fetchEventsForUser, accountLabel } from "@/lib/google-calendar";
+import { fetchUnreadForUser } from "@/lib/google-gmail";
 
 export interface BriefEvent {
   title: string;
@@ -38,28 +39,45 @@ export async function GET(request: Request) {
   const tz = new URL(request.url).searchParams.get("tz") || "UTC";
   const today = formatDateISO(new Date());
 
-  const [tasksRes, tagsRes, doneTodayRes] = await Promise.all([
-    // The open list, in the user's own drag order — position IS priority.
-    supabase
-      .from("tasks")
-      .select("text, goal_id, sort_order, scheduled_at, all_day, created_at")
-      .eq("user_id", user.id)
-      .eq("completed", false)
-      .order("sort_order", { ascending: true })
-      .order("created_at", { ascending: false })
-      .limit(30),
-    supabase
-      .from("goals")
-      .select("id, title, short_name")
-      .eq("user_id", user.id)
-      .eq("active", true),
-    supabase
-      .from("tasks")
-      .select("id")
-      .eq("user_id", user.id)
-      .eq("completed", true)
-      .gte("completed_at", today + "T00:00:00"),
-  ]);
+  // Calendar events for the rest of today (local midnight as end boundary).
+  const now = new Date();
+  const endOfToday = new Date(now);
+  endOfToday.setHours(23, 59, 59, 999);
+
+  const [tasksRes, tagsRes, doneTodayRes, claudeReadyRes, gmailAccounts, perAccount] =
+    await Promise.all([
+      // The open list, in the user's own drag order — position IS priority.
+      supabase
+        .from("tasks")
+        .select("text, goal_id, sort_order, scheduled_at, all_day, created_at")
+        .eq("user_id", user.id)
+        .eq("completed", false)
+        .order("sort_order", { ascending: true })
+        .order("created_at", { ascending: false })
+        .limit(30),
+      supabase
+        .from("goals")
+        .select("id, title, short_name")
+        .eq("user_id", user.id)
+        .eq("active", true),
+      supabase
+        .from("tasks")
+        .select("id")
+        .eq("user_id", user.id)
+        .eq("completed", true)
+        .gte("completed_at", today + "T00:00:00"),
+      // Finished send-to-Claude work waiting in the app.
+      supabase
+        .from("tasks")
+        .select("text")
+        .eq("user_id", user.id)
+        .eq("completed", false)
+        .eq("claude_status", "ready")
+        .limit(5),
+      // Unread mail Gmail rates important (promos/social already filtered).
+      fetchUnreadForUser(supabase, user.id).catch(() => []),
+      fetchEventsForUser(supabase, user.id, now, endOfToday),
+    ]);
 
   if (tasksRes.error) console.error("daily-brief tasks error:", tasksRes.error);
   if (tagsRes.error) console.error("daily-brief tags error:", tagsRes.error);
@@ -77,12 +95,21 @@ export async function GET(request: Request) {
       all_day: boolean;
     }[]) || [];
   const doneToday = doneTodayRes.data?.length || 0;
+  const claudeReady = ((claudeReadyRes.data as { text: string }[]) || []).map((t) => t.text);
 
-  // Calendar events for the rest of today (local midnight as end boundary).
-  const now = new Date();
-  const endOfToday = new Date(now);
-  endOfToday.setHours(23, 59, 59, 999);
-  const perAccount = await fetchEventsForUser(supabase, user.id, now, endOfToday);
+  // Flatten inbox across accounts, newest first, capped for the prompt.
+  const inbox = gmailAccounts
+    .flatMap((a) => a.messages)
+    .sort((a, b) => b.date.localeCompare(a.date))
+    .slice(0, 8)
+    .map((m) => ({
+      from: m.fromName || m.from,
+      subject: m.subject,
+      snippet: m.snippet.slice(0, 140),
+      ageHours: Math.max(0, Math.round((Date.now() - new Date(m.date).getTime()) / 3600000)),
+      account: accountLabel(m.accountEmail),
+    }));
+
   const todayEvents: BriefEvent[] = perAccount
     .flatMap((a) =>
       a.events.map((ev) => {
@@ -151,6 +178,31 @@ export async function GET(request: Request) {
           return { title: ev.title, runsThrough: endLabel, account: ev.accountLabel };
         });
 
+      // Overlapping timed meetings, precomputed so the model never does
+      // clock math.
+      const fmtTime = (iso: string) =>
+        new Date(iso).toLocaleTimeString("en-US", {
+          hour: "numeric",
+          minute: "2-digit",
+          timeZone: tz,
+        });
+      const timed = todayEvents.filter((ev) => !ev.allDay && ev.end);
+      const conflicts: { first: string; second: string }[] = [];
+      for (let i = 0; i < timed.length; i++) {
+        for (let j = i + 1; j < timed.length; j++) {
+          const aS = new Date(timed[i].start).getTime();
+          const aE = new Date(timed[i].end as string).getTime();
+          const bS = new Date(timed[j].start).getTime();
+          const bE = new Date(timed[j].end as string).getTime();
+          if (bS < aE && aS < bE) {
+            conflicts.push({
+              first: `${timed[i].title} (${fmtTime(timed[i].start)})`,
+              second: `${timed[j].title} (${fmtTime(timed[j].start)})`,
+            });
+          }
+        }
+      }
+
       const dataForClaude = {
         today: nowLabel,
         // Position in this list is the user's own priority order, top first.
@@ -169,28 +221,36 @@ export async function GET(request: Request) {
         scheduledToday,
         allDayToday,
         ongoingBlocks,
+        conflicts,
+        inbox,
+        claudeReady,
       };
 
       const hasAnything =
         dataForClaude.openTasks.length > 0 ||
         scheduledToday.length > 0 ||
         allDayToday.length > 0 ||
-        ongoingBlocks.length > 0;
+        ongoingBlocks.length > 0 ||
+        inbox.length > 0 ||
+        claudeReady.length > 0;
 
       if (hasAnything) {
         const response = await anthropic.messages.create({
           model: "claude-opus-5",
           max_tokens: 1000,
-          system: `You write a short morning plan for one person managing a single task list. Two to three sentences, max 60 words. Your job: name the 2-4 specific tasks to tackle today and why now. Be direct. Name tasks and people exactly as written. No pep talk, no fluff, no hedging, no generic phrases like "stay focused". Do not use em dashes. Do not use emoji. Write like a trusted friend who has looked at their day and is telling them the truth.
+          system: `You write a short morning plan for one person managing a single task list. Two to four sentences, max 75 words. Your job: name the 2-4 specific things to handle today and why now. Be direct. Name tasks and people exactly as written. No pep talk, no fluff, no hedging, no generic phrases like "stay focused". Do not use em dashes. Do not use emoji. Write like a trusted friend who has looked at their day and is telling them the truth.
 
 How to choose what to surface, in order of weight:
 1. Position in openTasks is the user's own priority order — position 1 is what they care about most. Respect it.
 2. Due dates: anything overdue or dueToday gets named plainly and first. No guilt language, no "you're behind" — just "X was due Thursday, clear it first."
 3. Feasibility from the calendar: count scheduledToday meetings. A packed day means pick fewer, smaller tasks and say so. An open morning means name the biggest task and tell them to take it before the day fills. If a task obviously needs a free block, point at the actual gap ("nothing until 2 PM").
+4. inbox holds unread mail Gmail rates important. Mention at most one or two items that genuinely look like they need a reply or action from a real person, woven into the plan ("reply to Kim before the 12 PM"). Ignore newsletters, receipts, promotions, and automated notices completely. If nothing qualifies, say nothing about email.
+5. conflicts lists overlapping meetings, precomputed. If present, flag the overlap by name and time. Do not guess which one to keep.
+6. claudeReady lists tasks whose Claude-prepared results are waiting in the app. If any, one clause at most ("the photographer research is ready when you want it").
 
 If doneToday > 0 you may acknowledge it in four words or fewer at most.
 
-Critical: do not invent connections between items. A meeting title and a task sharing a word does not mean they are related. Do not invent meeting agendas or imply a meeting will cover a task unless the event title says so. State what's scheduled and what needs doing as separate facts.
+Critical: do not invent connections between items. A meeting title, an email, and a task sharing a word does not mean they are related. Do not invent meeting agendas, do not summarize an email beyond its subject and snippet, and do not imply a meeting will cover a task unless the event title says so. State facts separately.
 
 Calendar weighting: scheduledToday (timed meetings) are the day's real skeleton — use them for feasibility and call out times. allDayToday items rate one clause at most. ongoingBlocks are multi-day background work, never "due today" and never the opening of the brief; mention one only if the task list is thin, phrased as in-progress with its runsThrough date.`,
           messages: [
