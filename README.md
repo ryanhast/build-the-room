@@ -4,7 +4,7 @@ A single-page personal-productivity tool built for one person — me. Weather, n
 
 > **Project status: sunset.** Not actively maintained. Left public as a portfolio piece and a starting point if you want to fork and build your own.
 
-![Build the Room — home page](docs/screenshots/01-home-desktop.jpg)
+![Build the Room — home page](docs/screenshots/01-home-desktop.png)
 
 ## What it is
 
@@ -15,12 +15,15 @@ A single-page personal-productivity tool built for one person — me. Weather, n
 
 ## Screenshots
 
-| | |
-|---|---|
-| ![Task edit with a Claude deliverable](docs/screenshots/02-task-edit-claude.jpg) | ![Login / demo entry](docs/screenshots/04-login.jpg) |
-| *A task opened to its edit view, showing a finished Claude research deliverable with inline source links.* | *The sign-in page. In demo mode it becomes a one-click "Enter demo".* |
+![A task opened to its edit view, showing a finished Claude research deliverable with inline source links](docs/screenshots/03-task-edit-claude.png)
 
-See it on mobile in [`docs/screenshots/03-home-mobile.jpg`](docs/screenshots/03-home-mobile.jpg).
+*A task opened to its edit view, with a finished Claude research deliverable waiting on the row.*
+
+![Login / demo entry](docs/screenshots/04-login.png)
+
+*The sign-in page. In demo mode it becomes a one-click "Enter demo".*
+
+See the mobile layout in [`docs/screenshots/02-home-mobile.png`](docs/screenshots/02-home-mobile.png).
 
 ## Try it in demo mode
 

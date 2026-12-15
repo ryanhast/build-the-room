@@ -594,6 +594,30 @@ export default function TaskList({ userId }: { userId: string }) {
     if (IS_DEMO) {
       setTasks(DEMO_TASKS as Task[]);
       setTags(DEMO_TAGS as unknown as Tag[]);
+      // Demo-only escape hatch so documentation screenshots can open a row's
+      // edit view directly, e.g. /?open=task-07 for the Claude deliverable.
+      const params = new URLSearchParams(window.location.search);
+      const openId = params.get("open");
+      if (openId) {
+        const t = (DEMO_TASKS as Task[]).find((x) => x.id === openId);
+        if (t) {
+          editOriginalTextRef.current = t.text;
+          setEditForm({
+            text: t.text,
+            notes: t.notes || "",
+            tagId: t.goal_id,
+            preview: initialPreviewFor(t),
+          });
+          setEditingTaskId(t.id);
+          // Let the edit view render, then pull it into frame.
+          setTimeout(() => {
+            const match = Array.from(document.querySelectorAll("input")).find(
+              (el) => (el as HTMLInputElement).value === t.text
+            );
+            match?.scrollIntoView({ block: "center", behavior: "instant" as ScrollBehavior });
+          }, 80);
+        }
+      }
       return;
     }
     supabase
