@@ -4,6 +4,7 @@ import {
   fetchUnreadForUser,
   type GmailMessage,
 } from "@/lib/google-gmail";
+import { IS_DEMO, DEMO_GMAIL_ACCOUNTS, DEMO_GMAIL_MESSAGES } from "@/lib/demo";
 
 export type { GmailMessage };
 
@@ -40,6 +41,17 @@ function accountLabel(email: string): string {
 }
 
 export async function GET() {
+  if (IS_DEMO) {
+    return NextResponse.json({
+      accounts: DEMO_GMAIL_ACCOUNTS.map((a) => ({
+        email: a.email,
+        label: a.label,
+        totalUnread: a.totalUnread,
+        needsReconnect: a.needsReconnect,
+      })),
+      messages: DEMO_GMAIL_MESSAGES as unknown as GmailMessage[],
+    } as GmailInboxResponse);
+  }
   const supabase = await createServerSupabaseClient();
   const { data: userData } = await supabase.auth.getUser();
   if (!userData.user) {

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { after } from "next/server";
 import Anthropic from "@anthropic-ai/sdk";
 import { createServerSupabaseClient } from "@/lib/supabase-server";
+import { IS_DEMO } from "@/lib/demo";
 
 // The model may run several web searches; give the background work room.
 export const maxDuration = 300;
@@ -48,6 +49,9 @@ function finalAnswer(content: Anthropic.ContentBlock[]): string {
 }
 
 export async function POST(request: Request) {
+  // Demo mode: pretend the send succeeded. The client already flipped the row
+  // to "working" optimistically; in demo it'll stay there with no result.
+  if (IS_DEMO) return NextResponse.json({ status: "working" }, { status: 202 });
   const supabase = await createServerSupabaseClient();
   const {
     data: { user },

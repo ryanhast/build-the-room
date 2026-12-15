@@ -1,7 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { createClient } from "@/lib/supabase";
+import { IS_DEMO } from "@/lib/demo";
 import { COLORS, TYPE } from "@/lib/type-scale";
 
 export default function LoginPage() {
@@ -63,7 +65,30 @@ export default function LoginPage() {
           Private goal tracking
         </p>
 
-        {sent ? (
+        {IS_DEMO ? (
+          <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+            <Link
+              href="/"
+              style={{
+                width: "100%",
+                padding: "12px 16px",
+                ...TYPE.body,
+                background: COLORS.blue,
+                color: COLORS.bg,
+                border: "none",
+                cursor: "pointer",
+                textAlign: "center",
+                textDecoration: "none",
+                display: "block",
+              }}
+            >
+              Enter demo
+            </Link>
+            <p style={{ ...TYPE.caption, color: COLORS.blue, margin: 0, textAlign: "center" }}>
+              Sample data, no backend. Nothing you change here persists.
+            </p>
+          </div>
+        ) : sent ? (
           <div
             style={{
               padding: "16px 18px",

@@ -1,8 +1,15 @@
 import { NextResponse } from "next/server";
 import { createServerSupabaseClient } from "@/lib/supabase-server";
 import { createEventForUser } from "@/lib/google-calendar-write";
+import { IS_DEMO } from "@/lib/demo";
 
 export async function POST(req: Request) {
+  if (IS_DEMO) {
+    return NextResponse.json({
+      eventId: `demo-${Date.now()}`,
+      calendarId: "primary",
+    });
+  }
   const supabase = await createServerSupabaseClient();
   const { data: userData } = await supabase.auth.getUser();
   if (!userData.user) {

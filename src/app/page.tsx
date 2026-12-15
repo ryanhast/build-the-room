@@ -9,6 +9,7 @@ import CalendarCard from "@/components/home/CalendarCard";
 import GmailCard from "@/components/home/GmailCard";
 import TaskList from "@/components/TaskList";
 import { createClient } from "@/lib/supabase";
+import { IS_DEMO } from "@/lib/demo";
 import { COLORS, TYPE } from "@/lib/type-scale";
 import type { User } from "@supabase/supabase-js";
 
@@ -51,7 +52,7 @@ function HomeContent({ user }: { user: User }) {
         <div style={{ paddingTop: 48, textAlign: "center" }}>
           <button
             onClick={async () => {
-              await supabase.auth.signOut();
+              if (!IS_DEMO) await supabase.auth.signOut();
               window.location.href = "/login";
             }}
             style={{
@@ -63,7 +64,7 @@ function HomeContent({ user }: { user: User }) {
               cursor: "pointer",
             }}
           >
-            Sign out
+            {IS_DEMO ? "Exit demo" : "Sign out"}
           </button>
         </div>
       </div>

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import Anthropic from "@anthropic-ai/sdk";
+import { IS_DEMO } from "@/lib/demo";
 
 export interface ParseDatetimeResult {
   iso_datetime: string | null;
@@ -10,6 +11,12 @@ export async function POST(req: Request) {
   const { text, nowIso } = (await req.json()) as { text?: string; nowIso?: string };
   if (!text || typeof text !== "string") {
     return NextResponse.json({ error: "invalid_input" }, { status: 400 });
+  }
+
+  // Demo mode has no Anthropic key; parseWithFallback() in the client falls
+  // back to chrono-node for local parsing, which is good enough for a demo.
+  if (IS_DEMO) {
+    return NextResponse.json({ iso_datetime: null, all_day: false } as ParseDatetimeResult);
   }
 
   const reference = nowIso || new Date().toISOString();

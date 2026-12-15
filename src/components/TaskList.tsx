@@ -12,6 +12,7 @@ import { parseWithFallback, localIsoToUtcIso, toLocalInputString } from "@/lib/p
 import { persistTaskOrder } from "@/lib/reorder-tasks";
 import { useLongPressDrag } from "@/lib/use-long-press-drag";
 import type { Task, Tag } from "@/lib/types";
+import { IS_DEMO, DEMO_TASKS, DEMO_TAGS } from "@/lib/demo";
 
 // After a task is checked it stays in place, struck through, for this long
 // before moving to the Done list. Long enough to undo a mis-tap.
@@ -590,6 +591,11 @@ export default function TaskList({ userId }: { userId: string }) {
   const supabase = createClient();
 
   useEffect(() => {
+    if (IS_DEMO) {
+      setTasks(DEMO_TASKS as Task[]);
+      setTags(DEMO_TAGS as unknown as Tag[]);
+      return;
+    }
     supabase
       .from("tasks")
       .select("*")
@@ -626,7 +632,7 @@ export default function TaskList({ userId }: { userId: string }) {
   }, [tasks]);
   const hasClaudeWorking = tasks.some((t) => claudeState(t) === "working");
   useEffect(() => {
-    if (!hasClaudeWorking) return;
+    if (!hasClaudeWorking || IS_DEMO) return;
     const iv = setInterval(async () => {
       const ids = tasksRef.current
         .filter((t) => claudeState(t) === "working")
@@ -696,6 +702,17 @@ export default function TaskList({ userId }: { userId: string }) {
     const used = new Set(tags.map((t) => t.color));
     const color = TAG_COLORS.find((c) => !used.has(c)) || TAG_COLORS[tags.length % TAG_COLORS.length];
     const maxOrder = tags.reduce((m, t) => Math.max(m, t.sort_order), -1);
+    if (IS_DEMO) {
+      const tag: Tag = {
+        id: `demo-tag-${Date.now()}`,
+        title: name,
+        short_name: name,
+        color,
+        sort_order: maxOrder + 1,
+      };
+      setTags((prev) => [...prev, tag]);
+      return tag.id;
+    }
     const { data, error } = await supabase
       .from("goals")
       .insert({
@@ -769,6 +786,31 @@ export default function TaskList({ userId }: { userId: string }) {
 
     // New tasks go to the top of the list.
     const minOrder = tasks.filter((t) => !t.completed).reduce((m, t) => Math.min(m, t.sort_order ?? 0), 0);
+
+    if (IS_DEMO) {
+      const newTask: Task = {
+        id: `demo-task-${Date.now()}`,
+        user_id: userId,
+        goal_id: inputTagId,
+        text,
+        notes: null,
+        completed: false,
+        completed_at: null,
+        sort_order: minOrder - 1,
+        scheduled_at: scheduledUtc,
+        all_day: activePreview?.allDay ?? false,
+        google_event_id: null,
+        google_calendar_id: null,
+        claude_status: null,
+        claude_result: null,
+        claude_requested_at: null,
+        claude_completed_at: null,
+        created_at: new Date().toISOString(),
+      };
+      setTasks((prev) => [newTask, ...prev]);
+      return;
+    }
+
     const { data: inserted, error } = await supabase
       .from("tasks")
       .insert({
@@ -821,6 +863,8 @@ export default function TaskList({ userId }: { userId: string }) {
         return out;
       });
     }
+
+    if (IS_DEMO) return;
 
     const { error } = await supabase
       .from("tasks")
@@ -889,6 +933,8 @@ export default function TaskList({ userId }: { userId: string }) {
     );
     setEditingTaskId(null);
 
+    if (IS_DEMO) return;
+
     await supabase.from("tasks").update(updates).eq("id", task.id);
 
     if (!scheduleChanged) return;
@@ -938,6 +984,7 @@ export default function TaskList({ userId }: { userId: string }) {
     const target = tasks.find((t) => t.id === id);
     setTasks((prev) => prev.filter((t) => t.id !== id));
     setEditingTaskId((cur) => (cur === id ? null : cur));
+    if (IS_DEMO) return;
     if (target?.google_event_id) {
       const calendarId = target.google_calendar_id || "primary";
       fetch(
@@ -951,6 +998,7 @@ export default function TaskList({ userId }: { userId: string }) {
   function handleReorder(newPending: Task[]) {
     const done = tasks.filter((t) => t.completed && !graceIds.has(t.id));
     setTasks([...newPending, ...done]);
+    if (IS_DEMO) return;
     persistTaskOrder(
       supabase,
       newPending.filter((t) => !t.completed).map((t) => t.id)

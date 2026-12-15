@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { IS_DEMO, DEMO_WEATHER } from "@/lib/demo";
 
 // Source: Open-Meteo (free, no API key, NOAA-backed for US locations).
 // More accurate for hyperlocal NYC than OpenWeatherMap's zip-to-station
@@ -45,6 +46,7 @@ function conditionFromCode(code: number): string {
 }
 
 export async function GET(request: Request) {
+  if (IS_DEMO) return NextResponse.json(DEMO_WEATHER as WeatherResponse);
   const { searchParams } = new URL(request.url);
   const lat = parseFloat(searchParams.get("lat") || `${DEFAULT_LAT}`);
   const lon = parseFloat(searchParams.get("lon") || `${DEFAULT_LON}`);

@@ -1,11 +1,13 @@
 import { NextResponse } from "next/server";
 import { createServerSupabaseClient } from "@/lib/supabase-server";
 import { deleteEventForUser } from "@/lib/google-calendar-write";
+import { IS_DEMO } from "@/lib/demo";
 
 export async function DELETE(
   req: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  if (IS_DEMO) return NextResponse.json({ ok: true });
   const supabase = await createServerSupabaseClient();
   const { data: userData } = await supabase.auth.getUser();
   if (!userData.user) {

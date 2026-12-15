@@ -4,6 +4,12 @@ import { createServerSupabaseClient } from "@/lib/supabase-server";
 import { formatDateISO } from "@/lib/dates";
 import { fetchEventsForUser, accountLabel } from "@/lib/google-calendar";
 import { fetchUnreadForUser } from "@/lib/google-gmail";
+import {
+  IS_DEMO,
+  DEMO_BRIEF_SYNTHESIS,
+  DEMO_CALENDAR_EVENTS,
+  DEMO_CALENDAR_ACCOUNTS,
+} from "@/lib/demo";
 
 export interface BriefEvent {
   title: string;
@@ -28,6 +34,37 @@ export interface DailyBrief {
 }
 
 export async function GET(request: Request) {
+  if (IS_DEMO) {
+    // Mirror the real route shape: only today's all-day/ongoing blocks live
+    // in the brief body; timed meetings surface in Next Up + Calendar cards.
+    const now = new Date();
+    const sameDay = (iso: string) => {
+      const d = new Date(iso);
+      return (
+        d.getFullYear() === now.getFullYear() &&
+        d.getMonth() === now.getMonth() &&
+        d.getDate() === now.getDate()
+      );
+    };
+    const accountLabelFor = (email: string) =>
+      DEMO_CALENDAR_ACCOUNTS.find((a) => a.email === email)?.label || email;
+    const todayEvents: BriefEvent[] = DEMO_CALENDAR_EVENTS.filter((ev) =>
+      sameDay(ev.start)
+    ).map((ev) => ({
+      title: ev.title,
+      start: ev.start,
+      end: ev.end,
+      allDay: ev.allDay,
+      accountLabel: accountLabelFor(ev.calendarEmail),
+      spanDays: 1,
+    }));
+    const brief: DailyBrief = {
+      synthesis: DEMO_BRIEF_SYNTHESIS,
+      todayEvents,
+      generatedAt: new Date().toISOString(),
+    };
+    return NextResponse.json(brief);
+  }
   const supabase = await createServerSupabaseClient();
   const {
     data: { user },

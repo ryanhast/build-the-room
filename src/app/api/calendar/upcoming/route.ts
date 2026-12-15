@@ -5,6 +5,7 @@ import {
   accountLabel,
   type CalendarEvent,
 } from "@/lib/google-calendar";
+import { IS_DEMO, DEMO_CALENDAR_ACCOUNTS, DEMO_CALENDAR_EVENTS } from "@/lib/demo";
 
 export type { CalendarEvent };
 
@@ -15,6 +16,16 @@ export interface UpcomingCalendarResponse {
 }
 
 export async function GET() {
+  if (IS_DEMO) {
+    return NextResponse.json({
+      accounts: DEMO_CALENDAR_ACCOUNTS.map((a) => ({
+        email: a.email,
+        label: a.label,
+        needsReconnect: a.needsReconnect,
+      })),
+      events: DEMO_CALENDAR_EVENTS as unknown as CalendarEvent[],
+    } as UpcomingCalendarResponse);
+  }
   const supabase = await createServerSupabaseClient();
   const { data: userData } = await supabase.auth.getUser();
   if (!userData.user) {
